@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="基于 Kubernetes v1.37 的 DRA 指南：架构、Device Plugin 对比、可复制清单和异构 XPU 接入运维。">
+<link rel="canonical" href="https://duguhaotian.github.io/shows/k8s-guides/dra-xpu.html">
+<title>Kubernetes DRA 指南：从设备分配到异构 XPU 上线</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f5f9;--paper:#fff;--ink:#132641;--muted:#435671;--line:#d4dfec;--soft:#edf5fd;--accent:#005393;--deep:#0d284c;--code:#0c1e34;--code-ink:#e3eefc;--hero:#0d284c;--hero-ink:#fff;--hero-sub:#cfdef1;--tint:#b8dfff}
+@media(prefers-color-scheme:dark){:root{--bg:#101925;--paper:#172333;--ink:#e8f1fd;--muted:#b4c6db;--line:#3c516b;--soft:#202f43;--accent:#9fd3ff;--deep:#b9dcff;--code:#0a1420;--code-ink:#e3eefc;--hero:#112d4f}}
+*{box-sizing:border-box}html{scroll-padding-top:1.2rem}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1100px;margin-inline:auto;padding-inline:clamp(16px,4vw,52px)}.hero{background:var(--hero);color:var(--hero-ink);border-bottom:4px solid #3c8ac6;padding:clamp(32px,7vw,82px) 0}.hero .kicker,.hero .meta{color:var(--tint)}.kicker{font-size:.83rem;letter-spacing:.11em;font-weight:700}.hero h1{font-size:clamp(1.89rem,5.2vw,3.55rem);line-height:1.15;margin:.48em 0 .4em;letter-spacing:-.025em}.hero .intro{max-width:44rem;color:var(--hero-sub);font-size:clamp(1.02rem,2.4vw,1.22rem)}.meta{font-size:.9rem}
+main{padding-block:clamp(20px,5vw,55px)}article{padding:clamp(17px,4vw,50px);background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+nav{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.5rem}nav strong{display:block;margin-bottom:.25rem}nav ul{display:flex;flex-wrap:wrap;column-gap:1.25rem;row-gap:.25rem;list-style:none;padding:0;margin:0}
+h2,h3{line-height:1.3;color:var(--deep)}h2{font-size:clamp(1.3rem,3vw,1.85rem);margin:2.3rem 0 .9rem;padding-bottom:.42rem;border-bottom:1px solid var(--line)}h3{font-size:1.25rem;margin:1.9rem 0 .7rem}p{margin:.75rem 0}li{margin:.35rem 0}a{color:var(--accent);text-underline-offset:.18em}a:focus-visible,pre:focus-visible,.tablewrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font: .89em ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft);border-radius:4px;padding:.1em .32em}pre{margin:0;padding:1rem;overflow:auto;line-height:1.55}pre code{padding:0;background:none;white-space:pre;overflow-wrap:normal}.codeframe{margin:1.1rem 0;background:var(--code);color:var(--code-ink);border-radius:10px;min-width:0}.codecap{padding:.4rem 1rem;border-bottom:1px solid #45617d;font:700 .75rem/1.6 system-ui,sans-serif;letter-spacing:.1em}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin:1rem 0}table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:.62rem .78rem;border-bottom:1px solid var(--line)}thead{background:var(--soft)}tbody tr:last-child>*{border-bottom:0}tbody th{min-width:6.2em}tbody td{width:auto}
+.flow{margin:1.25rem 0;padding:clamp(12px,3vw,24px);background:var(--soft);border:1px solid var(--line);border-radius:12px}.flow figcaption{font-weight:750;margin-bottom:.8rem}.inputs,.steps{display:grid;gap:.65rem;margin:0;padding:0}.inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;counter-reset:step}.inputs div,.steps li{margin:0;background:var(--paper);border:1px solid var(--line);padding:.65rem .75rem;border-radius:7px}.flow small{display:block;color:var(--muted)}.flow p{margin:.15rem 0 0;font-size:.92rem;color:var(--muted)}.flow .converge{text-align:center;font-size:1.23rem;margin:.15rem 0}.steps li::before{counter-increment:step;content:counter(step) ".";color:var(--accent);font-weight:750;margin-right:.38em}
+footer{padding:0 0 1.5rem;color:var(--muted);font-size:.9rem}.skip{position:absolute;left:-10000px}.skip:focus{left:1rem;top:1rem;background:var(--paper);padding:.45rem .75rem;z-index:1}
+@media(max-width:620px){.inputs,.steps{grid-template-columns:1fr}.tablewrap table{min-width:470px}article{border-radius:10px}}@media print{body,article,.hero,.flow,.codeframe,nav{background:white;color:black}.hero p,.hero .meta,.hero .kicker,.flow p,footer{color:black}.hero{padding:1rem 0}article{border:0;padding:0}pre{white-space:pre-wrap}pre code{white-space:pre-wrap}nav,.skip,footer{display:none}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="hero">
+ <div class="wrap">
+ <p class="kicker">KUBERNETES · GPU / XPU 资源管理</p>
+ <h1>Kubernetes DRA：从设备分配到异构 XPU 上线</h1>
+ <p class="intro">理解调度器如何选中具体设备、节点如何准备与注入，以及如何开发、部署和维护一个新的 XPU 驱动。</p>
+ <p class="meta">技术基线：上游 Kubernetes v1.37 · 2026-11-30 · 本地 PCIe 整卡示例</p>
+ </div>
+</header>
+<main id="main" class="wrap"><article>
+<nav aria-label="文档目录"><strong>目录</strong><ul>
+<li><a href="#background">背景</a></li><li><a href="#architecture">架构与生命周期</a></li><li><a href="#comparison">Device Plugin 对比</a></li><li><a href="#usage">完整 YAML</a></li><li><a href="#development">开发</a></li><li><a href="#deployment">部署</a></li><li><a href="#operations">运维</a></li><li><a href="#maintenance">单卡维护</a></li>
+</ul></nav>
+<p><strong>DRA（Dynamic Resource Allocation）的核心变化：调度器不只看「节点还剩几张卡」，还能在绑定 Pod 前判断「哪几张具体设备满足要求」。</strong> 示例以上游 Kubernetes <strong>v1.37</strong> 为准。核心 DRA API 在 v1.34 达到 GA，当时仍可关闭；v1.35 起核心特性锁定开启。v1.37 的扩展资源兼容入口、设备污点、Claim 的设备状态也已稳定。可消耗容量、可分区设备是 Beta；设备兼容组、CPU/内存等节点资源映射还是 Alpha。不要把核心 GA 等同于所有能力都 GA。<a href="https://v1-36.docs.kubernetes.io/blog/2025/12/17/kubernetes-v1-35-release/">v1.35 发布说明</a> · <a href="https://kubernetes.io/blog/2026/09/03/kubernetes-v1-37-dra-updates/">v1.37 DRA 变更</a> · <a href="https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/">Feature Gates</a></p>
+<h2 id="background">1. 背景：为什么「卡数」不够？</h2>
+<p>假设一个节点有一张 64 GiB XPU 和一张 16 GiB XPU。传统 Device Plugin（DP）如果把两张卡都注册为 <code>acme.example/xpu</code>，调度器看到的是数量 2。要保证拿到至少 32 GiB 的卡，通常得拆资源名，或者借助额外的节点池和调度策略；同一节点内部的卡差异仍不能靠节点标签表达。DRA 可以让驱动发布每张卡的型号、显存、拓扑，工作负载声明硬约束，调度器用这些数据选中具体设备。</p>
+<p>再往前一步，DRA 可用约束表达「XPU 和 RDMA NIC 必须在同一 NUMA 节点」，前提是两个驱动都发布同名、同语义的属性，并在同一个 Claim 中对两个请求加 <code>matchAttribute</code>。v1.37 有标准名 <code>resource.kubernetes.io/numaNode</code>。<strong>这不自动保证 CPU 绑核、PCIe 同根或跨卡带宽</strong>，这些是不同的拓扑条件。<a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/">DRA API 对象</a> · <a href="https://kubernetes.io/blog/2026/09/03/kubernetes-v1-37-dra-updates/">v1.37 NUMA 属性</a></p>
+<h2 id="architecture">2. 组件和运行链路</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="对照表"><table><thead><tr><th scope="col">层</th><th scope="col">对象 / 组件</th><th scope="col">负责什么</th></tr></thead><tbody><tr><th scope="row">供给</th><td><strong>DRA 驱动 → ResourceSlice</strong></td><td>发布设备清单、属性、容量、可访问节点。设备由 <code>driver / pool / device</code> 标识；一个池可分布在多个 Slice。</td></tr><tr><th scope="row">策略</th><td><strong>DeviceClass</strong></td><td>集群级设备类别，可用 CEL 筛选；还可携带给驱动的配置。Opaque 配置不是调度约束。</td></tr><tr><th scope="row">需求</th><td><strong>ResourceClaim / ResourceClaimTemplate</strong></td><td>Claim 描述要什么、多少和约束；Template 通常给每个 Pod 生成独立 Claim。直接引用同一 Claim 可共享同一分配，但不提供硬件隔离。</td></tr><tr><th scope="row">控制面</th><td><strong>API Server、控制器、Scheduler</strong></td><td>API Server 持久化；控制器按模板创建 Claim；调度器匹配 Slice、选择设备和节点，把分配及使用者记录到 Claim 状态。</td></tr><tr><th scope="row">节点与运行时</th><td><strong>kubelet、DRA 节点插件、containerd/CRI-O、CDI</strong></td><td>kubelet 调用驱动准备已分配的卡；驱动返回 CDI 设备 ID；CRI 运行时应用 CDI 描述，把必要的设备、挂载等注入指定容器。消费方结束后走清理。</td></tr></tbody></table></div>
+<figure class="flow" id="allocation-flow">
+ <figcaption>图 1 · 本地 XPU 整卡分配生命周期</figcaption>
+ <div class="inputs">
+  <div><small>供给</small><strong>驱动 → ResourceSlice</strong><p>设备清单、容量、节点可达性</p></div>
+  <div><small>需求</small><strong>Pod → ResourceClaim</strong><p>数量、属性筛选和设备约束</p></div>
+  <div><small>策略</small><strong>DeviceClass</strong><p>设备类别、共同筛选规则</p></div>
+ </div>
+ <p class="converge" aria-hidden="true">↓</p>
+ <ol class="steps">
+  <li><strong>Scheduler：分配与绑定</strong><p>选择设备和可达节点，写入 Claim 状态，再绑定 Pod。</p></li>
+  <li><strong>kubelet + DRA 节点插件：准备</strong><p>Prepare 已分配的设备，返回 CDI 设备 ID。</p></li>
+  <li><strong>CRI / OCI runtime：注入</strong><p>应用 CDI 描述，只有引用该 Claim 的容器拿到设备。</p></li>
+  <li><strong>业务验证 → 生命周期清理</strong><p>校验首个计算结果；节点上不再有使用者时调用 Unprepare。</p></li>
+ </ol>
+</figure>
+<p>排障时把 <strong>已分配、已准备、容器能算</strong> 当成三个独立关口。普通本地卡走上图流程；若设备需要跨节点挂接，Beta 的 Device Binding Conditions 可以让调度器在绑定前等待外部准备，和 kubelet 的节点准备不是一回事。<a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/how-dra-works/">DRA 工作原理</a> · <a href="https://kubernetes.io/docs/tutorials/cluster-management/install-use-dra/">官方端到端教程</a></p>
+<h2 id="comparison">3. DP 与 DRA 对比</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="对照表"><table><thead><tr><th scope="col">维度</th><th scope="col">传统 Device Plugin</th><th scope="col">DRA</th></tr></thead><tbody><tr><th scope="row">用户入口</th><td>容器 <code>limits: {acme.example/xpu: 1}</code></td><td>Claim/Template + <code>resources.claims</code>；v1.37 也可用原有整数入口接 DRA</td></tr><tr><th scope="row">调度看到什么</th><td>资源名和节点上的整数容量</td><td>具体设备、节点可达性、属性、容量和跨请求约束</td></tr><tr><th scope="row">选卡与准备</th><td>先选节点，kubelet Device Manager 再选 ID、调 <code>Allocate</code>；DP 可提供拓扑和首选分配提示</td><td>调度器先选出具体设备；kubelet 再调 <code>Prepare / Unprepare</code></td></tr><tr><th scope="row">健康与维护</th><td><code>ListAndWatch</code> 更新健康，故障卡退出可分配数量；已运行 Pod 不因此自动迁移</td><td>可对单卡加设备污点，阻止新分配，或驱逐不容忍的 Pod；健康上报是独立机制</td></tr><tr><th scope="row">取舍</th><td>同质整卡、只按数量请求，链路更简单</td><td>异构选型、多设备配对、精细运维更合适；代价是更多对象、驱动状态和排障面</td></tr></tbody></table></div>
+<p><strong>DP 也能用 CDI，也能做厂商自定义的切分或共享。</strong> DRA 的优势是把设备属性、共享/容量模型和分配结果暴露给 Kubernetes，而不是发明设备注入。反过来，上游调度器目前<strong>不支持基于 DRA 设备的抢占</strong>：高优 Pod 不能靠优先级抢走别人占用的卡。<a href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/">Device Plugin</a> · <a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/">DRA 限制</a></p>
+<h2 id="usage">使用方法：为 Pod 申请一张 ≥32 GiB 的 XPU</h2>
+<p>假设有两种本地 PCIe 卡：XPU-A 64 GiB、XPU-B 16 GiB。厂商 DRA 驱动名为 <code>xpu.acme.example</code>。先做<strong>整卡独占</strong>，不启用切分或共享。这里的厂商、镜像和自检命令都是示例，需要替换成真实实现。</p>
+<p><strong>供给端：</strong> 驱动自动发布 ResourceSlice。下面是控制面会看到的一段库存样例，不应由业务方手工维护。每张卡独立列出；同一个池发布到多份 Slice 时，驱动负责管理 <code>generation</code> 与 <code>resourceSliceCount</code>。</p>
+<div class="codeframe"><div class="codecap">YAML</div><pre tabindex="0"><code>apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata:
+  name: acme-xpu-node01
+spec:
+  driver: xpu.acme.example
+  nodeName: xpu-node01
+  pool:
+    name: xpu-node01
+    generation: 1
+    resourceSliceCount: 1
+  devices:
+  - name: xpu-a1
+    attributes:
+      xpu.acme.example/model: {string: &quot;XPU-A&quot;}
+      resource.kubernetes.io/numaNode: {int: 0}
+    capacity:
+      xpu.acme.example/memory: {value: &quot;64Gi&quot;}
+  - name: xpu-b1
+    attributes:
+      xpu.acme.example/model: {string: &quot;XPU-B&quot;}
+      resource.kubernetes.io/numaNode: {int: 1}
+    capacity:
+      xpu.acme.example/memory: {value: &quot;16Gi&quot;}</code></pre></div>
+<p><strong>需求端：</strong> 管理员定义 DeviceClass，应用用 Template 每个 Pod 申请一张，再显式授权给 <code>worker</code> 容器。只声明 Pod 级引用，不在容器的 <code>resources.claims</code> 里引用，不会给该容器注入这张卡。</p>
+<div class="codeframe"><div class="codecap">YAML</div><pre tabindex="0"><code>apiVersion: resource.k8s.io/v1
+kind: DeviceClass
+metadata:
+  name: acme-xpu
+spec:
+  selectors:
+  - cel:
+      expression: device.driver == &quot;xpu.acme.example&quot;
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: xpu-32gi
+spec:
+  spec:
+    devices:
+      requests:
+      - name: compute
+        exactly:
+          deviceClassName: acme-xpu
+          allocationMode: ExactCount
+          count: 1
+          selectors:
+          - cel:
+              expression: &gt;-
+                &quot;memory&quot; in device.capacity[&quot;xpu.acme.example&quot;] &amp;&amp;
+                device.capacity[&quot;xpu.acme.example&quot;].memory.compareTo(quantity(&quot;32Gi&quot;)) &gt;= 0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: xpu-smoke
+spec:
+  restartPolicy: Never
+  resourceClaims:
+  - name: accelerator
+    resourceClaimTemplateName: xpu-32gi
+  containers:
+  - name: worker
+    image: registry.acme.example/xpu-smoke:1.0
+    command: [&quot;/opt/acme/bin/xpu-smoke&quot;]
+    resources:
+      claims:
+      - name: accelerator</code></pre></div>
+<p>这里的 <strong>32 GiB 是整卡筛选条件，不是显存配额</strong>。示例中只有 A 卡符合；即使 B 卡空闲，第二个同时运行的同类 Pod 也应排队。要逐步支持共享，可选两条不同路径：驱动暴露硬件分区，或使用可消耗容量对同一设备的多个分配记账。后者只有在厂商运行时确实能执行资源和隔离策略时才适合承诺租户配额，Kubernetes 的账本本身不会限制进程显存。<a href="https://kubernetes.io/docs/reference/kubernetes-api/resource/resource-slice-v1/">ResourceSlice API</a> · <a href="https://kubernetes.io/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra/">Claim 用法</a> · <a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/">DRA 容量与分区</a></p>
+<p><strong>旧 YAML 怎么迁移？</strong> v1.37 可在 DeviceClass 加 <code>spec.extendedResourceName: acme.example/xpu</code>，原工作负载继续写 <code>limits: {acme.example/xpu: 1}</code>，由 DRA 在后台处理 Claim。这个入口适合「按数量」的存量负载；如果这条兼容入口也必须保证 ≥32 GiB，就把筛选条件放进映射的 DeviceClass，或给它单独的类和资源名。生产迁移先用独立节点池或不重叠的设备池，<strong>不要让 DP 和 DRA 同时发布同一张物理卡</strong>，否则两个分配账本都可能认为它空闲。<a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#extended-resource-allocation-by-dra">扩展资源兼容入口</a></p>
+<h2 id="implementation">XPU 接入手册：开发、部署、运维</h2>
+<h3 id="development">开发：把厂商能力接到 DRA</h3>
+<p>优先用厂商维护的 DRA 驱动；没有再自研。<strong>DRA 驱动是 Kubernetes 适配层，不能替代厂商的固件、Linux 内核驱动或用户态 SDK。</strong> 对于单机 PCIe 整卡，第一版一般只需一个节点 DaemonSet，不需要自研调度器，也不需要额外的中心控制器。</p>
+<ol><li><strong>发现和发布。</strong> 用厂商 SDK 或 sysfs 枚举设备，核对 UUID、PCI BDF、型号、显存、NUMA 和健康状态。设备名在驱动重启后保持稳定，不用会漂移的枚举序号；另外发布物理 UUID，便于换卡和审计。Go 侧可以用 <code>kubeletplugin.Start</code> 注册、用 <code>PublishResources</code> 发布；发布是异步的，要监控 API 是否真正接受。不可服务的设备不要作为健康库存发布。</li><li><strong>Prepare。</strong> 根据 Claim 已分配的 <code>driver / pool / device</code> 定位卡，不在节点上擅自换卡。锁住设备，检查设备仍存在且没有被另一不相关 Claim 独占；按需配置硬件；生成或引用 CDI spec，只暴露需要的设备节点、库和挂载；返回该设备的 CDI ID。按 <strong>Claim UID</strong> 持久化准备状态，处理超时、重复调用、部分成功和进程在中途重启。避免把不同 Claim 重用成同一个动态 CDI ID，防止运行时命中旧配置。</li><li><strong>Unprepare。</strong> 依赖本地持久记录撤销该 Claim 的配置、清理动态 CDI 文件及厂商上下文，确认硬件可安全再分配。这个调用也要幂等，原 Claim 对象可能已经删除。维护时如无法确认设备已清理，先隔离设备，不要用清 checkpoint 或删 finalizer 来假装资源已释放。</li></ol>
+<p>接口和可运行的模拟驱动：<a href="https://pkg.go.dev/k8s.io/dynamic-resource-allocation@v0.37.1/kubeletplugin">Go kubeletplugin</a> · <a href="https://github.com/kubernetes-sigs/dra-example-driver">SIGs 示例驱动</a>。示例驱动能验证控制面链路，不能验证真实 XPU 或隔离。</p>
+<h3 id="deployment">部署：先单节点试点，再扩大</h3>
+<ul><li><strong>宿主机先验收。</strong> 固定固件、内核驱动、用户态 SDK/镜像、K8s、containerd、OCI runtime 的版本组合。在宿主机跑一个会校验结果的算子，不只看设备枚举。确认 CRI 启用 CDI，并能读取驱动实际写入的 CDI 目录。</li><li><strong>部署驱动。</strong> 用厂商 Helm chart 或自建 DaemonSet，只调度到标记的 XPU 节点。配置 kubelet 的插件注册与服务 socket、必要的设备文件、CDI 目录和持久状态目录，只开放需要的权限。用独立 ServiceAccount；限制节点驱动只修改本节点库存。如果驱动要更新 Claim 设备状态，按 v1.37 的 granular RBAC 单独授权，不授予调度绑定权限。<a href="https://kubernetes.io/docs/tutorials/cluster-management/install-use-dra/">驱动安装教程</a> · <a href="https://kubernetes.io/docs/tasks/administer-cluster/hardening-dra/">DRA 权限加固</a></li><li><strong>逐层验收。</strong> 先看库存，再提交类、模板和 Pod。模板与 Pod 同命名空间。命令是检查示例，未在实际集群执行：</li></ul>
+<div class="codeframe"><div class="codecap">BASH</div><pre tabindex="0"><code>kubectl api-resources --api-group=resource.k8s.io
+kubectl get resourceslices -o yaml
+kubectl get deviceclass acme-xpu -o yaml
+kubectl apply --dry-run=server -f xpu-smoke.yaml
+kubectl apply -f xpu-smoke.yaml
+kubectl describe pod xpu-smoke
+kubectl get resourceclaims -o yaml
+kubectl logs xpu-smoke -c worker</code></pre></div>
+<p>验收至少做四个用例：① 实际分到 A 卡并算对；② 占住 A 再发同样请求，不能误分 B、也不能双分配 A；③ 删除使用者，确认清理成功且下一次能复用；④ 试点中重启驱动或 kubelet，验证重试后的状态一致。对于 <strong>containerd + gVisor</strong> 路线，建议先用 <strong>runc</strong> 验证 DRA 和厂商栈，再单独验 <code>RuntimeClass</code>。CDI 注入成功不代表 runsc 支持这款卡的设备文件和 ioctl；gVisor 的 NVIDIA/TPU 支持不能外推到任意 XPU。<a href="https://gvisor.dev/docs/user_guide/compatibility/">gVisor 兼容性</a> · <a href="https://gvisor.dev/docs/user_guide/gpu/">gVisor GPU/CDI</a></p>
+<h3 id="operations">运维：按失败边界定位</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="故障排查"><table><thead><tr><th scope="col">症状</th><th scope="col">第一检查点</th></tr></thead><tbody><tr><th scope="row">Pod 未绑定、Claim 未分配</th><td>Events、Class/CEL、Slice 是否完整、节点可达性、占用与设备污点；别只看 Node 的整数容量</td></tr><tr><th scope="row">Claim 已分配、Pod 卡在启动</th><td>Claim 的 <code>status.allocation</code> 和 <code>reservedFor</code>，再看 kubelet 注册、Prepare 的错误/耗时、CDI ID 是否可解析</td></tr><tr><th scope="row">容器启动但算子失败</th><td>核对 Pod、Claim、物理 UUID 的关联；检查容器内实际可见设备、权限、用户态/内核 ABI、RuntimeClass</td></tr><tr><th scope="row">删 Pod 后卡迟迟不能复用</th><td>检查是否仍有消费者、Unprepare 是否成功，以及厂商上下文和 CDI 文件是否已清理；不要先删 Claim 状态</td></tr></tbody></table></div>
+<p><strong>单卡维护和故障：</strong> 正常维护用 <code>DeviceTaintRule</code> 按 driver、pool、device 精确选择，先加 <code>NoSchedule</code>，等现有作业退出；必须中断时再评估 <code>NoExecute</code> 的驱逐影响。修复后跑自检，再撤污点。驱动健康 gRPC、Claim <code>status.devices</code>、设备污点各做各的事：<strong>看见故障不等于停止新分配，也不等于驱逐旧 Pod。</strong> <a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/device-taints/">设备污点</a> · <a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-observability/">DRA 可观测性</a></p>
+<p><strong>建议的 SLO：</strong> 分开记录提交→绑定、Prepare、容器启动→首次正确计算，以及 Unprepare 超时/失败；用 Claim UID 和设备 ID 在日志里串联厂商遥测。压测看<strong>原始截止时间内返回正确结果的比例</strong>，不要用 Pod Ready 或成功样本的 p99 代替。迁移或升级先滚动一小批节点；回退先停新 DRA 分配并完成已有使用者的清理，再恢复旧 DP 供给。<a href="https://kubernetes.io/docs/concepts/cluster-administration/dra/">上游 DRA 运维指标</a></p>
+<p>推荐第一阶段目标为 <strong>单节点、整卡独占、显存筛选、故障后可复用</strong>。这四项跑通后，再依次加同 NUMA 的 XPU + NIC、硬件分区或共享，最后验证沙箱运行时。每次只加一层，出了问题才知道该查调度、驱动还是运行时。</p>
+<h2 id="maintenance">附录：单卡维护清单</h2>
+<p>下面的 <code>DeviceTaintRule</code> 与样例库存对应，仅选择 <code>xpu-node01</code> 池中的 <code>xpu-a1</code>。在实际环境先核对设备三元组和物理 UUID，确认没有规避策略的容忍项。若担心误选，可先用 <code>effect: None</code> 查看预计影响，再切到 <code>NoSchedule</code>。</p>
+<div class="codeframe"><div class="codecap">YAML</div><pre tabindex="0"><code>apiVersion: resource.k8s.io/v1
+kind: DeviceTaintRule
+metadata:
+  name: xpu-node01-xpu-a1-maintenance
+spec:
+  deviceSelector:
+    driver: xpu.acme.example
+    pool: xpu-node01
+    device: xpu-a1
+  taint:
+    key: xpu.acme.example/maintenance
+    value: planned
+    effect: NoSchedule</code></pre></div>
+<ul><li>进入维护：确认规则仅命中目标卡，新请求不再拿到它；等待现有作业结束并确认 Unprepare。</li><li>更换实物：核对新 UUID、固件、驱动版本和 NUMA，重新发布库存；不要把旧状态套到新卡上。</li><li>恢复供给：宿主验证成功后撤销规则，再跑一个真实容器算子并确认结果；失败则重新隔离。</li><li>紧急故障：如果需要 <code>NoExecute</code>，先确认作业可重启和可恢复，评估批次影响。它不是在线换卡。</li></ul>
+<p><a href="https://kubernetes.io/docs/reference/kubernetes-api/resource/device-taint-rule-v1/">DeviceTaintRule API</a> · <a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/device-taints/">设备维护与模拟驱逐</a></p>
+</article></main>
+<footer><div class="wrap"><p>本文示例使用虚构厂商、设备和镜像；命令是实施参考，不代表已在实际硬件部署。</p></div></footer>
+</body>
+</html>
