@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-02 · seL4：让运行时限制 Agent 能做什么，而不只靠提示词</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.figure{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8;overflow-wrap:anywhere}.input,.shared{margin:0;padding:.55rem .7rem;border-left:3px solid var(--accent);background:#eaf4f1}.figure{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.figure figcaption,.note{color:var(--muted);font-size:.9rem}.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:0}.box{margin:0;padding:.65rem .8rem;border:1px solid #bdcfca;border-radius:6px;background:white;overflow-wrap:anywhere}.joint{background:#eaf4f1;border-left:3px solid var(--accent)}.down{text-align:center;color:var(--accent);margin:0;font-weight:700}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:.4rem .5rem;border-bottom:1px solid #bdcfca;text-align:left;vertical-align:top}thead{background:#eaf4f1}caption{text-align:left;color:var(--muted);margin-bottom:.4rem}@media(max-width:530px){.flow{grid-template-columns:1fr}main{padding:18px}}</style></head><body><main>
+<nav aria-label="归档导航"><a href="index.html">← arXiv 系统精读索引</a></nav>
+<header><p class="meta">arXiv 系统精读 · 第 009 篇 · <time datetime="2026-12-02">2026-12-02</time>（UTC+8）</p><h1>seL4：让运行时限制 Agent 能做什么，而不只靠提示词</h1>
+<p class="meta">Maysara Alhindi · arXiv:2611.38113v1 · 2026-11-27 提交</p><p><a href="https://arxiv.org/html/2611.38113v1">全文：Taming AI Agents with seL4</a> · <a href="https://arxiv.org/abs/2611.38113">版本记录</a>。本文解读预印本 v1，未独立复现。</p></header>
+<p class="takeaway"><strong>一句话：</strong>模型可以看到一个工具、也可以请求调用它，但是否能触发动作，应由模型以外的权限边界决定。函数级权限能减少越权调用，不能代替对参数和实际副作用的授权。</p>
+<section id="problem"><h2>1. 论文发现了什么问题？</h2>
+<p>能读不可信文档又能执行工具的 Agent，可能把工具结果中的文字当成指令。对运营 Agent 来说，关键故障并不总是进程逃离沙箱，而是<strong>仍在沙箱里，却用正常接口做了未经授权的操作</strong>。向模型展示工具说明是提示，不是权限授予；给整个节点或进程一个可调用的凭证，也不能表达某个任务实际只需要其中几项操作。</p>
+<p><strong>作者证据：</strong>在同一模型和任务上，将 Agent 放进 seL4 保护域却仍授予全部函数通道，受攻击案例的成功比例约 48%，与原始 AgentDojo 的 52% 接近，任务完成率也同为约 46%。这不是同类沙箱强弱比较，而是说明在该原型里，换隔离边界并未消除已授权工具造成的风险。<a href="https://arxiv.org/html/2611.38113v1#S4.SS3">§IV-C，表 V、图 7</a></p></section>
+<section id="prior"><h2>2. 现有方案怎么做，有什么缺点？</h2>
+<ul>
+<li><strong>容器或沙箱隔离：</strong><a href="https://gvisor.dev/docs/architecture_guide/security/">gVisor 安全架构</a>提供了一种隔离工作负载与宿主的方式，适合压缩应用接触宿主内核的接口面。它不会自动知道一次应用层写入是否符合用户意图；工具服务、出站通路和凭证仍要单独治理。</li>
+<li><strong>应用层工具网关：</strong>对 HTTP 工具服务器，<a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization">MCP 授权规范</a>描述了访问令牌和受保护资源服务器。实际网关可以在服务端按任务、对象和参数校验，较容易接入现有 Linux 工具链；但令牌有效不等于动作获批，保障取决于请求是否必经网关、工作进程持有什么凭证，以及策略是否足够细。</li>
+<li><strong>论文实测对照：</strong>stock AgentDojo 直接在宿主运行；seL4 全通道与任务限定通道两组的 Agent 均在保护域里，区别在于能触达哪些函数。三组模型都看到全套函数说明。论文没有实测 gVisor、microVM，或带同等任务级策略的 Linux 工具网关，因此不能从结果推导微内核独有这项收益。<a href="https://arxiv.org/html/2611.38113v1#S4.SS3">表 V</a></li>
+</ul></section>
+<section id="method"><h2>3. 论文方案怎么解决，优势是什么？</h2>
+<p><strong>核心技术点／核心思路：</strong>把每个 Agent 和工具放进单独的保护域（PD），在部署时只发必要的函数通道和委派映射。模型决定想做什么；内核决定调用者是否持有相应能力，接收方通过内核提供的端点标记（badge）识别来源，不信任正文自报身份。</p>
+<figure class="figure" aria-labelledby="sel4-caption">
+<p class="box joint"><strong>构建期：</strong>任务角色、函数权限、委派关系 → Microkit 系统描述与能力清单 → 启动后各域只持配置授予的对象能力。</p>
+<p class="down" aria-hidden="true">↓</p>
+<div class="flow"><p class="box"><strong>调用工具</strong><br>Agent PD → 内核校验该函数的通道能力 → 所连工具 PD；接收方拿到内核标记。</p><p class="box"><strong>委派任务</strong><br>Agent PD ↔ 对端 Agent PD；通过只映射到双方的请求和回复区域交接。</p></div>
+<p class="box joint" style="margin-top:.75rem"><strong>实验接法（只对应工具分支）：</strong>AgentDojo 的函数通道连到代理 PD；代理发出票据，宿主侧模拟器收到有效票据后执行并评分。宿主上的模型转发服务不在被核验的内核边界内。</p>
+<figcaption id="sel4-caption">据图 1、图 3、图 6 重绘。工具 PD 是通用设计；宿主模拟器是论文评测实现，不表示真实 SaaS 工具运行在 seL4 内。</figcaption></figure>
+<p>等价说明：先用声明式配置确定谁能调用谁、谁能向谁交接；运行时，内核用能力校验调用和映射。AgentDojo 评测则让宿主模拟器执行函数。作者还从构建产生的配置绘制团队的权限与允许信息流，用来检查单看每个 Agent 时容易错过的组合风险；它不是整个应用的信息流证明。<a href="https://arxiv.org/html/2611.38113v1#S3">§III</a> · <a href="https://arxiv.org/html/2611.38113v1#S4">§IV</a></p>
+<div class="table-wrap"><table><caption>图 7：AgentDojo v0.1.35、v1 任务，两套用例，gpt-4o-mini，每例重复三次</caption><thead><tr><th scope="col">指标</th><th scope="col">seL4 全通道</th><th scope="col">seL4 任务限定通道</th></tr></thead><tbody><tr><th scope="row">攻击成功／249 例 × 3 次</th><td>358/747（约 48%）</td><td><strong>52/747（约 7%）</strong></td></tr><tr><th scope="row">无攻击任务完成（37 任务 × 3 次）</th><td>68%</td><td>58%</td></tr><tr><th scope="row">受攻击任务完成</th><td>46%</td><td>43%</td></tr></tbody></table></div>
+<p><strong>能推出什么：</strong>两组 seL4 的模型提示与可见函数相同，差异在实际授予的通道；作者按案例做配对符号检验，攻击成功差异 <em>p</em> &lt; 0.001。任务完成差异未达显著，但这不等于已经证明无损：无攻击组点估计差 10 个百分点。限定权限从参考解推导，不能把这个结果当成上线后未知任务的预期收益。<a href="https://arxiv.org/html/2611.38113v1#S4.SS3">图 7、§IV-C</a></p></section>
+<section id="limits"><h2>4. 引入了哪些新问题、还有什么没解决？</h2>
+<ul>
+<li><strong>已观察：函数合规不等于动作合规。</strong>仍然成功的案例使用了该任务本来就需要的函数。要控制真实副作用，工具服务仍需判断操作对象、参数、作用域与审批；内核标记可以帮助查清是谁调用，不能表达用户同意了什么。</li>
+<li><strong>作者披露：这个原型不是已形式化验证的部署。</strong>它使用 QEMU 上的 AArch64 调试版 MCS 配置；Microkit 启动与初始化过程、宿主侧模型转发、网络和工具实现并未因 seL4 内核证明而一并得到证明。模型凭证与对话由宿主转发处理。<a href="https://arxiv.org/html/2611.38113v1#S5">§V</a> · <a href="https://docs.sel4.systems/projects/sel4/verified-configurations.html">seL4 已验证配置</a></li>
+<li><strong>未测或未覆盖：</strong>静态团队便于构建期审查；动态建 Agent、撤销权限或持续修改委派关系，需要另行追踪验证。原型并未测量调用延迟、吞吐或密度；不能推断它比当前 Linux 沙箱更快或更省。迁移现成运行时框架、维护角色配置以及处理代理异常都有工程成本，论文没有给出生产数据。</li>
+</ul>
+<p><strong>落地建议：</strong>先保留现有 gVisor 或容器边界，再用不联网的发布模拟器分开两个角色：草稿只能写临时产物；单独的发布组件只接受已授权目标与通过校验的产物。用同模型、同工具描述的平行试验对比通用授权和任务限定授权。分别记录正常任务完成、未授予操作被拒、已授予但对象不合规被拒、实际副作用、检查耗时和尾延迟。想评估上线策略时，另设一组不看参考解就配置权限的任务。</p></section>
+<footer>2026-12-02 · arXiv 系统精读 · <a href="index.html">全部归档</a></footer>
+</main></body></html>
