@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenAI Cookbook：先预留，再调用，守住 Agent 的单次预算</title>
+<style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.diagram{margin:1em 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.diagram ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}.diagram li{position:relative;margin:0;padding:.65rem;background:white;border:1px solid #bdcfca;border-radius:6px}.diagram .arrow{color:var(--accent);font-weight:700;position:absolute;right:-1.25rem;top:50%;transform:translateY(-50%)}.diagram .arrow-down{display:none}.diagram figcaption{margin-top:.75rem;font-size:.9rem;color:var(--muted)}@media(max-width:620px){.diagram ol{grid-template-columns:1fr}.diagram .arrow{left:50%;right:auto;top:auto;bottom:-1.45rem;transform:translateX(-50%)}.diagram .arrow-right{display:none}.diagram .arrow-down{display:inline}}
+table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{padding:.55rem;text-align:left;border-bottom:1px solid #d7e0dc;vertical-align:top}th{background:#edf6f3}caption{text-align:left;font-weight:700;padding-bottom:.4rem}.tablewrap{overflow-x:auto}.diagram li{break-inside:avoid}
+</style></head>
+<body><main>
+<nav><a href="index.html">← 精读索引</a></nav>
+<header><p class="meta"><time datetime="2026-12-03">2026-12-03</time>（UTC+8） · AI Agent 每日精读 · 模板 v1.3</p>
+<h1>OpenAI Cookbook：先预留，再调用，守住 Agent 的单次预算</h1><p>原文：<a href="https://developers.openai.com/cookbook/articles/per_run_spending_controller_responses_api" lang="en">Build a per-run spending controller with the Responses API</a> · Alexey / OpenAI Cookbook · <time datetime="2026-08-17">2026-08-17</time></p></header>
+<p class="takeaway"><strong>一句话结论：</strong>每次模型请求先按可验证的最高成本占住预算，确认实际用量后才退回差额；客户端超时不等于费用归零。</p>
+<section><h2>核心技术点</h2>
+<ul><li><strong>作者方案：把预算检查放在发请求之前。</strong>对同一输入计数，用适用的最高输入单价和输出 token 上限估算一笔保守预留。可用余额按「预算上限 − 已结算 − 尚未结算的预留」计算；钱不够就不发请求。把检查与预留放在同一个临界区，并行请求才不会各自看到同一份余额。</li>
+<li><strong>作者方案：把请求结果与账务结果分开。</strong>能确认用量时，按实际金额结算；缺失可靠用量或提交后连接中断时，示例停止该 run，并保留占款。带用量的不完整响应仍需记账。实际收费超过预留时，示例记下实际金额并阻止后续调用；它不会撤销已经发生的费用。</li>
+<li><strong>本次分析：</strong>多个进程共用预算时，进程内锁不够。可把一次调用的预留、结算与待对账状态放进共享账本，用稳定的调用尝试 ID 防止重复扣账；账本的防重并不能让服务端调用自动具备幂等性。</li></ul></section>
+<section><h2>流程图：从预估到结算</h2>
+<figure class="diagram"><ol aria-label="按上界估价、原子预留、核对用量三个步骤">
+<li><strong>1. 算请求上界</strong><br>同一输入计数；按最高适用输入价与输出上限折算。<span class="arrow" aria-hidden="true"><span class="arrow-right">→</span><span class="arrow-down">↓</span></span></li>
+<li><strong>2. 检查并预留</strong><br>余额不足，拒发；预留成功，才允许派发。<span class="arrow" aria-hidden="true"><span class="arrow-right">→</span><span class="arrow-down">↓</span></span></li>
+<li><strong>3. 核对并记账</strong><br>用量可信，结算并释放差额；费用未明，保留占款并停止本次运行。</li></ol>
+<figcaption>依据 Cookbook 示例重绘。箭头代表请求进入下一阶段；「拒发」「费用未明」是两种不同的停止原因。</figcaption></figure>
+<p>文字版：先算这一次最多可能花多少；用一次原子操作检查余额和预留，余额不够不调用；收到结果后核对模型、处理层级和用量，能确认才结算，确认不了就停并保留预留。</p></section>
+<section><h2>原文要点与账本示例</h2><p>原文的合成费率示例中，1,200 个输入 token 按每百万 8 美元计，250 个输出 token 按每百万 20 美元计，上界为 0.0146 美元。剩余 0.01 美元时不应发送。这是一道预算计算题，不是实际 API 报价。</p>
+<div class="tablewrap"><table><caption>本次分析的离线示例：总预算 100 单位，已结算 40</caption><thead><tr><th scope="col">事件</th><th scope="col">余额</th><th scope="col">应发生什么</th></tr></thead><tbody>
+<tr><td>A 预留 45</td><td>15</td><td>可以发 A；B 即使同时申请 30，也不能用这笔已占款。</td></tr>
+<tr><td>A 超时，用量未知</td><td>15</td><td>不释放 45；先停该 run，不因超时自动重发。</td></tr>
+<tr><td>事后有可靠凭证，确认 A 实付 20</td><td>40</td><td>对账时返还 25。若策略允许继续或接受另一请求，30 才可预留；原文示例不会自动重启受阻 run。</td></tr></tbody></table></div></section>
+<section><h2>实践建议</h2><ol>
+<li><strong>先用假客户端验收账本。</strong>注入两个并发申请，验证最多一个通过；再验证超时不释放、同一用量凭证不会结算两次、实际超出预留会阻止后续调用。精确计价用定点整数或有理数，不连续累加浮点估算。</li>
+<li><strong>记清三类停止。</strong>记录预算拒发、提交后费用未明、拿到用量但输出未完成。保留原任务 ID、尝试 ID 和价格版本。面向批次报告每个验收通过结果的成本，同时报告被拒发与未解决的任务；预算守住了，不代表任务完成了。</li>
+<li><strong>确认真实计费范围再上线。</strong>把模型、处理层级、完整的计数输入、输出上限、费率及失败语义一起固定。示例禁用 SDK 自动重试；如果自行重试，先确认原请求状态及新请求的预算，不把网络重发当作免费。</li></ol>
+<p>上述验收方案是实施建议，未发起真实 API 请求，也没有做账单压测。</p></section>
+<section><h2>适用边界</h2><p>原文覆盖默认处理层级、同步、非流式 Responses API 的模型 token 费用。托管工具、存储、长上下文或其他特定费率、流式与后台任务等不在样例范围内。预留能否构成支出上界，取决于计数覆盖、价格正确、所有计费请求都走同一控制点，以及是否约束重试。超时保留占款偏保守，会降低可用预算；生产中应单列未决金额与对账延迟，而非靠定时清零来恢复吞吐。</p></section>
+<section><h2>后续跟进</h2><p><a href="2026-12-01-google-agent-coordination-budget.html">多 Agent 配对评估</a>关注每个验收通过结果花了多少。单次预算控制则在派发前防止越界。若以后比较单 Agent 与多分支，可固定任务和原截止时间，同时记录通过率、成本与预算拒发数。</p></section>
+<footer>公开阅读归档 · 结论与示意均基于所链接原文，示例金额为合成数据。</footer></main></body></html>
