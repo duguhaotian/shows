@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026-12-03 · ForkTide：沙箱分支该共享祖先，还是拆到不同机器？</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.figure{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8;overflow-wrap:anywhere}.input,.shared{margin:0;padding:.55rem .7rem;border-left:3px solid var(--accent);background:#eaf4f1}.figure{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.figure figcaption,.note{color:var(--muted);font-size:.9rem}.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:0}.box{margin:0;padding:.65rem .8rem;border:1px solid #bdcfca;border-radius:6px;background:white;overflow-wrap:anywhere}.joint{background:#eaf4f1;border-left:3px solid var(--accent)}.down{text-align:center;color:var(--accent);margin:0;font-weight:700}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:.4rem .5rem;border-bottom:1px solid #bdcfca;text-align:left;vertical-align:top}thead{background:#eaf4f1}caption{text-align:left;color:var(--muted);margin-bottom:.4rem}@media(max-width:530px){.flow{grid-template-columns:1fr}main{padding:18px}}
+.box+.box{margin-top:.5rem}.flow>.box{margin:0}h3{font-size:1.08rem}th,td{overflow-wrap:anywhere}.table-wrap{margin:1rem 0}
+</style></head><body><main>
+<nav aria-label="归档导航"><a href="index.html">← arXiv 系统精读索引</a></nav>
+<header><p class="meta">arXiv 系统精读 · 第 010 篇 · <time datetime="2026-12-03">2026-12-03</time>（UTC+8）</p><h1>ForkTide：沙箱分支该共享祖先，还是拆到不同机器？</h1>
+<p class="meta">Qibin Gu · arXiv:2612.01191v1 · 2026-12-01 提交</p><p><a href="https://arxiv.org/html/2612.01191v1">全文：ForkTide: Lineage-Aware Placement for Branching Code-Agent Sandboxes</a> · <a href="https://arxiv.org/abs/2612.01191">版本记录</a>。本文解读预印本 v1，未独立复现。</p></header>
+<p class="takeaway"><strong>一句话：</strong>放置沙箱分支时，要同时算祖先状态能省多少、下一波工具会排多久；省了复制或写盘，不一定能更快拿到通过验证的结果。</p>
+<section id="problem"><h2>1. 论文发现了什么问题？</h2>
+<p>会并行探索多个补丁的代码 Agent，常从同一工作区派生兄弟分支。它们可以共用源码与中间编译产物，但各自仍需隔离可写状态。分支如果留在同一机器，写时复制可以省内存与传输，却可能在同步点后一齐编译、链接、恢复，集中争抢执行槽与 I/O；无条件拆到不同机器，又会多搬本可共用的祖先状态。只看「快照恢复要几毫秒」，看不见后面的排队。</p>
+<p><strong>作者证据：</strong>同一批 40 个任务的 live GPU 计时中，固定分散的 VPC 快照载荷约 168 MiB，Shared affinity 约 26 MiB，但后者累计工具等待约 91 秒，固定分散约 26 秒。等待是跨工具请求的累计值，包含准入和恢复，不是单个任务的端到端延迟。图 6 说明少传输与少等待可能是两个方向；它不是把全部延迟归因于磁盘。<a href="https://arxiv.org/html/2612.01191v1#S8.SS2">§8.2、图 6</a></p></section>
+<section id="prior"><h2>2. 现有方案怎么做，有什么缺点？</h2>
+<ul><li><strong>业界通用放置：</strong>Kubernetes 提供 <a href="https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/">Pod 拓扑分布</a>和 <a href="https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity">Pod 亲和／反亲和</a>。它们适合表达按节点或可用区铺开、让一组任务靠近等已知规则；默认接口不会替应用核算共享祖先页或预测下一轮编译何时挤满执行槽。工作负载独立或重复搬运很轻时，简单铺开更容易运营。</li>
+<li><strong>相关研究：</strong><a href="https://arxiv.org/html/2611.32255v1">TimeTravelContainer</a>研究如何从运行中的沙箱派生，并支持按需取远端状态。ForkTide 关注另一个问题：在工具边界上，某组兄弟分支到底值不值得跨主机。保存任意运行中会话和只保存适配器认识的阶段产物，服务的是不同需求。</li>
+<li><strong>论文实测：</strong>Fixed spread 固定分散；Shared affinity 偏向在祖先所在主机复用；Ancestor-LRU 是带祖先感知的缓存／放置对照。这些对照与 ForkTide 共用同一恢复后端、工作负载和工具链。优势归于该实验中的放置策略，不能读成和默认 Kubernetes 调度器、gVisor 或其他论文系统的胜负。<a href="https://arxiv.org/html/2612.01191v1#S7">§7</a> · <a href="https://arxiv.org/html/2612.01191v1#S10">§10</a></li></ul></section>
+<section id="method"><h2>3. 论文方案怎么解决，优势是什么？</h2>
+<p><strong>核心技术点／核心思路：</strong>恢复后仍只为本机同一份祖先状态付一次内存成本，再用两阶段放置计划衡量排队、恢复、回写和跨主机复制，决定哪些分支留本机、哪些移到对端。</p>
+<figure class="figure" aria-labelledby="fork-caption">
+<p class="box joint"><strong>阶段边界：</strong>父分支输出可校验产物，协调器以共享祖先、分支私有态、预计到达及槽位为输入，为后两阶段评分。</p><p class="down" aria-hidden="true">↓</p>
+<div class="flow"><p class="box"><strong>留在本机</strong><br>常驻代理重建或复用一份祖先映射，派生兄弟分支，再恢复各自的私有态。</p><p class="box"><strong>拆到对端</strong><br>同一父快照向同一目标只传一次；对端若已有匹配祖先，就不重复传祖先层。</p></div>
+<p class="down" aria-hidden="true">↓</p><p class="box joint"><strong>执行与验证：</strong>按实际槽位派发工具，验过预定胜出分支的产物后取消其余分支。</p>
+<figcaption id="fork-caption">依据 §4–6、§7.2 重绘。箭头表示阶段推进，两列表示分支可以分别采用的放置路径。图为主实验的主动放置；可选接收租约另行评测。</figcaption></figure>
+<p>文字版：协调器在初始阶段及父分支筛选后分别选址。按主机积累独有的祖先大小与各分支的私有大小，预测未来两轮工具批次的等待、恢复及回写；只有拆分的节省值得付传输代价时才拆。主实验之外，作者还测试接收端短租约：传输之前先锁定对端容量与槽位，以免数据发完才发现不能接收。<a href="https://arxiv.org/html/2612.01191v1#S4">§4–6</a></p>
+<h3>证据一：恢复保住了共享，但不等于整机省下同样内存</h3>
+<p>图 3 的本地 Linux 测量中，八个分支各映射 12 MiB 祖先和 4 MiB 私有态。虚拟映射合计 128 MiB，按独立物理页帧去重后是 44 MiB（12 + 8×4）。冷文件页缓存下，所有八个分支状态就绪的中位数是祖先已驻留时 15.03 ms、需重建祖先时 27.73 ms。两组都不是整台 worker 的 RSS，也不是端到端工具完成时间。<a href="https://arxiv.org/html/2612.01191v1#S8.SS1">图 3、表 4</a></p>
+<h3>证据二：少写、少搬的结果更清楚，尾延迟胜出仍不确定</h3>
+<p>主实验两台 Linux 5.15 云 VM，每个 worker 绑 12 个逻辑 CPU、4 个执行槽、72 MiB 快照预算、8 GiB 容器内存上限。40 个固定任务包括 10 个 GoogleTest、14 个 mpmath、12 个 NetworkX 和 4 个 Git。live GPU 模式用 3,409 次经校验的流式工具释放提供真实到达时机，但固定动作、分支树和胜出分支；不是让模型自由搜索后比较修复成功率。</p>
+<div class="table-wrap"><table><caption>图 4–6：ForkTide 减固定分散，匹配任务对比（MiB 为二进制单位）</caption><thead><tr><th scope="col">计时方式</th><th scope="col">两节点设备写入＋跨机快照载荷</th><th scope="col">接纳至胜出结果通过验证的 P95</th></tr></thead><tbody>
+<tr><th scope="row">录制时序</th><td>−249 MiB（−9.6%）；配对 95% 区间 −303 至 −204 MiB</td><td>5.27 对 6.16 s；差值区间 −0.887 至 +0.371 s</td></tr>
+<tr><th scope="row">live GPU 时序</th><td><strong>−268 MiB（−10.3%）</strong>；配对 95% 区间 −310 至 −232 MiB</td><td>6.73 对 7.50 s；差值区间 −0.766 至 +0.034 s</td></tr></tbody></table></div>
+<p>设备写入取两 worker 的 cgroup 计数增量；VPC 部分是应用层快照载荷，不是总网卡流量。P95 取 40 个任务的第 38 项，区间按任务分层配对重采样；不能当成云环境反复实测的稳定性证明。两种模式下 P95 差值区间都跨过零。对另外两个偏亲和的策略，论文观察到 live P95 低约 36.5–38.5%，但合计分别多 202 和 204 MiB 的设备写入与快照载荷。<a href="https://arxiv.org/html/2612.01191v1#S8.SS2">§8.2</a> · <a href="https://arxiv.org/html/2612.01191v1#A4">附录 D</a></p></section>
+<section id="limits"><h2>4. 引入了哪些新问题、还有什么没解决？</h2>
+<ul><li><strong>模型变慢，收益可能换方向。</strong>表 8 的四个本地任务用更慢的模型解码、共享两个 GPU 推理槽。ForkTide 仍少用 17.3% 字节（116.15 对 140.46 MiB），但四个任务有三个更慢，中位数 33.90 对 32.65 秒。作者解释是模型队列主导并把工具到达摊开了；该小样本不能泛化。<a href="https://arxiv.org/html/2612.01191v1#S8.SS6">§8.6、表 8</a></li>
+<li><strong>总吞吐会遮住排队尾部。</strong>图 9／表 S11 的四槽本地代理，4→16 客户端时，生命周期吞吐 37.5→36.8 次/秒、中位数 104.2→107.2 ms，P99 却从 138.6 ms 升到 3,377.5 ms。按客户端优先排同优先级请求，可能让某些客户反复被插队；改按轮次排序更公平，16 客户端 P99 约 0.53 秒，但中位数上涨。这是本地注册、派生、取消和清理耗时，不是生产请求 P99。<a href="https://arxiv.org/html/2612.01191v1#S8.SS5">§8.5</a></li>
+<li><strong>适配边界与规模。</strong>只捕获适配器管理的区域及工作区，不能当作任意进程、打开套接字或指令中途的透明迁移。扩大规模会增加预测误差和控制器状态；超过搜索阈值只比较三种候选方式。作者没有在大型物理集群、反复云端运行或真实 gVisor 部署上验证；模型计时不能替代隔离和运行时验收。<a href="https://arxiv.org/html/2612.01191v1#S10">§10</a></li></ul>
+<h3>可落地的验证</h3>
+<p>先保持运行时、版本、输入、分支树、原到达时间和工具槽位相同，用两组现有负载（重编译、轻量编辑）对比祖先亲和与固定分散。分别记录模型等待、工具排队、恢复、实际执行与结果验证；同时记宿主 cgroup 内存、设备写入、快照传输载荷和每租户 P95/P99。最后用<strong>按原截止时间给出正确结果 ÷ 全部发起的逻辑任务</strong>验收，未入队或被取消且未完成的任务也保留在分母。优先挑同时改善此指标或达到同等指标但更省资源的方案；不要直接照搬本文的 72 MiB 预算。</p></section>
+<footer>公开预印本精读 · 本次未部署 ForkTide、运行 gVisor 对照或做硬件压测。</footer></main></body></html>
