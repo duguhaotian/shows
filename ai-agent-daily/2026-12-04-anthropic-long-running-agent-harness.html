@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anthropic：让长任务的下一轮从可复验的证据接手</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.diagram{margin:1em 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.diagram ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}.diagram li{position:relative;margin:0;padding:.65rem;background:white;border:1px solid #bdcfca;border-radius:6px}.diagram .arrow{color:var(--accent);font-weight:700;position:absolute;right:-1.25rem;top:50%;transform:translateY(-50%)}.diagram .arrow-down{display:none}.diagram figcaption{margin-top:.75rem;font-size:.9rem;color:var(--muted)}@media(max-width:620px){.diagram ol{grid-template-columns:1fr}.diagram .arrow{left:50%;right:auto;top:auto;bottom:-1.45rem;transform:translateX(-50%)}.diagram .arrow-right{display:none}.diagram .arrow-down{display:inline}}</style></head>
+<body><main><nav aria-label="归档导航"><a href="index.html">← 精读索引</a></nav>
+<header><p class="meta"><time datetime="2026-12-04">2026-12-04</time>（UTC+8） · AI Agent 每日精读 · 模板 v1.3</p>
+<h1>Anthropic：让长任务的下一轮从可复验的证据接手</h1><p>原文：<a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents" lang="en">Effective harnesses for long-running agents</a> · Anthropic Engineering · <time datetime="2025-11-26">2025-11-26</time></p></header>
+<p class="takeaway"><strong>一句话结论：</strong>下一轮 Agent 不必记住上轮怎么想，但要能启动同一份代码、判断哪些功能真的通过，并重跑关键验收。</p>
+<section><h2>核心技术点</h2><ul>
+<li><strong>作者观察：</strong>上下文压缩能帮模型继续对话，却未必能留下足以接手的工作状态。在作者的 Web 应用示例里，Agent 有时一次铺开太多功能，换轮后只能先修残留问题；也有时看见应用已能启动，便误认整个项目已完成。</li>
+<li><strong>作者方案：</strong>首轮用不同的初始化提示，创建启动脚本、结构化功能清单、进度记录和初始 Git 提交。后续每轮从 Git 和进度文件了解状态，先运行一个基本端到端检查，再挑一项未通过的功能。验收通过才改该项状态，提交代码并留交接记录。</li>
+<li><strong>本次分析：</strong>清单告诉下一轮「还欠什么」，Git 确定「这次验的哪份代码」，测试证据说明「真的跑过哪条路径」。三者分开，才能发现「摘要说做完了，但当前版本并未通过」的情况。</li></ul></section>
+<section><h2>流程图：从初始化到下一轮接手</h2>
+<figure class="diagram"><ol aria-label="初始化、接手核验、完成并交接">
+<li><strong>1. 首轮初始化</strong><br>固定功能清单和基本验收，写入启动脚本、进度文件与 Git 基线。<span class="arrow" aria-hidden="true"><span class="arrow-right">→</span><span class="arrow-down">↓</span></span></li>
+<li><strong>2. 后续轮接手</strong><br>对齐提交和清单，启动应用，先核对关键路径；坏了先修，基线正常再领一项。<span class="arrow" aria-hidden="true"><span class="arrow-right">→</span><span class="arrow-down">↓</span></span></li>
+<li><strong>3. 验收并交接</strong><br>从用户入口验证功能；记录结果与提交。未通过就保留未完成状态，下一轮回到第 2 步。</li>
+</ol><figcaption>根据原文的初始化与增量开发流程重绘。箭头表示顺序，第三步留下的文件和证据是下一轮第二步的输入。</figcaption></figure>
+<p>文字版：初始化时把任务拆成可验收项。后续每轮先读代码版本和进度，启动并验证基线；修复现有问题或完成一项功能后，跑验收、记结果、提交，把当前可重现状态交给下一轮。</p></section>
+<section><h2>原文要点与证据</h2><p>示例项目是一个聊天 Web 应用。初始化清单有 200 多项，最初都标为不通过；后续会话被要求只改通过状态，不为了显得进展更快去删改测试。原文将 JSON 作为降低误改风险的经验做法，没有证明 JSON 能防止篡改。</p>
+<p>作者发现，仅看代码、跑单测或用 HTTP 请求探测服务，仍可能漏掉用户路径的故障。明确要求浏览器打开页面、新建对话、发送消息并收到回复后，Agent 更能发现端到端问题。原文也指出，示例所用浏览器工具看不到某些原生弹窗，因此浏览器自动化本身也有盲区。</p></section>
+<section><h2>实践建议：为交接做一次冷启动验收</h2>
+<ol><li>拿一个小功能先试。为它写可检查的用户路径；交接记录只放必要字段：任务 ID、提交、测试入口与结果、已知缺口、下一步。不要把凭证或真实会话写进交接文件。</li>
+<li>给新会话同一项目但不给上轮聊天；要求先定位提交，再跑关键路径。验收信息缺失、提交不符或基线失败，就先复验或修复，不继续堆功能。</li>
+<li>放一个同类负例。以静态网页为例，上一版发布成功的回执不能证明当前版本可读。当前版从索引进入文章、核对正文与关键元素才算通过这一条。需要批准的发布仍走原审批。</li></ol>
+<p>这是本次精读的迁移建议。可对比只给摘要与给交接证据两种做法，记录首个可验证进展用时、误标完成数、基线失败后仍继续的次数和返工时间。本次未运行对照试验。</p></section>
+<section><h2>适用边界</h2><p>更适合能拆成小步、可重复启动、结果可验证的长任务。本文是作者的内部工程经验和示例，不是带量化对照的通用性能结论。原文没有证明换模型必然有效，也没有解决多写者冲突、数据库不可逆变更或外部副作用。进度文件不是权限控制；自动发布、回滚和测试数据写入仍要有各自边界。</p></section>
+<section><h2>后续跟进</h2><p><a href="2026-11-25-codex-goals-evidence-gates.html">Codex Goal 精读</a>讲何时才算到达目标；本篇补的是中间换轮时，如何让下一轮独立验证到哪一步。</p></section>
+<footer>公开阅读归档 · 图示据作者流程重绘，冷启动验收建议未做对照实测。</footer></main></body></html>
