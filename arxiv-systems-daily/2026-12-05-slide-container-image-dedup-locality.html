@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-05 · SLIDE：镜像去重省了空间，为什么冷启动反而更慢？</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.figure{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8;overflow-wrap:anywhere}.input,.shared{margin:0;padding:.55rem .7rem;border-left:3px solid var(--accent);background:#eaf4f1}.figure{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.figure figcaption,.note{color:var(--muted);font-size:.9rem}.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:0}.box{margin:0;padding:.65rem .8rem;border:1px solid #bdcfca;border-radius:6px;background:white;overflow-wrap:anywhere}.joint{background:#eaf4f1;border-left:3px solid var(--accent)}.down{text-align:center;color:var(--accent);margin:0;font-weight:700}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:.4rem .5rem;border-bottom:1px solid #bdcfca;text-align:left;vertical-align:top}thead{background:#eaf4f1}caption{text-align:left;color:var(--muted);margin-bottom:.4rem}@media(max-width:530px){.flow{grid-template-columns:1fr}main{padding:18px}}
+.box+.box{margin-top:.5rem}.flow>.box{margin:0}h3{font-size:1.08rem}th,td{overflow-wrap:anywhere}.table-wrap{margin:1rem 0}
+</style></head><body><main>
+<nav aria-label="归档导航"><a href="index.html">← arXiv 系统精读索引</a></nav>
+<header><p class="meta">arXiv 系统精读 · 第 012 篇 · <time datetime="2026-12-05">2026-12-05</time>（UTC+8）</p><h1>SLIDE：镜像去重省了空间，为什么冷启动反而更慢？</h1>
+<p class="meta">Shupie Lin 等 · arXiv:2612.05677v1 · 2026-12-03 提交</p><p><a href="https://arxiv.org/html/2612.05677v1" lang="en">High-Efficient Deduplication for Cloud-Native AI Container Images</a> · <a href="https://arxiv.org/abs/2612.05677">版本记录</a>。预印本 v1，未独立复现。</p></header>
+<p class="takeaway"><strong>一句话：</strong>去重得看启动时要读多少段、要碰多少 blob，而不只看镜像剩多少字节。SLIDE 远端优先保住连续读，碎片留到本地后台再去重。</p>
+<section id="problem"><h2>1. 论文发现了什么问题？</h2>
+<p>部署多个相近版本的 AI 容器镜像时，集群希望既少存重复块，又按需尽快启动。两者会冲突：镜像全局按摘要去重可能把原来连续的启动数据拆散，原来一次远端读可取的范围变成多次请求；读到一个共享 blob 的少量数据，还可能触发整份 blob 元数据或扩大预取范围。</p>
+<p><strong>证据：</strong>作者在空缓存的六种 AI/ML 启动工作负载中测到，构建时全局去重的 ChunkDict 比原版 Nydus 多发 11.8%–44.8% 的远端请求，启动时引用的 blob 数是 3.5–13.0 倍，启动慢 15.5%–39.7%（图 4–5、11）。另一条路径 Local CAS 在单独的 PyTorch 粒度实验中，4 KB 块配置的启动耗时达 Nydus 的 4.21 倍，在线索引查找占总时间 76.2%（图 4）。前者是远端布局问题，后者是热路径查表问题，不能混为一个瓶颈。<a href="https://arxiv.org/html/2612.05677v1#S3">§3</a> · <a href="https://arxiv.org/html/2612.05677v1#S7.SS3">§7.3</a></p></section>
+<section id="prior"><h2>2. 现有方案怎么做，有什么缺点？</h2>
+<ul><li><strong>常规 OCI 镜像：</strong>论文的 eager 路径先拉取并解包缺失层，再启动容器。层完全相同可直接复用；层里只有一部分重复时，层级复用帮不上。镜像较小、节点上已预置完整层，或不希望运行后还依赖远端时，这仍是简单的基线。<a href="https://github.com/containerd/containerd/blob/main/docs/snapshotters/README.md">containerd snapshotter 文档</a></li>
+<li><strong>业界按需加载：</strong><a href="https://github.com/containerd/stargz-snapshotter">eStargz</a> 可先提供远端快照、在访问时拉块，也可预取经常访问的文件；读取首次未命中仍取决于远程延迟。<a href="https://github.com/containerd/nydus-snapshotter">Nydus</a> 提供基于 RAFS 的按需读取等能力。保留局部性、目标镜像本地不齐时，这类路线仍有价值。论文直接对照的是<strong>原版 Nydus</strong>，没有与 eStargz 同负载横测。</li>
+<li><strong>论文另设两个块去重对照：</strong>Local CAS 本地运行时查摘要，能发现跨镜像重复，代价是在线查表；更粗粒度可降低查表次数，但可能错过重复。ChunkDict 提前在构建时做全局匹配，去掉在线查重，在相似镜像已预置时能复用更多；空节点上，远程读碎片和元数据可能把省下的字节换成额外等待。</li></ul></section>
+<section id="method"><h2>3. 论文方案怎么解决，优势是什么？</h2>
+<p><strong>核心技术点／核心思路：</strong>先缩小可共享范围，只合并够长的连续重复块；运行时只读本镜像引用的数据和所需元数据，最后在本地后台回收剩余重复。</p>
+<figure class="figure" aria-labelledby="slide-caption">
+<p class="box joint"><strong>① 构建：先保读路径</strong><br>把物理相邻块分成段，按共享摘要聚类。长的连续重复序列才远端共享；启动热块留在该镜像的私有连续 blob。</p><p class="down" aria-hidden="true">↓</p>
+<p class="box"><strong>② 重建：生成映射</strong><br>重写镜像块映射，并附镜像专属引用位图、分页的共享 blob 元数据、本地去重候选表。</p><p class="down" aria-hidden="true">↓</p>
+<div class="flow"><p class="box"><strong>③ 前台：按需拉块</strong><br>本地未命中时，预取只跨连续且被引用的块；共享 blob 只取缺失的元数据页。</p><p class="box"><strong>④ 后台：到盘再合并</strong><br>候选块落在同一支持 reflink 的 XFS 后，共享物理区段，保留原逻辑偏移。</p></div>
+<figcaption id="slide-caption">依据原文图 6–8 和 §5 重绘。箭头表示构建产物进入节点运行时；后台回收发生在候选数据到达之后，不是启动读的前置条件。</figcaption></figure>
+<p>文字版：构建端在相似段内保留顺序读，把热数据排在连续范围；节点按当前镜像的位图约束预取、按页取元数据；随后后台只跟踪已列出的候选块，不把全量查重塞回每次读。增量模式只重建新镜像，新镜像可以引用旧 blob，旧镜像不会反向加入新引用。<a href="https://arxiv.org/html/2612.05677v1#S5">§5</a></p>
+<p><strong>同口径启动实验：</strong>六种工作负载（PyTorch、TensorFlow、vLLM、SGLang、Triton、Axolotl），containerd 2.1.4、Ubuntu 22.04、单节点 SATA SSD 与启用 reflink 的 XFS，Harbor 路径 1 Gbps／平均 RTT 1.14 ms；需要 GPU 的工作负载用单张 A100 80 GB。非 OCI 对照均用 4 KB 块及扩展预取。计时从容器启动到<strong>工作负载开始加载模型</strong>，不是模型加载结束或服务就绪。</p>
+<div class="table-wrap"><table><caption>图 9 / 图 11：各范围是不同工作负载，并非均值</caption><thead><tr><th scope="col">条件</th><th scope="col">基线与结果</th><th scope="col">能说明什么</th></tr></thead><tbody>
+<tr><th scope="row">本地存储空 · 图 9</th><td>SLIDE 对原版 Nydus：最多慢约 3.3%；对 ChunkDict：耗时低 10.7%–26.1%</td><td>缓解全局去重损害，不保证空节点胜过原版。</td></tr>
+<tr><th scope="row">本地有另一镜像版本 · 图 9</th><td>SLIDE 对原版 Nydus：耗时低 <strong>7.2%–42.8%</strong></td><td>相近但不同的镜像版本可复用，不能拿它代表空缓存。</td></tr>
+<tr><th scope="row">空节点的请求数 · 图 11</th><td>相对 Nydus，ChunkDict 多 11.8%–44.8%；SLIDE 的数据请求仅多 1.4%–5.9%</td><td>减少读碎片，不等于所有网络等待都消失。</td></tr></tbody></table></div>
+<p><a href="https://arxiv.org/html/2612.05677v1#S7.SS2">图 9／§7.2</a> · <a href="https://arxiv.org/html/2612.05677v1#S7.SS3">图 11／§7.3</a></p></section>
+<section id="limits"><h2>4. 引入了哪些新问题、还有什么没解决？</h2>
+<ul><li><strong>实测代价：</strong>图 10 的空节点比较中，SLIDE 元数据加载比原版 Nydus 多 0.07–2.08 秒。表 3 的平均构建开销按集合从 4.66 秒到 240 秒／镜像；最高值来自 30 镜像 AI/ML 集合，若发布频繁需计入构建到可部署的时间。</li>
+<li><strong>存储不是并发：</strong>表 3 的 SWE-bench 500 个镜像是顺序启动并完整获取，镜像数据量少 66.9%；最高 3.02 倍是固定存储容量推算的可容纳镜像量，不是每节点可同时运行的沙箱数。图 12 的空节点实测中，本地存储仅比原版 Nydus 小 0.5%–2.3%。<a href="https://arxiv.org/html/2612.05677v1#S7.SS4">图 12／§7.4</a> · <a href="https://arxiv.org/html/2612.05677v1#S7.SS5">表 3／§7.5</a></li>
+<li><strong>工程推断，未验证：</strong>热数据轨迹随版本变化，位图范围或预取配置可能需要重新评估；旧 blob 被新镜像引用时，需要验证回收流程仍保留这些依赖。论文没有给出多租户依赖隔离、并发滚更 P99、首个正确结果或 gVisor 组合结果。</li></ul>
+<h3>验证建议：把三种缓存状态分开</h3>
+<ol><li>在隔离测试节点用相同的发布与到达序列，分别测空节点、只有前一 digest、已有目标 digest。第一轮不启用预热沙箱，也不清生产缓存。</li>
+<li>分开记远端数据请求与字节、元数据请求、物理落盘空间，以及「开始加载模型」「Ready」「第一个通过校验的输出」。按所有计划到达的请求统计截止时间内通过率，超时和未启动不从分母剔除。</li>
+<li>如果主要目标是增加并发密度，在相同镜像状态下再单独增加并发，测 CPU、内存、磁盘和实际准时完成数。只有镜像账面体积下降，不足以宣称每节点能多开沙箱。</li></ol></section>
+<footer>公开论文阅读归档 · 机制示意根据作者描述重绘；验证建议未实测。</footer></main></body></html>
