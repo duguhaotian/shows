@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenAI：同样交给 Agent，为什么验收方式要不同？</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.diagram{margin:1em 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.diagram ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}.diagram li{position:relative;margin:0;padding:.65rem;background:white;border:1px solid #bdcfca;border-radius:6px}.diagram .arrow{color:var(--accent);font-weight:700;position:absolute;right:-1.25rem;top:50%;transform:translateY(-50%)}.diagram .arrow-down{display:none}.diagram figcaption{margin-top:.75rem;font-size:.9rem;color:var(--muted)}@media(max-width:620px){.diagram ol{grid-template-columns:1fr}.diagram .arrow{left:50%;right:auto;top:auto;bottom:-1.45rem;transform:translateX(-50%)}.diagram .arrow-right{display:none}.diagram .arrow-down{display:inline}}</style></head>
+<body><main><nav aria-label="归档导航"><a href="index.html">← 精读索引</a></nav>
+<header><p class="meta"><time datetime="2026-12-06">2026-12-06</time>（UTC+8） · AI Agent 每日精读 · 模板 v1.3</p>
+<h1>OpenAI：同样交给 Agent，为什么验收方式要不同？</h1><p>原文：<a href="https://openai.com/index/research-acceleration-jagged-frontier/" lang="en">Research acceleration: The jagged frontier</a> · OpenAI Research · <time datetime="2026-11-18">2026-11-18</time></p></header>
+<p class="takeaway"><strong>一句话结论：</strong>按错了会发生什么、能不能独立验收来划分委派范围。能复验的重复工作先审一个样例，再批量做；样例通过不代表全批通过。</p>
+<section><h2>核心思路</h2><ul>
+<li><strong>作者发现：</strong>OpenAI 对已委派的内部研发任务估计了无需人工干预的成功率。2026 年 8 月 1 日至 10 月 18 日的任务拆分中，监控训练运行约 <strong>79%</strong>，发起训练运行约 <strong>35%</strong>，编写推理和服务栈代码约 <strong>25%</strong>。这是各自被委派任务的估计，不是同一个任务只换了动作的对照。</li>
+<li><strong>作者的访谈：</strong>十位受访者中有一位描述了自己的做法：先让 Agent 做一份，审过并改好后再做剩余项。报告没有测出这个做法能省多少时间或提升多少正确率。</li>
+<li><strong>我的判断：</strong>「监控」可以先做只读、可回查的异常汇总，别默认重启或调参；「发起运行」要先核对配置、预算和停止条件；「改推理栈」要对齐版本、硬件、工作负载和验收门槛。不要用一个总体成功率替代这三种控制。</li>
+</ul></section>
+<section><h2>流程图：先验收标准，再验收整批</h2>
+<figure class="diagram"><ol aria-label="定义证据、校准样例、逐项验收">
+<li><strong>1. 定义证据</strong><br>指定权威来源、口径和可接受的结果。<span class="arrow" aria-hidden="true"><span class="arrow-right">→</span><span class="arrow-down">↓</span></span></li>
+<li><strong>2. 校准样例</strong><br>核对一个真实例子，再试一个看似正确的反例。拦不住就先改规则。<span class="arrow" aria-hidden="true"><span class="arrow-right">→</span><span class="arrow-down">↓</span></span></li>
+<li><strong>3. 逐项验收</strong><br>每项都按规则复核。缺原文、缺版本或缺验收结果的，保留为未决。</li>
+</ol><figcaption>这是根据原文访谈延伸的实践建议，不是 OpenAI 报告中测试过的流程。</figcaption></figure>
+<p>用正例和近似反例确认规则真的能区分对错，再对所有结果执行同样的检查。发现规则漏检，修订后重验受影响的条目。</p></section>
+<section><h2>怎么用：批量解读同一份技术报告</h2>
+<p>以 <a href="../minimax-m4/ascend-supernodes.html">MiniMax M4 的 950DT 吞吐解读</a>为例，先挑一条可回到原图的结论，分别记录硬件、每芯片吞吐、每用户速度的工作点以及对照范围。再用三种近似错误验证审核：互换单位、漏掉工作点、把跨系统对比写成只更换芯片的 A/B 实验。标题顺畅、数字看起来对，仍然可能不合格。</p>
+<p>扩展到整批后，给每项保留来源版本、页码或图号和判定。若要检验这套方法是否节省时间，在相近的任务组合上比较有无先审样例的流程，记录首轮独立验收通过占全部分配项的比例，以及每个分配项的人工审阅时间。不要只比较已交付的稿件。</p></section>
+<section><h2>适用范围与限制</h2><p>报告来自单组织的观测数据；任务难度、工具环境、用户如何选择委派和成功判定都影响数字，不能外推到别的团队，也不能从中算出样例审核的收益。只读、可回查的重复工作适合优先试。验收证据不充分或操作后果较大的任务，要保留独立检查和明确的人类决策点。</p></section>
+<footer><a href="index.html">返回每日精读索引</a></footer></main></body></html>
