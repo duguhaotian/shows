@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-06 · Ambar：CPU 还闲着，为什么 Agent 沙箱密度已经到顶？</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.figure{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8;overflow-wrap:anywhere}.input,.shared{margin:0;padding:.55rem .7rem;border-left:3px solid var(--accent);background:#eaf4f1}.figure{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.figure figcaption,.note{color:var(--muted);font-size:.9rem}.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:0}.box{margin:0;padding:.65rem .8rem;border:1px solid #bdcfca;border-radius:6px;background:white;overflow-wrap:anywhere}.joint{background:#eaf4f1;border-left:3px solid var(--accent)}.down{text-align:center;color:var(--accent);margin:0;font-weight:700}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:.4rem .5rem;border-bottom:1px solid #bdcfca;text-align:left;vertical-align:top}thead{background:#eaf4f1}caption{text-align:left;color:var(--muted);margin-bottom:.4rem}@media(max-width:530px){.flow{grid-template-columns:1fr}main{padding:18px}}
+.box+.box{margin-top:.5rem}.flow>.box{margin:0}h3{font-size:1.08rem}th,td{overflow-wrap:anywhere}.table-wrap{margin:1rem 0}
+</style></head>
+<body><main><nav aria-label="归档导航"><a href="index.html">← 系统论文归档</a></nav>
+<header><p class="meta"><time datetime="2026-12-06">2026-12-06</time>（UTC+8） · arXiv 系统精读 · 沙箱内存</p><h1>Ambar：CPU 还闲着，为什么 Agent 沙箱密度已经到顶？</h1>
+<p>原文：<a href="https://arxiv.org/html/2611.35212v1" lang="en">Ambar: Memory Management for Agentic AI Sandboxes at Scale</a> · <a href="https://arxiv.org/abs/2611.35212v1">arXiv:2611.35212v1</a> · 2026-11-25 提交 · 预印本</p></header>
+<p class="takeaway"><strong>一句话结论：</strong>工具停下来时 CPU 可以让出去，但沙箱内存不会自己释放；要提高密度，回收前得算清下次工具调用之前能不能把它恢复。</p>
+<section><h2>1. 论文发现了什么问题？</h2>
+<p><strong>工作负载与触发条件：</strong>SWE-agent、DABStep 一类 Agent 交替执行工具、等待模型，部分会话还要等人。CPU 只在工具执行时短时繁忙；工具跑过的进程、已读文件的页缓存、运行状态却还在。图 3 中，两种容器任务结束时分别保留内存中位数 396 MB、635 MB，约一半是页缓存。</p>
+<p><strong>两个不同的瓶颈：</strong><a href="https://arxiv.org/html/2611.35212v1#S3">图 5</a>让 SWE-agent 连续跑同一任务、不等人，内存已经用到 87.5%，CPU 仍只有 18%。另一组图 6 的两类高密主机上，请求内存占 93% 和 96%，实际占用则为 68% 和 57%。前者说明状态会长期驻留，后者说明按请求量装箱也可能先碰到上限。不能把两组数拼成同一个节点，更不能用低 CPU 利用率独自证明还能加沙箱。</p></section>
+<section><h2>2. 现有方案怎么做，有什么缺点？</h2>
+<ul>
+<li><strong>固定内存请求与保留：</strong><a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">Kubernetes 按请求量做放置</a>，有利于可预期地给服务留容量，但不理解「Agent 正在等人」；论文的 Baseline 是每个 Agent 整个生命周期保留 800 MB，这是实验设置，不是 Kubernetes 的默认行为。</li>
+<li><strong>通用回收与分层：</strong><a href="https://engineering.fb.com/2022/06/20/data-infrastructure/transparent-memory-offloading-more-memory-at-a-fraction-of-the-cost-and-power/">Meta TMO</a> 用 Linux 压力反馈调节卸载，<a href="https://symbioticlab.org/publications/files/tpp%3Aasplos23/tpp-asplos23.pdf">TPP</a> 在本地 DRAM 与 CXL 之间迁移页面。没有 Agent 或推理侧信号时，这类机制仍能透明工作，但看不到下一次工具何时到来。论文自己配置的 TMO+TPP 基线还用了 zswap 和 SSD swap，不是对 Meta 生产集群的横测。</li>
+<li><strong>反应式 swap 或单一介质：</strong><a href="https://kubernetes.io/docs/concepts/cluster-administration/swap-memory-management/">kubelet 的 LimitedSwap</a> 可为符合条件的负载设定 swap 用量，并不预测下一轮工具要用的页。论文图 7 中，测试容器的 SSD 往返中位数约 3.5–4.9 s，测试 VM 约 1.1–1.3 s，主要区别是散页读和顺序读；这不是说 VM 一定比容器启动快，也不是 gVisor 的测量。若等待长且恢复不在关键路径，简单的 SSD 回收仍可能合适。</li></ul></section>
+<section><h2>3. 论文方案怎么解决，优势是什么？</h2>
+<p><strong>核心技术点：</strong>把「为什么在等」变成内存分层的调度信号。控制器只在有压力时回收空闲沙箱；判断目标层有空间，并且预测回收、排队、恢复和安全余量能塞进剩余等待时间。做不到就保留本地内存；没腾出足够空间就不接新 Agent。</p>
+<figure class="figure" aria-label="Ambar 回收与恢复流程">
+<p class="box joint"><strong>识别状态</strong>：Agent 框架报告工具运行、等模型或等用户；控制器结合本地 DRAM 水位与预测等待时间。</p>
+<p class="down" aria-hidden="true">↓</p>
+<div class="flow"><p class="box"><strong>在运行 / 回不来</strong><br>保留本地内存。</p><p class="box"><strong>在等待 / 来得及恢复</strong><br>等用户可移至 SSD；等模型优先试 CXL，空间紧张则试压缩后进 CXL，或在本地压缩。</p></div>
+<p class="down" aria-hidden="true">↓</p>
+<p class="box joint"><strong>下一步工具将开始</strong>：提前恢复热页，冷页首次访问时取回；恢复优先于新接纳，用预留 DRAM 接住回来的沙箱。</p>
+<figcaption>据论文图 18、19 和 §4 重绘。箭头表示状态判定之后的分层与恢复；保留本地的分支不需要搬回数据。</figcaption></figure>
+<p><strong>为什么恢复能更快：</strong>控制器把容器散页集中写成连续快照，后续只写新页和脏页；按最近工具访问记录将热页放在连续区域，优先恢复。两类负载的中位步骤有 99.8% 和 96.1% 的页面曾被前面的步骤用过（图 10）。推理端看到工具调用开头、或新一轮用户请求到达，可触发提前恢复；这不是等待完整模型响应才开始搬页。</p>
+<p><strong>同口径回放：</strong><a href="https://arxiv.org/html/2611.35212v1#S5">§5、图 20–22</a>使用 96 核 AMD Turin 主机、128 GB 本地 DRAM、128 GB CXL 和 2.7 TB NVMe SSD。SWE-agent 和 DABStep 各回放两小时，分别提供 965 个 Agent 到达；模型响应及推理耗时固定，工具实跑。私有文件副本让各沙箱页缓存分别记账，不测共享页带来的节省。</p>
+<div class="table-wrap"><table><caption>累计接纳数，单位：Agent／主机／两小时。各列最多 965。</caption><thead><tr><th scope="col">回放负载</th><th scope="col">生命周期固定保留</th><th scope="col">TMO+TPP</th><th scope="col">Ambar-unaware</th><th scope="col">Ambar</th></tr></thead><tbody><tr><th scope="row">SWE-agent</th><td>163</td><td>703</td><td>844</td><td>965</td></tr><tr><th scope="row">DABStep</th><td>163</td><td>921</td><td>939</td><td>965</td></tr></tbody></table></div>
+<p>对固定保留是约 5.9 倍；对使用相同内存机制、但不识别等待类型且反应式恢复的 Ambar-unaware，SWE-agent 多接纳约 14%。同一实验的 P99 任务完成时间相对固定保留，SWE-agent 增加 6.3%，DABStep 未见增加。累计接纳、任务 P99 和同一时刻能服务多少个沙箱是三个不同指标。</p></section>
+<section><h2>4. 引入了哪些新问题、还有什么没解决？</h2>
+<ul>
+<li><strong>已测或披露：</strong>在 SWE-agent 中把等人间隔缩到四分之一，Ambar 只接纳 827 个（图 27）。965 是本次输入上限，不是测出的最大并发。主实验在 AMD/CXL 节点上用另一台 Intel 机器测得的压缩特性模拟 IAA 队列和开销，不是所有硬件协同运行的实测。论文也没有给出 Kubernetes/containerd/gVisor 部署的同等结果。</li>
+<li><strong>工程推断：</strong>模型响应集中返回时，多个沙箱可能同时抢恢复队列、DRAM 与 I/O。优先恢复老沙箱能保护它们，但会减少新任务接纳。只在完整响应时才暴露工具调用的推理 API，也未必有论文那样的提前信号。落地还要验证快照留存占用、清理、恢复错误以及与实际运行时的兼容性；不能假定已有 swap 策略就能实现论文机制。</li></ul>
+<h3>工程验证：先确认究竟卡在装箱、驻留还是恢复</h3>
+<ol><li>先以同一运行时和到达轨迹测基线：把 Pod 内存请求、实际进程所在 cgroup 的 <code>memory.current</code>、匿名页与文件页、节点可用内存和 PSI 分开记录。核对指标来源，缺样本记未知，不记零。</li>
+<li>再做配对对照：保持发起时刻、工具、内存配置一致，只改模型完成时刻的分散程度，比错峰返回和集中返回。独立记录回收的物理内存、恢复队列、恢复延迟、额外 CPU/IO、首个可核验工具结果。</li>
+<li>用「全部计划发起的任务中，在原截止时间前交出正确结果的比例」选可持续密度，未接纳、失败和超时仍在分母。同时保留并发驻留、并发可服务、累计接纳三列。这个验收口径是本分析建议，不是论文实验结果。</li></ol></section>
+<footer>公开论文阅读归档 · 原始证据和工程推断分列 · 未进行集群实测</footer></main></body></html>
