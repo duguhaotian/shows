@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anthropic：少点几次批准，怎么仍然管得住 Agent？</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.diagram{margin:1em 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.diagram ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}.diagram li{position:relative;margin:0;padding:.65rem;background:white;border:1px solid #bdcfca;border-radius:6px}.diagram .arrow{color:var(--accent);font-weight:700;position:absolute;right:-1.25rem;top:50%;transform:translateY(-50%)}.diagram .arrow-down{display:none}.diagram figcaption{margin-top:.75rem;font-size:.9rem;color:var(--muted)}@media(max-width:620px){.diagram ol{grid-template-columns:1fr}.diagram .arrow{left:50%;right:auto;top:auto;bottom:-1.45rem;transform:translateX(-50%)}.diagram .arrow-right{display:none}.diagram .arrow-down{display:inline}}</style></head>
+<body><main><nav aria-label="归档导航"><a href="index.html">← 精读索引</a></nav>
+<header><p class="meta"><time datetime="2026-12-07">2026-12-07</time>（UTC+8） · AI Agent 每日精读 · 模板 v1.3</p>
+<h1>Anthropic：少点几次批准，怎么仍然管得住 Agent？</h1><p>原文：<a href="https://www.anthropic.com/research/measuring-agent-autonomy" lang="en">Measuring AI agent autonomy in practice</a> · Anthropic Research · <time datetime="2026-02-18">2026-02-18</time></p></header>
+<p class="takeaway"><strong>一句话结论：</strong>逐步批准不是唯一的监督方式。让 Agent 在明确边界内连续做低风险的事，同时保留人在关键时刻接管的能力和独立验收。</p>
+<section><h2>核心技术点</h2>
+<p><strong>作者观察：</strong>图 2 的全自动批准比例，新用户（不足 50 个会话）约为 <strong>20% 的会话</strong>，到第 750 个会话附近超过 <strong>40%</strong>。图 3 则看人工打断：约 10 个会话的用户在 <strong>5% 的轮次</strong>中打断，经验更多的用户约 <strong>9%</strong>。两图覆盖 2025 年 9 月 19 日后注册用户的交互式 Claude Code 使用，横轴按已用会话数分组，曲线经过平滑。一个分母是会话，另一个是轮次，不能相减得出监督总量。</p>
+<p><strong>作者解释：</strong>部分用户可能把监督从逐次批准改成运行中按需介入。作者还发现复杂任务中，Agent 主动询问比人主动打断更常见（图 4，50 万交互会话）；这不表示它问在了正确时机。用户是否改变权限设置、分配的任务难度和产品能力都可能影响这些观察。</p>
+<p><strong>我的建议：</strong>把「事前权限」「运行中的可中断性」「事后结果验收」分开。权限限制要由环境强制；停下询问和人工打断能纠偏，却都不能代替不可逆操作前的确认。</p></section>
+<section><h2>流程图：把人工注意力留给需要判断的地方</h2>
+<figure class="diagram"><ol aria-label="预设边界、按需介入、独立验收">
+<li><strong>1. 预设边界</strong><br>写清允许的读写范围、不可自行执行的动作、停止条件。<span class="arrow" aria-hidden="true"><span class="arrow-right">→</span><span class="arrow-down">↓</span></span></li>
+<li><strong>2. 按需介入</strong><br>低风险步骤继续；证据冲突、权限超出或高风险动作则暂停。人可即时停止。<span class="arrow" aria-hidden="true"><span class="arrow-right">→</span><span class="arrow-down">↓</span></span></li>
+<li><strong>3. 独立验收</strong><br>用原始证据、测试或部署回执核对；证据缺失就标未决。</li>
+</ol><figcaption>本分析提出的操作流程，不是 Anthropic 已验证效果的干预实验。</figcaption></figure>
+<p>启动前限定能做什么；执行中只在关键分歧或边界处停；最后由可独立复核的证据判定是否完成。</p></section>
+<section><h2>怎么用：以定时技术分析为例</h2>
+<p>允许按既定范围读取公开原文、生成草稿、运行本地校验。若论文版本变了，先核对引用是否仍成立；影响结论又无法核实，就标为未决，不拿摘要凑数。对已授权的发布，单独检查当前提交、对应部署回执，以及目录能不能打开本次文章和图。上一版已发布不能证明这次发布成功。</p>
+<p>试行时分开记人工确认次数、运行中打断的原因、每个任务实际花掉的人工审阅时间，以及原截止时间前独立验收的比例。把未交付任务留在分母；不要把「没人打断」记成成功。</p></section>
+<section><h2>适用范围与限制</h2>
+<p>这是一份交互产品使用观察，不是交互模式的随机对照，也不代表无人值守的定时任务。图 1 从不足 25 分钟到超过 45 分钟说的是 <strong>第 99.9 百分位单轮时长</strong>，中位数仍约 45 秒；一轮可以因完成、提问或被打断而结束，长时间运行不等于完成更长的任务。对误操作很难撤销的流程，应保留执行前确认并验证实际结果。</p></section>
+<footer><a href="index.html">返回每日精读索引</a></footer></main></body></html>
