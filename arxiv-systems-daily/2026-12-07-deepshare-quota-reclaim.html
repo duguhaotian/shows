@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-07 · DeepShare：GPU 借出去以后，怎样按需拿回来？</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.figure{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8;overflow-wrap:anywhere}.input,.shared{margin:0;padding:.55rem .7rem;border-left:3px solid var(--accent);background:#eaf4f1}.figure{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.figure figcaption,.note{color:var(--muted);font-size:.9rem}.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:0}.box{margin:0;padding:.65rem .8rem;border:1px solid #bdcfca;border-radius:6px;background:white;overflow-wrap:anywhere}.joint{background:#eaf4f1;border-left:3px solid var(--accent)}.down{text-align:center;color:var(--accent);margin:0;font-weight:700}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:.4rem .5rem;border-bottom:1px solid #bdcfca;text-align:left;vertical-align:top}thead{background:#eaf4f1}caption{text-align:left;color:var(--muted);margin-bottom:.4rem}@media(max-width:530px){.flow{grid-template-columns:1fr}main{padding:18px}}
+.box+.box{margin-top:.5rem}.flow>.box{margin:0}h3{font-size:1.08rem}th,td{overflow-wrap:anywhere}.table-wrap{margin:1rem 0}
+</style></head><body><main>
+<nav aria-label="归档导航"><a href="index.html">← 系统论文归档</a></nav>
+<header><p class="meta"><time datetime="2026-12-07">2026-12-07</time>（UTC+8） · arXiv 系统精读 · GPU 多租户调度</p><h1>DeepShare：GPU 借出去以后，怎样按需拿回来？</h1><p>原文：<a href="https://arxiv.org/html/2609.16682v1" lang="en">DeepShare: Assurance-Driven Deep Learning Job Scheduling for Multi-Tenant Clusters</a> · <a href="https://arxiv.org/abs/2609.16682v1">arXiv:2609.16682v1</a> · 2026-09-15 提交。本文依据 arXiv 版本，不是独立复现。</p></header>
+<p class="takeaway"><strong>一句话结论：</strong>最值得借鉴的不是让更多任务共享一张 GPU，而是持续度量哪些租户缺配额，让<strong>借用、排队、混部和回收</strong>按同一信号协调。这个信号不是在线服务 SLO。</p>
+<section><h2>1. 论文发现了什么问题？</h2>
+<p>临时实验、长时训练和突发提交共用集群时，某租户的任务已经排队，其他租户的保底配额却仍空闲。论文 §II-B 在一座 58 节点、219 张 V100/A100 的集群对 12 个固定配额分区观察一周：平均 GPU 计算利用率 19.8%，显存利用率 18.5%；FIFO 下短作业排队中位数 47 分钟，运行中位数不到 30 分钟。</p>
+<p>这里有三个问题：配额边界让闲卡无法跨组流转；FIFO 不知道作业长短；整卡独占也不等于卡内资源被用满。但「看起来互补」只是同卡候选，不代表共用显存带宽后性能不受影响。以上是一个集群的观测，不是行业利用率统计或单因素因果实验。</p></section>
+<section><h2>2. 现有方案怎么做，有什么缺点？</h2>
+<ul><li><strong>固定配额、独占设备：</strong>便于容量核算，适合底线严格的负载，却可能把空闲留在另一队列。论文 Hard 是作者配置的固定配额且不共卡基线，Hard+Colocate 则允许共卡；不是 Kubernetes 默认配置。</li>
+<li><strong>生产常用的配额层：</strong><a href="https://kueue.sigs.k8s.io/v0.21/docs/concepts/cluster_queue/">Kueue v0.21 ClusterQueue</a> 可借 cohort 闲余额度，并按 <a href="https://kueue.sigs.k8s.io/v0.21/docs/concepts/preemption/">策略回收或抢占</a>。它与设备分配不是一回事，借到配额不代表独占卡已释放；也不是论文测试的对手，不能把论文提速套到 Kueue。</li>
+<li><strong>卡内共享层：</strong><a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/24.3.0/gpu-sharing.html">NVIDIA time-slicing</a> 适合能容忍抖动的任务，无独立显存或故障隔离；<a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/introduction.html">MIG</a> 在支持卡型上提供更强硬件隔离，代价是固定规格和装箱约束。DeepShare 用的是 MPS 及预测控制，不是 MIG 对比。论文回放的 Lucid 是也做共卡的研究基线，FIFO/SJF 等属于只比调度策略的另一组。</li></ul></section>
+<section><h2>3. 论文方案怎么解决，优势是什么？</h2>
+<p><strong>核心技术点：</strong>用租户保证度 QAD 衡量「已分配的保底卡数 ÷ 当前需求与配额的较小值」，无保底需求时记为 1，机会型卡数不计入分子；对结果平滑。于是低保证度代表真实配额缺口，而不只是队长。论文把自家的配额策略缩写作 DRA（Deficit-aware Reclaimable Allocation），<strong>不是</strong> Kubernetes Dynamic Resource Allocation。</p>
+<figure class="figure" aria-label="DeepShare 的保证度反馈回路">
+<p class="box joint"><strong>采样</strong>：保底需求、配额、实际分配 → 平滑保证度 QAD</p><p class="down" aria-hidden="true">↓</p>
+<div class="flow"><p class="box"><strong>优先队列</strong><br>保底优先；同类先照顾欠配额租户，预测时长参与排序。</p><p class="box"><strong>放置与回收</strong><br>优先独占；合适才共卡；不足时先尝试回收主机资源，再按代价淘汰机会型任务。</p></div><p class="down" aria-hidden="true">↓</p>
+<p class="box joint"><strong>运行反馈</strong>：验证双方吞吐；持续低于阈值，撤掉机会型伙伴，下一轮再计算。</p>
+<figcaption>根据论文图 2、算法 1/2 和 §IV 整理。QAD 连通优先级与共卡许可；设备释放仍需等待执行路径完成。</figcaption></figure>
+<p>共卡前，预测双方「共卡吞吐 ÷ 独占吞吐」。至少一个是可回收任务、双方都达到动态阈值且显存及主机资源足够才准入；欠配额或压力高时收紧。运行中按计数器检测到连续三窗退化，会撤回机会型同伴。必须腾整卡时，论文按整张卡的机会型驻留作业集合选牺牲者，并在释放后绑定，不驱逐保底作业。</p>
+<div class="table-wrap"><table><caption>作者数据：回放与物理集群不能混用</caption><thead><tr><th scope="col">证据</th><th scope="col">基线与结果</th></tr></thead><tbody>
+<tr><th scope="row">§V-A/C，表 III/V：回放</th><td>两份轨迹分别 23,859 和 3,200 个作业；Venus 的租户配额为合成。表 V 的平均 GPU 计算利用率：Lucid 54.52% → DeepShare 70.58%，+16.06 个百分点（相对 +29.5%）。</td></tr>
+<tr><th scope="row">§V-E，图 12：物理机</th><td>16 张 A100、Kubernetes 1.35、50 个 1/2/4 卡训练任务。Full 对 Hard+Colocate：平均排队 690.9 → 232.8 秒，平均 JCT 降 34%；JCT 从提交算到完成。另一个对照，不共卡的 DeepShare 对 Hard：平均 JCT 1,479.5 → 1,205.6 秒（−18.5%）。</td></tr>
+<tr><th scope="row">§V-D：同一物理部署配额体验</th><td>93% 的保底租户×调度周期的平滑保证度 ≥0.95。分母不是请求或作业；这不是 93% 的完成率、延迟达标率或无干扰率。</td></tr>
+</tbody></table></div></section>
+<section><h2>4. 引入了哪些新问题、还有什么没解决？</h2>
+<ul><li><strong>论文披露：</strong>真实验证只有 16 张 A100。单 GPU 干扰训练集用合成输入压低 I/O 波动，换加速器需新数据。§V-F 将共享吞吐保留率基线参数调到 0.5 时，GPU 利用率达 71.2%，平均共卡退化达 18%，作者报告 JCT 净变差。多占卡不等于多做有用功。</li>
+<li><strong>指标边界：</strong>EMA 在持续缺口下的响应时间不是回收工期。突发时总保底需求可能不可满足；作者观察到若干缺口发生在突发与抢占后。计数器发现吞吐下降也不保证在线 TTFT/TPOT 或端到端 P99 在越界前得到保护。</li>
+<li><strong>工程推断，未验证：</strong>节点排空、检查点写入、驱动卸载、二次分配、模型预热会拉长回收路径，论文没有给出这条链在在线推理、远端 GPU 或跨节点大训练组上的 P99。MPS 不是跨租户安全边界；不能用吞吐模型替代故障隔离。</li></ul>
+<h3>放进 Kubernetes 混部，先做哪一步？</h3>
+<p>先保留在线独占容量，只在可回收批池验证「整卡排队不借用」与「整卡可借用，按需回收」两组；通过后再单独加有回退的共享组。固定同一批请求和同一提交时间，分别记配额缺口、回收请求 → 设备确实释放 → 保底负载首个正确结果、在线 P99 与原始截止前正确完成率、离线排队和被中断的有效 GPU 时间。超时与未启动仍计入分母。共享模型可参考 <a href="2026-12-01-pairsight-gpu-sharing-interference.html">PairSight</a>，但先用实测延迟和回收成本校准，不复制训练论文的阈值。</p></section>
+<footer>来源：<a href="https://arxiv.org/html/2609.16682v1">论文全文（§II–V）</a> · <a href="../k8s-guides/dra-xpu.html">Kubernetes DRA/XPU 设备交付</a>。数字为论文报告；图为机制整理，选型建议为工程推断。</footer>
+</main></body></html>
