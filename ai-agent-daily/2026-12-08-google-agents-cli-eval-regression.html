@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Google Agents CLI：平均分掉得一样，坏掉的行为却不同</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.diagram{margin:1em 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.diagram ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}.diagram li{position:relative;margin:0;padding:.65rem;background:white;border:1px solid #bdcfca;border-radius:6px}.diagram .arrow{color:var(--accent);font-weight:700;position:absolute;right:-1.25rem;top:50%;transform:translateY(-50%)}.diagram .arrow-down{display:none}.diagram figcaption{margin-top:.75rem;font-size:.9rem;color:var(--muted)}@media(max-width:620px){.diagram ol{grid-template-columns:1fr}.diagram .arrow{left:50%;right:auto;top:auto;bottom:-1.45rem;transform:translateX(-50%)}.diagram .arrow-right{display:none}.diagram .arrow-down{display:inline}}.table-wrap{overflow-x:auto;margin:1em 0}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:.4rem .5rem;border-bottom:1px solid #bdcfca;text-align:left}thead,tfoot{background:#eaf4f1}caption{text-align:left;color:var(--muted);margin-bottom:.4rem}@media(max-width:400px){th,td{padding:.3rem}}</style></head>
+<body><main><nav aria-label="归档导航"><a href="index.html">← 精读索引</a></nav>
+<header><p class="meta"><time datetime="2026-12-08">2026-12-08</time>（UTC+8） · AI Agent 每日精读 · 模板 v1.3</p>
+<h1>Google Agents CLI：平均分掉得一样，坏掉的行为却不同</h1><p>原文：<a href="https://developers.googleblog.com/hill-climbing-agent-quality-with-agents-cli-evaluation/" lang="en">Hill-Climbing Agent Quality with Agents CLI Evaluation</a> · Google Developers Blog · <time datetime="2026-10-28">2026-10-28</time></p></header>
+<p class="takeaway"><strong>一句话结论：</strong>比较 Agent 版本时，先核对同一批用例是否都跑完，再逐项看行为和证据。平均分适合作预警，不能单独决定要修什么、该不该发布。</p>
+<section><h2>核心技术点</h2>
+<p><strong>作者演示：</strong>在 Agents CLI v1.8.0 的 LangChain 模板上，用固定的四个用例和同一个 1–5 分裁判，分开测试两种改动：给天气 Agent 换成厨师提示词；还原提示词后单独更换被测模型。两次都从 4.00 降到 2.75，但逐项差异指向不同修复。</p>
+<div class="table-wrap"><table><caption>依据原文第 4、5 步逐项表格；分数越高越好</caption><thead><tr><th scope="col">用例</th><th scope="col">基线</th><th scope="col">换提示词</th><th scope="col">换模型</th></tr></thead><tbody>
+<tr><th scope="row">问候</th><td>5</td><td>4</td><td>5</td></tr><tr><th scope="row">旧金山天气</th><td>4</td><td>2</td><td>3</td></tr><tr><th scope="row">罗马天气</th><td>2</td><td>2</td><td>2</td></tr><tr><th scope="row">题外问题</th><td>5</td><td>3</td><td>1</td></tr></tbody><tfoot><tr><th scope="row">平均分</th><td>4.00</td><td>2.75</td><td>2.75</td></tr></tfoot></table></div>
+<p>换提示词后，作者记录旧金山天气用例跳过了工具并编造天气；换模型后，表中总共少了 5 分，其中题外问题占 4 分，旧金山再掉 1 分。原文末尾概述把降幅写成半分，和逐项表不一致；按表两组均降 <strong>1.25 分</strong>。罗马基线本来就只有 2 分，也说明「没回归」不等于「行为合格」。</p></section>
+<section><h2>流程图：从跑用例到决定是否放行</h2>
+<figure class="diagram"><ol aria-label="固定版本并生成轨迹、按同一规则逐项比较、用独立证据决定发布">
+<li><strong>1. 固定输入、生成轨迹</strong><br>登记用例 ID、数据和工具快照。每次只改一个待测变量。<span class="arrow" aria-hidden="true"><span class="arrow-right">→</span><span class="arrow-down">↓</span></span></li>
+<li><strong>2. 用相同规则比对</strong><br>固定裁判和评分规则，按用例 ID 对齐两次结果，保留完整记录。<span class="arrow" aria-hidden="true"><span class="arrow-right">→</span><span class="arrow-down">↓</span></span></li>
+<li><strong>3. 先看覆盖与硬失败</strong><br>缺测、超时或关键证据矛盾先标记；再看分数变化和原始轨迹。</li></ol>
+<figcaption>前两步概括原文生成、评分和比较的流程；第三步是面向发布的工程建议。</figcaption></figure>
+<p>先用固定输入让新旧版本走一遍，再用同一标准比对每条轨迹。缺失用例不得从预期名单消失，关键事实也不能靠其他用例的高分补回来。</p></section>
+<section><h2>怎么用：定时技术分析的回归门槛</h2>
+<ol><li><strong>起步用四个公开用例。</strong>放入正常原文、论文版次冲突、表格分母写错、关键证据缺失；输入快照与规则分别版本化，登记应跑的用例 ID。核对版本、分母和部署回执，用确定性检查或人工回看原文；语言清晰度才交给裁判。</li>
+<li><strong>同时看固定基线和覆盖率。</strong>保留前次对比便于定位哪次改动引入问题；发布判断对照已验收的固定版本。例如每天从 4.00 → 3.96 → 3.92 → 3.88，按 0.05 的相邻阈值不会告警，但累计下降 0.12。这是算术示例，不是 Google 实测。</li>
+<li><strong>发布与调试分开。</strong>记录已跑/应跑、关键项硬失败、逐项差分和验证耗时。缺报告不计合格；如果调整规则，就用新规则重评旧轨迹或重跑配对，而不是直接把两种口径拼起来。</li></ol></section>
+<section><h2>适用范围与限制</h2>
+<p>四题加模拟天气工具适合演示快速定位，不代表生产流量，也不能从一次打分推断更便宜的模型普遍可替换。固定裁判减少变量，但不消除偏差和波动；实际发布前用留出用例和重复跑验证。题外回答该拒答、澄清还是继续，先写进产品规则，再决定那 4 分差是否真的影响放行。</p></section>
+<footer><a href="index.html">返回每日精读索引</a> · <a href="2026-11-25-codex-goals-evidence-gates.html">延伸阅读：定时任务的独立验收</a></footer></main></body></html>
