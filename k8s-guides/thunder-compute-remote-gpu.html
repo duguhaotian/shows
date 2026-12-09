@@ -29,9 +29,47 @@ footer{padding:0 0 1.5rem;color:var(--muted);font-size:.9rem}.skip{position:abso
 </style></head>
 <body><a class="skip" href="#main">跳到正文</a><header class="hero"><div class="wrap"><p class="kicker">KUBERNETES · GPU / XPU 资源管理</p><h1>Thunder Compute Remote GPU：从 DRA 名额到可用的远端 CUDA</h1><p class="intro">拆解 DRA 名额、CDI 交付、远端 CUDA、纯 CPU 节点接入与在线／离线混部验证。</p><p class="meta">源码基线：thunder-device-plugin v0.1.0 · 2026-12-09 · 文档与源码分析，未实测</p></div></header><main id="main" class="wrap"><article>
 <p><a href="./index.html">返回 Kubernetes / GPU 指南目录</a> · <a href="./dra-xpu.html">先读 Kubernetes DRA / XPU 指南</a></p>
-<nav aria-label="文档目录"><strong>目录</strong><ul><li><a href="#problem">背景</a></li><li><a href="#layers">架构总览</a></li><li><a href="#main-sequence">主流程时序图</a></li><li><a href="#inventory">超卖与双重排队</a></li><li><a href="#cpu">纯 CPU 节点核查</a></li><li><a href="#cost">代价与故障</a></li><li><a href="#pilot">混部试点</a></li><li><a href="#sources">来源与证据</a></li></ul></nav>
+<nav aria-label="文档目录"><strong>目录</strong><ul><li><a href="#implementation-principle">实现原理</a></li><li><a href="#problem">背景</a></li><li><a href="#layers">架构总览</a></li><li><a href="#main-sequence">主流程时序图</a></li><li><a href="#inventory">超卖与双重排队</a></li><li><a href="#cpu">纯 CPU 节点核查</a></li><li><a href="#cost">代价与故障</a></li><li><a href="#pilot">混部试点</a></li><li><a href="#sources">来源与证据</a></li></ul></nav>
 <p class="lead"><strong>结论：</strong>Thunder Compute 把应用所在节点与执行 CUDA 的 GPU 主机分开。Kubernetes DRA 分配的是同 zone、同型号池的逻辑名额；CDI 安装远程客户端；真正的物理卡由 Thunder 在首次使用 CUDA 时选。它适合先试可重试的离线任务和 Agent GPU 沙箱，不宜在未实测前作为在线推理的保底容量。</p>
 <p><span class="badge">证据边界</span> 本文聚焦自有集群的 <strong>Thunder Enterprise</strong> 集成，不把 Thunder 托管 GPU 实例或沙箱产品的性能数字套过来。Kubernetes 集成源码以 <code>thunder-device-plugin v0.1.0</code> 为准；远端 CUDA 数据面依据官方 Enterprise 文档，本文未审计闭源实现，未部署或实测。</p>
+
+<h2 id="implementation-principle">实现原理：为什么拦截 CUDA 可以做到业务无感？</h2>
+<p class="lead"><strong>业务无感，指受支持的应用可以保留原来的 CUDA 调用和业务代码。它不等于驱动或硬件完全解耦。</strong> Thunder 把「应用进程必须和 GPU 在同一台机器」这个约束拆掉了；远端仍要用兼容的 NVIDIA 驱动和物理卡执行原来的 CUDA 工作，应用依赖的接口、显存和同步语义也仍要兑现。</p>
+
+<h3>先分清三层：CUDA Runtime、CUDA Driver API、内核驱动</h3>
+<figure class="flow" id="cuda-layer-diagram" aria-labelledby="cuda-layer-caption">
+<figcaption id="cuda-layer-caption">原理图 · 同一应用调用界面，两条不同的执行路径</figcaption>
+<div class="pair">
+<div><strong>本地 GPU：应用与物理卡同主机</strong>
+<ol><li>应用 / PyTorch 或 CUDA 数学库发出 GPU 操作。</li><li>通常经 CUDA Runtime（如 <code>libcudart</code>），也可能直接用 Driver API（<code>libcuda.so</code>）。</li><li>本机 NVIDIA 用户态驱动与内核驱动协作，提交给本机 GPU 执行。</li></ol></div>
+<div><strong>Thunder：CUDA 调用跨主机，驱动和物理卡仍在服务端配对</strong>
+<ol><li>应用和所用框架仍在消费节点，走原来的 CUDA 调用路径。</li><li>消费端进程内的 <code>libthunder</code> 接管受支持的调用，在网络上传递调用相关信息和必要数据。</li><li>GPU 服务器的 <code>thunderd</code> 服务该请求；远端 NVIDIA 驱动与物理 GPU 完成运算，按调用语义返回结果或状态。</li></ol></div>
+</div>
+<p>CPU 业务逻辑不因此迁到 GPU 服务器。图展示的是公开的数据路径分层，不假定 Thunder 内部每个函数如何编码或派发。</p>
+</figure>
+<p><code>libcudart</code> 常负责隐式初始化、上下文管理和模块装载等工作；CUDA Driver API 是应用可直接调用的更低层<strong>用户态接口</strong>，不是 Linux 内核驱动本身。只有真正在本机驱动硬件的那一端，才要把这些操作落实为设备上下文、显存、任务提交和硬件执行。应用原本已经通过接口表达「做什么」，所以在这个边界换实现，可以不改业务调用处。<a href="https://docs.nvidia.com/cuda/archive/13.5.0/cuda-runtime-api/driver-vs-runtime-api.html">NVIDIA：Runtime API 与 Driver API</a> · <a href="https://github.com/Thunder-Compute/thunder-compute-enterprise-docs/blob/74c32e0e9f6a22142cdcd768dd25ea34f27e0ccd/architecture.mdx">Thunder Enterprise 架构</a></p>
+
+<h3>拦截怎么生效？为什么只拦到函数名还不够？</h3>
+<p><strong>公开实现能确认的部分：</strong>Thunder 的 K8s 驱动通过 CDI 给进程设置 <code>LD_PRELOAD=/etc/thunder/libthunder.so</code>，并挂载 <code>libcuda.so.1</code>、NVML 用户态库和 <code>nvidia-smi</code> 等文件；不把远端 GPU 变成客户端的 PCIe 设备，也不通过 CDI 注入本地 NVIDIA 设备节点。ELF 动态加载器可让预加载库优先提供可被替换的动态符号。这样，程序照样调用 CUDA；只要这条调用路径命中代理支持的入口，代理就可以把它交给远端。CDI 负责交付代理，<code>LD_PRELOAD</code> 负责加载代理，<strong>实现 CUDA 语义的是代理与后端的组合</strong>。<a href="https://github.com/Thunder-Compute/thunder-device-plugin/blob/v0.1.0/internal/daemon/store.go#L693-L739">公开 v0.1.0 源码</a> · <a href="https://github.com/Thunder-Compute/thunder-compute-enterprise-docs/blob/74c32e0e9f6a22142cdcd768dd25ea34f27e0ccd/kubernetes-internals.mdx#container-device-interface">Thunder CDI 文档</a> · <a href="https://man7.org/linux/man-pages/man8/ld.so.8.html">Linux 动态加载器</a></p>
+<p><strong>一个具体例子（CUDA 语义示意，不是 Thunder 报文或函数覆盖清单）：</strong>给 GPU 一个数组，执行加法，再取回结果。同样的业务代码可在本地和远端使用，但代理必须让每一步对应用保持相容的行为。</p>
+<div class="tablewrap" role="region" tabindex="0" aria-label="CUDA API 语义和远端执行"><table>
+<caption>拦截后必须保真的四件事</caption>
+<thead><tr><th scope="col">应用需要</th><th scope="col">远程化必须兑现</th><th scope="col">不能只看什么</th></tr></thead>
+<tbody>
+<tr><th scope="row">分配显存<br><code>cudaMalloc</code></th><td>应用拿到一个可用于后续 CUDA 调用和 kernel 参数的设备地址值；它必须对应所选 GPU 的有效分配，并遵守上下文及生命周期。普通设备内存地址不能当成本地 CPU 内存直接解引用。</td><td>函数返回成功，不代表本地进程里已经映射了同一段显存。</td></tr>
+<tr><th scope="row">复制输入数据<br><code>cudaMemcpyAsync</code></th><td>主机缓冲区的内容必须在规定的顺序抵达目标显存；CPU 侧内存和远端 GPU 显存不是同一地址空间，不能只把指针地址和长度发给服务器。缓冲区的生命周期也要满足 CUDA 合同。</td><td>API 返回可能仅表示操作已提交；不等于远端 GPU 已能读到数据。</td></tr>
+<tr><th scope="row">启动 kernel</th><td>远端要能装载对应设备代码，在正确的上下文和 stream 中用正确的 launch 参数发射。同一 stream 内先复制再执行的依赖要保留。</td><td>发过去的是 GPU 操作所需的信息与数据，不是把整个 Python/C++ 进程搬过去。</td></tr>
+<tr><th scope="row">取回并读取结果<br><code>cudaStreamSynchronize</code></th><td>若先把结果拷回主机缓冲区再同步，在同步成功后才按相应语义读取结果；代理还要正确传递错误，并区分「提交」「设备完成」「应用已看到结果」。</td><td>不能把网络收包或服务端收到请求当成 kernel 完成，也不能假定每个调用都同步走一轮网络。</td></tr>
+</tbody></table></div>
+<p>这是一套<strong>有状态</strong>的接口：设备、上下文、模块、stream、event、地址和错误都有关联。代理不能只转发一个函数名和参数字节，还得使后端对象、调用顺序、数据可见性与 API 约定一致。Thunder 没有在上述公开资料中给出完整拦截符号清单、地址映射、批处理或同步优化细节，不能据此断言每个 <code>cuda*</code> / <code>cu*</code> 调用都走同一路径或每次都消耗一个 RTT。<a href="https://docs.nvidia.com/cuda/archive/13.5.0/cuda-programming-guide/03-advanced/driver-api.html">NVIDIA：上下文、模块、设备地址与 kernel launch</a> · <a href="https://docs.nvidia.com/cuda/archive/13.5.0/cuda-programming-guide/02-basics/asynchronous-execution.html">NVIDIA：stream 与异步执行</a></p>
+
+<h3>到底解耦了什么？三个不能跨过去的边界</h3>
+<ol>
+<li><strong>位置解耦，设备能力不解耦。</strong>业务不用指定物理 PCIe 插槽，但 kernel 仍在目标 NVIDIA GPU 上跑。后端 GPU 的 compute capability、显存、实际拓扑，以及驱动支持的 CUDA 功能仍有约束。仅包含不兼容架构的 <code>cubin</code> 就无法运行；有合适的 PTX 时仍要求后端驱动能编译它、目标架构支持它。远程转发不会把 CUDA 设备代码翻译成 AMD/Ascend 指令，也不会把任何型号变成同一性能。<a href="https://docs.nvidia.com/cuda/archive/13.5.0/cuda-programming-guide/01-introduction/cuda-platform.html">NVIDIA：PTX、cubin 与架构兼容性</a></li>
+<li><strong>普通显存操作可经代理，跨 CPU/GPU 的内存语义更难。</strong>例如普通 <code>cudaMalloc</code> + 显式拷贝能将主机、设备侧动作分开；映射页锁定内存和 managed memory 则涉及 CPU/GPU 对内存的访问权和可见性。Thunder 文档说明，映射、页锁定和 managed 分配（如 <code>cudaHostAlloc</code>、<code>cudaMallocManaged</code>）需服务端补丁驱动。即使有补丁，<code>cudaHostRegister</code> / <code>cuMemHostRegister</code> 也只模拟部分行为：CPU 访问与显式复制可以工作，但 GPU kernel 不能直接解引用相应设备地址。<strong>同一个 API 返回成功，都不能推出所有访问方式等价。</strong> <a href="https://github.com/Thunder-Compute/thunder-compute-enterprise-docs/blob/74c32e0e9f6a22142cdcd768dd25ea34f27e0ccd/nvidia-driver.mdx">Thunder 补丁驱动说明</a> · <a href="https://github.com/Thunder-Compute/thunder-compute-enterprise-docs/blob/74c32e0e9f6a22142cdcd768dd25ea34f27e0ccd/compatibility.mdx">Thunder 兼容性边界</a></li>
+<li><strong>应用接口可兼容，进程的每条访问路径和运行表现不会自动兼容。</strong>预加载只作用于按相应规则解析的动态入口。某个接口静态绑定时，不能假定靠预加载替换该符号；但静态链接 <code>libcudart</code> 也不等于整条路径一定失效，因为它仍可能调用动态 Driver API。显式取函数指针、直接访问设备节点、依赖 NVENC、Nsight 或图形互操作，都不能从「PyTorch 能运行」推断支持。对支持的调用，网络复制、首次选卡、同步频率和故障仍可能改变 P99 与恢复行为。<a href="https://man7.org/linux/man-pages/man8/ld.so.8.html">ELF 动态符号范围</a> · <a href="https://github.com/Thunder-Compute/thunder-compute-enterprise-docs/blob/74c32e0e9f6a22142cdcd768dd25ea34f27e0ccd/compatibility.mdx">Thunder 不支持的功能</a></li>
+</ol>
+<p><strong>怎么验收“无感”：</strong>先确认同一未修改镜像和业务代码在目标 runtime、驱动、GPU 型号组合上运行；再用真实程序验证结果正确、stream/event 次序和模型加载，重点覆盖应用实际用到的 JIT、自定义算子、内存 API 和多卡行为；最后单独比较尾延迟和故障恢复。设备发现成功只验证识别层，首个正确结果才验证至少一条业务执行路径；两者都不能代替整个工作负载的验收。</p>
 
 <h2 id="problem">1. 它发现了什么问题？现有方案为什么不够？</h2>
 <p>典型负载是「CPU 侧处理数据、下载模型、等待下一次试验，只有部分阶段真正使用 GPU」。若每个长生命周期 Pod 都绑定本机整卡，空闲的大头可能是任务占卡但没有计算；若 CPU 或内存碎片与 GPU 碎片出现在不同节点，空卡也未必能被调度使用。相反，GPU 长时间满载的训练或推理，搬到远端不自动节省卡，反而多了网络和故障边界。</p>
