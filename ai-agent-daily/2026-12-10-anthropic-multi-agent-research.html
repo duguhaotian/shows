@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anthropic：多 Agent 研究，什么时候值得并行找证据？</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.diagram{margin:1em 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.diagram ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}.diagram li{position:relative;margin:0;padding:.65rem;background:white;border:1px solid #bdcfca;border-radius:6px}.diagram .arrow{color:var(--accent);font-weight:700;position:absolute;right:-1.25rem;top:50%;transform:translateY(-50%)}.diagram .arrow-down{display:none}.diagram figcaption{margin-top:.75rem;font-size:.9rem;color:var(--muted)}@media(max-width:620px){.diagram ol{grid-template-columns:1fr}.diagram .arrow{left:50%;right:auto;top:auto;bottom:-1.45rem;transform:translateX(-50%)}.diagram .arrow-right{display:none}.diagram .arrow-down{display:inline}}
+nav ul{display:flex;gap:1rem;flex-wrap:wrap;padding-left:1.2rem}
+.flow{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}
+.node,.workers li{padding:.55rem .75rem;background:#fff;border:1px solid #bdcfca;border-radius:6px}
+.workers{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.workers li{margin:0}.edge{margin:.4rem 0;text-align:center;color:var(--accent);font-weight:700}.loop{border-left:3px solid var(--accent);padding-left:.7rem}.flow figcaption{margin-top:.8rem;font-size:.9rem;color:var(--muted)}
+@media(max-width:510px){.workers{grid-template-columns:1fr}} @media print{.flow{break-inside:avoid}}</style></head>
+<body><main>
+<nav aria-label="页面导航"><a href="index.html">← 精读索引</a><ul><li><a href="#core">核心技术点</a></li><li><a href="#main-sequence">主流程图</a></li><li><a href="#pilot">怎么验证</a></li></ul></nav>
+<header><p class="meta">2026-12-10（UTC+8） · Anthropic Engineering · 模板 v1.3</p><h1>Anthropic：多 Agent 研究，什么时候值得并行找证据？</h1><p>原文：<a href="https://www.anthropic.com/research/multi-agent-research-system">How we built our multi-agent research system</a>（2025-06-13）</p></header>
+<p class="takeaway"><strong>一句话结论：</strong>当一项研究能拆成独立的证据缺口时，用多个上下文并行搜索，再由主 Agent 合并和查漏；如果各路依赖同一份前置结论，就先单路解决那个依赖。</p>
+<section id="core"><h2>核心技术点：并行的是证据搜索，不是最终判断</h2>
+<p><strong>作者描述：</strong>主 Agent 先规划并保存计划，把不同方向交给拥有独立上下文的子 Agent。后者边查边调整搜索，回传提炼过的发现。主 Agent 合并并判断是否还要补查，最后再由单独的引用 Agent 为报告定位出处。委派时明确目标、返回格式、可用来源与范围，可减少重复搜索和覆盖空白。</p>
+<p><strong>本次解读：</strong>并发增加的是覆盖面，不会自动增加证据的独立性。两路都引用同一份公告，仍只有一个上游证据；两条结论若针对不同版本，也不能直接合并。把来源版本、准确位置、适用条件和未查到的部分随结果返回，比让各路各写一份完整报告更有用。</p>
+</section>
+<section id="main-sequence"><h2>主流程图：分派、并行搜索、回收、补查</h2>
+<figure class="flow" aria-labelledby="flow-caption">
+<div class="node"><strong>1 · 主 Agent</strong>：接收问题，制定并保存计划。</div>
+<p class="edge">↓ 同批分派不同搜索目标</p>
+<ul class="workers" aria-label="示意的两个并行分支"><li><strong>2A · 子 Agent A</strong><br>查找方向 A，提炼发现。</li><li><strong>2B · 子 Agent B</strong><br>独立查找方向 B，提炼发现。</li></ul>
+<p class="edge">↓ 回传发现；原文所述实现等待该批完成</p>
+<div class="node"><strong>3 · 主 Agent</strong>：合并、判断证据是否够用。<p class="loop">↺ 不够：调整计划或继续分派；够用：进入引用阶段。</p></div>
+<p class="edge">↓ 报告与资料交给引用 Agent</p>
+<div class="node"><strong>4 · 引用 Agent</strong>：定位出处，交付带引用的报告。</div>
+<figcaption id="flow-caption">据原文重绘，A/B 是例示，不是固定数量。文字版：主 Agent 把计划拆成不同的搜索方向，等当前批次结果返回后合并；有缺口就继续查，收齐再为报告定位引文。</figcaption>
+</figure>
+</section>
+<section><h2>原文证据怎么读</h2>
+<ul><li><strong>质量：</strong>在 Anthropic 内部研究评估里，Opus 4 主 Agent 加 Sonnet 4 子 Agent 的配置，比单 Agent Opus 4 高 90.2%（原文报告的相对提升，不是 90.2 个百分点）。两组配置同时改变了分工、模型组合与可用计算，不能当作同模型、同预算下并行这一项的净收益。</li>
+<li><strong>成本：</strong>作者观察到多 Agent 系统约耗普通聊天 15 倍 token；对照对象是聊天，不是同一研究题的单 Agent，所以不能把它当成 A/B 的涨价倍率。</li>
+<li><strong>延迟：</strong>原文报告复杂查询的研究时间最多缩短 90%，同时启用了子 Agent 并发和分支内工具并发。这是所报告的上限，不是典型值或 P95，也不能单独归给子 Agent 并发。</li></ul>
+</section>
+<section id="pilot"><h2>实践建议：用同一组研究题量出并行的净价值</h2>
+<ol><li><strong>先定任务边界。</strong>例如核对某项 Kubernetes 特性：两路分别核验固定上游 tag 的行为和指定供应商版本的支持矩阵；如果供应商查证必须等上游 API 版本确定，就先串行解掉这一依赖。</li>
+<li><strong>再定返回格式。</strong>每路交付「结论 / 来源与定位 / 适用版本 / 未解决或冲突」；主 Agent 按原始出处去重，保留冲突。给每路设调用上限和截止时间；超时标记缺证，而不是把部分结果当作覆盖完整。</li>
+<li><strong>做配对评估。</strong>用相同任务、模型、可用来源和总预算，比单 Agent 与并行编排；固定验收规则，记下每题必需证据覆盖率、引用正确率、实际 token、端到端耗时和人工复核分钟数。按可并行与强依赖任务分别看；重复试验后再看尾延迟，且把超时纳入。</li></ol>
+<p class="meta">这是建议的对照试验，未实跑；固定预算比的是编排形态。若想评估加预算是否划算，再单独扫预算档。</p>
+</section>
+<section><h2>适用边界与后续跟进</h2>
+<p>同批同步等待让协调更容易，但最慢分支可以拖住整批。原文把更灵活的异步调度作为方向，而非该版本已实现的能力；异步也会引入迟到结果、结论版本与错误传播等问题。先复用<a href="2026-12-01-google-agent-coordination-budget.html">任务依赖图</a>判断是否值得并行，再借用<a href="2026-12-09-anthropic-mcp-code-execution.html">证据包</a>约束交付。下一步优先检查：加第二路后，是否真多拿到了独立、可核验的证据。</p></section>
+<footer>AI Agent 每日精读 · 原文与分析已区分 · <a href="index.html">返回归档索引</a></footer>
+</main></body></html>
