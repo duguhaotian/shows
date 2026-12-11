@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="生产迁移验收与回滚 · containerd 1.7 to 2.4.3 deep dive"><title>生产迁移验收与回滚 · containerd 1.7 → 2.4.3</title><style>
+:root{color-scheme:light dark;--bg:#f2f5f9;--paper:#fff;--ink:#132641;--muted:#435671;--line:#d4dfec;--soft:#edf5fd;--accent:#005393;--deep:#0d284c;--code:#0c1e34;--code-ink:#e3eefc;--hero:#0d284c;--hero-ink:#fff;--hero-sub:#cfdef1;--tint:#b8dfff}
+@media(prefers-color-scheme:dark){:root{--bg:#101925;--paper:#172333;--ink:#e8f1fd;--muted:#b4c6db;--line:#3c516b;--soft:#202f43;--accent:#9fd3ff;--deep:#b9dcff;--code:#0a1420;--code-ink:#e3eefc;--hero:#112d4f}}
+*{box-sizing:border-box}html{scroll-padding-top:1.2rem}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1100px;margin-inline:auto;padding-inline:clamp(16px,4vw,52px)}.hero{background:var(--hero);color:var(--hero-ink);border-bottom:4px solid #3c8ac6;padding:clamp(32px,7vw,82px) 0}.hero .kicker,.hero .meta{color:var(--tint)}.kicker{font-size:.83rem;letter-spacing:.11em;font-weight:700}.hero h1{font-size:clamp(1.89rem,5.2vw,3.55rem);line-height:1.15;margin:.48em 0 .4em;letter-spacing:-.025em}.hero .intro{max-width:44rem;color:var(--hero-sub);font-size:clamp(1.02rem,2.4vw,1.22rem)}.meta{font-size:.9rem}
+main{padding-block:clamp(20px,5vw,55px)}article{padding:clamp(17px,4vw,50px);background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+nav{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.5rem}nav strong{display:block;margin-bottom:.25rem}nav ul{display:flex;flex-wrap:wrap;column-gap:1.25rem;row-gap:.25rem;list-style:none;padding:0;margin:0}
+h2,h3{line-height:1.3;color:var(--deep)}h2{font-size:clamp(1.3rem,3vw,1.85rem);margin:2.3rem 0 .9rem;padding-bottom:.42rem;border-bottom:1px solid var(--line)}h3{font-size:1.25rem;margin:1.9rem 0 .7rem}p{margin:.75rem 0}li{margin:.35rem 0}a{color:var(--accent);text-underline-offset:.18em}a:focus-visible,pre:focus-visible,.tablewrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font: .89em ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft);border-radius:4px;padding:.1em .32em}pre{margin:0;padding:1rem;overflow:auto;line-height:1.55}pre code{padding:0;background:none;white-space:pre;overflow-wrap:normal}.codeframe{margin:1.1rem 0;background:var(--code);color:var(--code-ink);border-radius:10px;min-width:0}.codecap{padding:.4rem 1rem;border-bottom:1px solid #45617d;font:700 .75rem/1.6 system-ui,sans-serif;letter-spacing:.1em}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin:1rem 0}table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:.62rem .78rem;border-bottom:1px solid var(--line)}thead{background:var(--soft)}tbody tr:last-child>*{border-bottom:0}tbody th{min-width:6.2em}tbody td{width:auto}
+.flow{margin:1.25rem 0;padding:clamp(12px,3vw,24px);background:var(--soft);border:1px solid var(--line);border-radius:12px}.flow figcaption{font-weight:750;margin-bottom:.8rem}.inputs,.steps{display:grid;gap:.65rem;margin:0;padding:0}.inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;counter-reset:step}.inputs div,.steps li{margin:0;background:var(--paper);border:1px solid var(--line);padding:.65rem .75rem;border-radius:7px}.flow small{display:block;color:var(--muted)}.flow p{margin:.15rem 0 0;font-size:.92rem;color:var(--muted)}.flow .converge{text-align:center;font-size:1.23rem;margin:.15rem 0}.steps li::before{counter-increment:step;content:counter(step) ".";color:var(--accent);font-weight:750;margin-right:.38em}
+footer{padding:0 0 1.5rem;color:var(--muted);font-size:.9rem}.skip{position:absolute;left:-10000px}.skip:focus{left:1rem;top:1rem;background:var(--paper);padding:.45rem .75rem;z-index:1}
+@media(max-width:620px){.inputs,.steps{grid-template-columns:1fr}.tablewrap table{min-width:470px}article{border-radius:10px}}@media print{body,article,.hero,.flow,.codeframe,nav{background:white;color:black}.hero p,.hero .meta,.hero .kicker,.flow p,footer{color:black}.hero{padding:1rem 0}article{border:0;padding:0}pre{white-space:pre-wrap}pre code{white-space:pre-wrap}nav,.skip,footer{display:none}h2,h3{break-after:avoid}}
+
+.lead{border-left:4px solid var(--accent);background:var(--soft);padding:.7rem 1rem;border-radius:5px}.badge{display:inline-block;border:1px solid var(--line);padding:.04rem .48rem;border-radius:999px;font-size:.8em;font-weight:700}.pipeline{display:grid;gap:.55rem}.stage{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:.65rem .9rem}.stage strong{color:var(--deep)}.arrow{color:var(--accent);font-weight:750;padding-left:1rem;font-size:.88rem}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.pair>*{padding:.72rem .88rem;background:var(--soft);border-radius:8px;border:1px solid var(--line)}.linkcard{display:block;border:1px solid var(--line);border-radius:10px;background:var(--soft);margin:1rem 0;padding:.75rem 1rem}.linkcard p{color:var(--muted);margin:.2rem 0}.tablewrap caption{text-align:left;padding:.6rem .78rem;font-weight:700} @media(max-width:620px){.pair{grid-template-columns:1fr}} @media print{.stage,.pair>*,.linkcard,.lead{background:white}.flow,.stage{break-inside:avoid}}
+
+.feature{border:1px solid var(--line);border-radius:12px;padding:clamp(12px,2.5vw,22px);margin:1.1rem 0}.feature h3{margin:.3rem 0}.feature dl{display:grid;grid-template-columns:6em 1fr;gap:.35rem 1rem;margin:1rem 0}.feature dt{font-weight:700}.feature dd{margin:0 0 .4rem}.tiny{font-size:.86rem;color:var(--muted)}.mini ol{display:flex;flex-wrap:wrap;align-items:center;gap:.48rem;padding:0;list-style:none;margin:0}.mini li{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:.34rem .56rem}.mini li:not(:first-child)::before{content:'→ ';font-weight:700;color:var(--accent)}.mini figcaption{font-size:.88rem;margin:0 0 .38rem}.seqscroll{overflow:auto}.seqscroll svg{display:block;min-width:690px;width:100%;height:auto}.seq-box{fill:var(--paper);stroke:var(--line)}.seq-text{fill:var(--ink);font:14px system-ui}.seq-actor{font-weight:700}.seq-lane{stroke:var(--line);stroke-dasharray:5 5}.seq-arrow{fill:none;stroke:var(--accent);stroke-width:1.6}.seq-tip{fill:var(--accent)}.feature:target,.flow:target{outline:3px solid var(--accent);outline-offset:3px}.taglist{font-size:.9rem}.taglist ul{margin:.3rem 0 .6rem}.taglist li{margin:.22rem 0}.linehead{font-weight:700;color:var(--deep)}@media(max-width:540px){.feature dl{grid-template-columns:1fr;gap:.18rem}.feature dd{margin-bottom:.7rem}.mini ol{align-items:stretch;flex-direction:column}.mini li:not(:first-child)::before{content:'↓ '}}
+@media print{.seqscroll svg{min-width:0}.mini li,.feature{background:#fff}.flow{break-inside:avoid}}
+
+.module-top{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:0 0 1.1rem}
+.module-top a,.module-pager a{display:inline-block;border:1px solid var(--line);border-radius:7px;padding:.35rem .65rem;background:var(--soft);text-decoration:none;font-size:.9rem}
+.module-pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.7rem;margin:1.2rem 0;padding-top:1rem;border-top:1px solid var(--line)}
+.module-intro{margin:0 0 1.3rem;padding:.8rem 1rem;border-left:4px solid var(--accent);background:var(--soft);border-radius:6px}
+.module-intro p{margin:.25rem 0}
+.diagram-panel{margin:1.2rem 0;padding:clamp(12px,2.6vw,22px);border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.diagram-panel h3{margin:.1rem 0 .4rem}
+.diagram-scroll{overflow:auto;border-radius:8px}
+.diagram-scroll svg{display:block;width:100%;height:auto;min-width:760px}
+.diagram-caption{font-size:.88rem;color:var(--muted);margin:.55rem 0 0}
+.diagram-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:.8rem 0}
+.diagram-controls button,.diagram-controls select{border:1px solid var(--line);border-radius:7px;padding:.42rem .7rem;background:var(--paper);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
+.diagram-controls button:disabled{opacity:.45;cursor:not-allowed}
+.diagram-status{font-size:.9rem;color:var(--muted);margin:.4rem 0}
+.diagram-detail{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:.75rem .9rem;margin-top:.6rem}
+.diagram-detail p{margin:.35rem 0}
+.diagram-detail a{font-size:.9rem}
+.seq-actor-box{fill:var(--paper);stroke:var(--accent);stroke-width:1.5}
+.seq-actor-text{fill:var(--deep);font-size:13px;font-weight:750}
+.seq-life{stroke:var(--muted);stroke-dasharray:5 5;stroke-width:1}
+.seq-message{stroke:var(--accent);stroke-width:2;opacity:.18}
+.seq-message.active{stroke-width:4;opacity:1}
+.seq-label{fill:var(--ink);font-size:12px}
+.flow-node{fill:var(--paper);stroke:var(--line);stroke-width:2}
+.flow-node.active{fill:#bfe9df;stroke:#08766b;stroke-width:3}
+.flow-node-text{fill:var(--deep);font-size:12px;font-weight:750}
+.flow-track{fill:none;stroke:var(--muted);stroke-width:4;stroke-dasharray:8 6}
+.flow-packet{fill:#e17b28;stroke:var(--paper);stroke-width:2;transition:cx .45s ease,cy .45s ease}
+.uml-box{fill:var(--paper);stroke:var(--accent);stroke-width:1.5}
+.uml-boundary{fill:rgba(8,118,107,.045);stroke:var(--accent);stroke-width:1.5;stroke-dasharray:7 5}
+.uml-text{fill:var(--ink);font-size:13px}
+.uml-title{fill:var(--deep);font-size:14px;font-weight:800}
+.uml-arrow{stroke:var(--accent);stroke-width:2;fill:none}
+.uml-label{fill:var(--muted);font-size:11px}
+@media(max-width:620px){.module-pager{display:grid;grid-template-columns:1fr}.diagram-scroll svg{min-width:760px}}
+@media(prefers-reduced-motion:reduce){.flow-packet{transition:none}}
+</style></head>
+<body><a class="skip" href="#main">跳到正文</a>
+<header class="hero"><div class="wrap"><p class="kicker">CONTAINERD 1.7 → 2.4.3 · 技术深度分析</p><h1>生产迁移验收与回滚</h1><p class="intro">把版本、配置、runtime、设备、镜像、隔离、监控和回退方案变成可执行的分阶段验收。</p><p class="meta">分析基线：v2.4.3 · Commit 4c315d1b6e22 · 2026-12-11 · 文档 / 源码核查，未做用户环境实测</p></div></header>
+<main id="main" class="wrap">
+<div class="module-top"><a href="../containerd-1-7-to-2-4.html" target="_parent">← 返回报告模块导航</a><a href="overview.html">版本与总览</a><a href="architecture.html">架构 / UML</a></div>
+<article><div class="module-pager"><a href="upgrade-observability.html">← 升级与可观测性</a><span></span></div>
+<div class="module-intro"><p><strong>阅读说明：</strong>本模块是完整报告的一部分。项目功能和版本变化保留原分析，源码证据固定到 containerd v2.4.3 Commit；“设计推导”和“建议”不等于上游承诺。</p></div>
+
+<section id="upgrade-path">
+<h2>建议的迁移策略：分支验证，不把跨版本跳跃当作默认安全</h2>
+<div class="tablewrap" tabindex="0"><table><thead><tr><th>阶段</th><th>目标</th><th>放行条件</th><th>回退边界</th></tr></thead><tbody>
+<tr><th>0 · 盘点</th><td>固定现网 1.7.x、kubelet / Kubernetes、OS / Kernel、runc / shim、CNI、snapshotter、CRI config、镜像缓存和 CDI / NRI。</td><td>配置键、插件 ID、runtime handler 和业务依赖有清单。</td><td>备份原节点镜像、配置和数据目录；确认是否可通过节点替换回退。</td></tr>
+<tr><th>1 · 2.3 LTS 验证</th><td>在独立节点池验证 v2.3 最新受支持补丁，优先确认 CRI、sandboxer、snapshotter 和生产工作负载。</td><td>Pod 创建 / 删除、daemon 重启重连、镜像冷拉、卷、网络、指标和隔离测试通过。</td><td>不要用高版本改写过的配置或 snapshot 目录直接回退 1.7。</td></tr>
+<tr><th>2 · 2.4.3 对照</th><td>单独验证 CDI 常开、Mount Manager、image mount、EROFS warm cache、tracing / CNI 迁移等 2.4 变化。</td><td>现场用到的每项新能力均有正反向测试；2.4.3 patch 修复也纳入回归。</td><td>保持 2.3 节点池可用；不要把 2.4 新配置文件交给旧版本直接启动。</td></tr>
+<tr><th>3 · 灰度扩围</th><td>按节点池和工作负载分批升级，观察 P95 / P99、首个正确业务结果、失败率和资源回收。</td><td>连续窗口内没有未解释的启动、镜像、网络、挂载、权限和指标回归。</td><td>准备 drain、PDB、有状态业务恢复和节点替换预案。</td></tr>
+</tbody></table></div>
+<p class="callout"><strong>特别注意：</strong>v2.4.3 发布记录的 <a href="https://github.com/containerd/containerd/pull/14456">PR #14456</a> 删除从 1.7 进行的集成升级测试，改为测试从 2.3 / 2.4 升级。因此，从 1.7 直升 2.4.3 不应被描述成当前上游 CI 持续覆盖的升级路径。是否能直升要由你的配置、插件和工作负载验证；建议至少安排 2.3 LTS 的独立验证关口。</p>
+</section>
+<section id="checklist"><h2>生产迁移验收清单</h2>
+<ol>
+<li><strong>先做废弃项盘点。</strong>保存原配置、服务环境、节点镜像、runc/其他 shim、CNI 版本、镜像缓存及 snapshotter 格式。对迁移候选核对旧 plugin ID、CRI v1alpha2、Schema 1、runc.v1、aufs、deprecated registry、CNI、tracing 和 CDI 的有效配置；不要把降级方案建立在已改写的数据目录上。</li>
+<li><strong>一个节点做两段验证。</strong>先考虑 1.7→2.3.x LTS；另建 2.4.3 对照节点而非原地混改配置。验证 kubelet 握手、Pod 创建/删除、daemon restart 后 task 重连，以及失败时网络、卷和挂载清理。分别覆盖 runc 与现场 runsc/Kata；不要用 runc 的成功代替其它 RuntimeClass 的成功。</li>
+<li><strong>GPU/DRA。</strong>记录 Allocate/Prepare、CRI CreateContainer 带 CDI ID、OCI edits、Start/hook、首个正确结果及释放。GPU 可见不是计算通过；远端 GPU 还需确认真正的后端会话和回收。</li>
+<li><strong>镜像与存储。</strong>同一批 digest 比较冷缓存、已有 blob、已有 snapshot；记录实际 Transfer/local 路径、P95/P99 首个正确结果、各盘写入、磁盘字节和 inode 回收。Image Volume 另测 subPath、权限和清理；不靠对象计数猜磁盘空间。</li>
+<li><strong>身份与监控。</strong>测 userns UID/GID、Strict 补充组、RRO 子挂载、RuntimeDefault、cgroup/Swap 和 CPU/内存指标来源。将 Pod Ready 与首个正确业务结果分开；以原始到达与 deadline 为分母，包括未启动、失败和迟到任务。</li>
+<li><strong>准备可逆回退。</strong>优先用节点池与旧节点镜像回退；不要假定高版本写过的配置、snapshot、checkpoint 和自定义 shim 可以直接原地降回。完成 drain / PDB / 有状态业务策略预案后再扩围。</li>
+</ol><p class="tiny">这些是验收建议，不代表已在用户环境部署或验证。若跨 Kubernetes 版本，同时核查对应的 kubelet feature gate 和 <a href="https://github.com/containerd/containerd/blob/main/RELEASES.md#kubernetes-support">containerd Kubernetes 支持表</a>。</p></section>
+<section id="acceptance-matrix">
+<h2>迁移验收矩阵（建议逐项记录结果）</h2>
+<div class="tablewrap" tabindex="0"><table><thead><tr><th>领域</th><th>最小测试</th><th>观测证据</th><th>失败时定位</th></tr></thead><tbody>
+<tr><td>CRI / Sandbox</td><td>RunPodSandbox、CreateContainer、StartContainer、Stop / Remove；daemon 重启后 task / shim 重连。</td><td>CRI 返回、sandbox state、shim PID / endpoint、事件与日志。</td><td>runtime handler、sandboxer、shim 协议、CRI config。</td></tr>
+<tr><td>CDI / GPU</td><td>DRA Prepare、CRI CDIDevices、OCI spec edits、设备节点 / mount / env / hook、首个正确 CUDA 结果。</td><td>CDI spec、OCI spec、容器设备可见性、实际 kernel launch、释放结果。</td><td>CDI spec dir、registry refresh、runtime hook、权限和驱动。</td></tr>
+<tr><td>NRI</td><td>插件注册、同步、RunPodSandbox、CreateContainer adjustment、StartContainer、断线和超时。</td><td>插件版本、回调顺序、调整前后 OCI spec / cgroup。</td><td>NRI protocol、插件版本、failure policy、权限。</td></tr>
+<tr><td>Image / Transfer</td><td>冷缓存 / 热缓存、Transfer / local pull、私有 registry、并行解包、失败重试和 GC。</td><td>真实 pull mode、进度、下载字节、unpack 时间、P95 / P99、磁盘写入。</td><td>registry config fallback、snapshotter support、progress timeout、content store。</td></tr>
+<tr><td>Mount / Storage</td><td>Snapshotter、Image Volume、subPath、EROFS / warm cache、Mount Manager activate / deactivate。</td><td>mountinfo、snapshot state、磁盘字节与 inode、GC 后真实空间变化。</td><td>mount handler、snapshotter、内核 / 文件系统、引用关系。</td></tr>
+<tr><td>隔离 / 身份</td><td>UserNS、ID-mapped mount、RRO、Strict groups、RuntimeDefault、cgroup v2 / swap。</td><td>UID/GID、/proc/mounts、子挂载属性、进程 groups、seccomp 和 cgroup 文件。</td><td>kubelet feature gate、kernel、runtime、volume 类型、配置。</td></tr>
+<tr><td>Metrics / Tracing</td><td>CRI metrics、kubelet metrics、OTel trace context、CNI / shim / runtime span。</td><td>指标来源、单位、标签、采样周期、trace ID 连续性。</td><td>runtime stats 支持、配置迁移、采样与 exporter。</td></tr>
+</tbody></table></div>
+</section>
+<div class="module-pager"><a href="upgrade-observability.html">← 升级与可观测性</a><span></span></div>
+</article></main>
+<footer class="wrap">containerd 1.7 → 2.4.3 · Open Source Analysis Standard v1.0 · 源码基线 <a href="https://github.com/containerd/containerd/tree/4c315d1b6e22360ebab31214e9e4302f503988df">v2.4.3 Commit</a></footer>
+<script></script></body></html>
