@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="镜像、挂载与存储 · containerd 1.7 to 2.4.3 deep dive"><title>镜像、挂载与存储 · containerd 1.7 → 2.4.3</title><style>
+:root{color-scheme:light dark;--bg:#f2f5f9;--paper:#fff;--ink:#132641;--muted:#435671;--line:#d4dfec;--soft:#edf5fd;--accent:#005393;--deep:#0d284c;--code:#0c1e34;--code-ink:#e3eefc;--hero:#0d284c;--hero-ink:#fff;--hero-sub:#cfdef1;--tint:#b8dfff}
+@media(prefers-color-scheme:dark){:root{--bg:#101925;--paper:#172333;--ink:#e8f1fd;--muted:#b4c6db;--line:#3c516b;--soft:#202f43;--accent:#9fd3ff;--deep:#b9dcff;--code:#0a1420;--code-ink:#e3eefc;--hero:#112d4f}}
+*{box-sizing:border-box}html{scroll-padding-top:1.2rem}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1100px;margin-inline:auto;padding-inline:clamp(16px,4vw,52px)}.hero{background:var(--hero);color:var(--hero-ink);border-bottom:4px solid #3c8ac6;padding:clamp(32px,7vw,82px) 0}.hero .kicker,.hero .meta{color:var(--tint)}.kicker{font-size:.83rem;letter-spacing:.11em;font-weight:700}.hero h1{font-size:clamp(1.89rem,5.2vw,3.55rem);line-height:1.15;margin:.48em 0 .4em;letter-spacing:-.025em}.hero .intro{max-width:44rem;color:var(--hero-sub);font-size:clamp(1.02rem,2.4vw,1.22rem)}.meta{font-size:.9rem}
+main{padding-block:clamp(20px,5vw,55px)}article{padding:clamp(17px,4vw,50px);background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+nav{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.5rem}nav strong{display:block;margin-bottom:.25rem}nav ul{display:flex;flex-wrap:wrap;column-gap:1.25rem;row-gap:.25rem;list-style:none;padding:0;margin:0}
+h2,h3{line-height:1.3;color:var(--deep)}h2{font-size:clamp(1.3rem,3vw,1.85rem);margin:2.3rem 0 .9rem;padding-bottom:.42rem;border-bottom:1px solid var(--line)}h3{font-size:1.25rem;margin:1.9rem 0 .7rem}p{margin:.75rem 0}li{margin:.35rem 0}a{color:var(--accent);text-underline-offset:.18em}a:focus-visible,pre:focus-visible,.tablewrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font: .89em ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft);border-radius:4px;padding:.1em .32em}pre{margin:0;padding:1rem;overflow:auto;line-height:1.55}pre code{padding:0;background:none;white-space:pre;overflow-wrap:normal}.codeframe{margin:1.1rem 0;background:var(--code);color:var(--code-ink);border-radius:10px;min-width:0}.codecap{padding:.4rem 1rem;border-bottom:1px solid #45617d;font:700 .75rem/1.6 system-ui,sans-serif;letter-spacing:.1em}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin:1rem 0}table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:.62rem .78rem;border-bottom:1px solid var(--line)}thead{background:var(--soft)}tbody tr:last-child>*{border-bottom:0}tbody th{min-width:6.2em}tbody td{width:auto}
+.flow{margin:1.25rem 0;padding:clamp(12px,3vw,24px);background:var(--soft);border:1px solid var(--line);border-radius:12px}.flow figcaption{font-weight:750;margin-bottom:.8rem}.inputs,.steps{display:grid;gap:.65rem;margin:0;padding:0}.inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;counter-reset:step}.inputs div,.steps li{margin:0;background:var(--paper);border:1px solid var(--line);padding:.65rem .75rem;border-radius:7px}.flow small{display:block;color:var(--muted)}.flow p{margin:.15rem 0 0;font-size:.92rem;color:var(--muted)}.flow .converge{text-align:center;font-size:1.23rem;margin:.15rem 0}.steps li::before{counter-increment:step;content:counter(step) ".";color:var(--accent);font-weight:750;margin-right:.38em}
+footer{padding:0 0 1.5rem;color:var(--muted);font-size:.9rem}.skip{position:absolute;left:-10000px}.skip:focus{left:1rem;top:1rem;background:var(--paper);padding:.45rem .75rem;z-index:1}
+@media(max-width:620px){.inputs,.steps{grid-template-columns:1fr}.tablewrap table{min-width:470px}article{border-radius:10px}}@media print{body,article,.hero,.flow,.codeframe,nav{background:white;color:black}.hero p,.hero .meta,.hero .kicker,.flow p,footer{color:black}.hero{padding:1rem 0}article{border:0;padding:0}pre{white-space:pre-wrap}pre code{white-space:pre-wrap}nav,.skip,footer{display:none}h2,h3{break-after:avoid}}
+
+.lead{border-left:4px solid var(--accent);background:var(--soft);padding:.7rem 1rem;border-radius:5px}.badge{display:inline-block;border:1px solid var(--line);padding:.04rem .48rem;border-radius:999px;font-size:.8em;font-weight:700}.pipeline{display:grid;gap:.55rem}.stage{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:.65rem .9rem}.stage strong{color:var(--deep)}.arrow{color:var(--accent);font-weight:750;padding-left:1rem;font-size:.88rem}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.pair>*{padding:.72rem .88rem;background:var(--soft);border-radius:8px;border:1px solid var(--line)}.linkcard{display:block;border:1px solid var(--line);border-radius:10px;background:var(--soft);margin:1rem 0;padding:.75rem 1rem}.linkcard p{color:var(--muted);margin:.2rem 0}.tablewrap caption{text-align:left;padding:.6rem .78rem;font-weight:700} @media(max-width:620px){.pair{grid-template-columns:1fr}} @media print{.stage,.pair>*,.linkcard,.lead{background:white}.flow,.stage{break-inside:avoid}}
+
+.feature{border:1px solid var(--line);border-radius:12px;padding:clamp(12px,2.5vw,22px);margin:1.1rem 0}.feature h3{margin:.3rem 0}.feature dl{display:grid;grid-template-columns:6em 1fr;gap:.35rem 1rem;margin:1rem 0}.feature dt{font-weight:700}.feature dd{margin:0 0 .4rem}.tiny{font-size:.86rem;color:var(--muted)}.mini ol{display:flex;flex-wrap:wrap;align-items:center;gap:.48rem;padding:0;list-style:none;margin:0}.mini li{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:.34rem .56rem}.mini li:not(:first-child)::before{content:'→ ';font-weight:700;color:var(--accent)}.mini figcaption{font-size:.88rem;margin:0 0 .38rem}.seqscroll{overflow:auto}.seqscroll svg{display:block;min-width:690px;width:100%;height:auto}.seq-box{fill:var(--paper);stroke:var(--line)}.seq-text{fill:var(--ink);font:14px system-ui}.seq-actor{font-weight:700}.seq-lane{stroke:var(--line);stroke-dasharray:5 5}.seq-arrow{fill:none;stroke:var(--accent);stroke-width:1.6}.seq-tip{fill:var(--accent)}.feature:target,.flow:target{outline:3px solid var(--accent);outline-offset:3px}.taglist{font-size:.9rem}.taglist ul{margin:.3rem 0 .6rem}.taglist li{margin:.22rem 0}.linehead{font-weight:700;color:var(--deep)}@media(max-width:540px){.feature dl{grid-template-columns:1fr;gap:.18rem}.feature dd{margin-bottom:.7rem}.mini ol{align-items:stretch;flex-direction:column}.mini li:not(:first-child)::before{content:'↓ '}}
+@media print{.seqscroll svg{min-width:0}.mini li,.feature{background:#fff}.flow{break-inside:avoid}}
+
+.module-top{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:0 0 1.1rem}
+.module-top a,.module-pager a{display:inline-block;border:1px solid var(--line);border-radius:7px;padding:.35rem .65rem;background:var(--soft);text-decoration:none;font-size:.9rem}
+.module-pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.7rem;margin:1.2rem 0;padding-top:1rem;border-top:1px solid var(--line)}
+.module-intro{margin:0 0 1.3rem;padding:.8rem 1rem;border-left:4px solid var(--accent);background:var(--soft);border-radius:6px}
+.module-intro p{margin:.25rem 0}
+.diagram-panel{margin:1.2rem 0;padding:clamp(12px,2.6vw,22px);border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.diagram-panel h3{margin:.1rem 0 .4rem}
+.diagram-scroll{overflow:auto;border-radius:8px}
+.diagram-scroll svg{display:block;width:100%;height:auto;min-width:760px}
+.diagram-caption{font-size:.88rem;color:var(--muted);margin:.55rem 0 0}
+.diagram-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:.8rem 0}
+.diagram-controls button,.diagram-controls select{border:1px solid var(--line);border-radius:7px;padding:.42rem .7rem;background:var(--paper);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
+.diagram-controls button:disabled{opacity:.45;cursor:not-allowed}
+.diagram-status{font-size:.9rem;color:var(--muted);margin:.4rem 0}
+.diagram-detail{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:.75rem .9rem;margin-top:.6rem}
+.diagram-detail p{margin:.35rem 0}
+.diagram-detail a{font-size:.9rem}
+.seq-actor-box{fill:var(--paper);stroke:var(--accent);stroke-width:1.5}
+.seq-actor-text{fill:var(--deep);font-size:13px;font-weight:750}
+.seq-life{stroke:var(--muted);stroke-dasharray:5 5;stroke-width:1}
+.seq-message{stroke:var(--accent);stroke-width:2;opacity:.18}
+.seq-message.active{stroke-width:4;opacity:1}
+.seq-label{fill:var(--ink);font-size:12px}
+.flow-node{fill:var(--paper);stroke:var(--line);stroke-width:2}
+.flow-node.active{fill:#bfe9df;stroke:#08766b;stroke-width:3}
+.flow-node-text{fill:var(--deep);font-size:12px;font-weight:750}
+.flow-track{fill:none;stroke:var(--muted);stroke-width:4;stroke-dasharray:8 6}
+.flow-packet{fill:#e17b28;stroke:var(--paper);stroke-width:2;transition:cx .45s ease,cy .45s ease}
+.uml-box{fill:var(--paper);stroke:var(--accent);stroke-width:1.5}
+.uml-boundary{fill:rgba(8,118,107,.045);stroke:var(--accent);stroke-width:1.5;stroke-dasharray:7 5}
+.uml-text{fill:var(--ink);font-size:13px}
+.uml-title{fill:var(--deep);font-size:14px;font-weight:800}
+.uml-arrow{stroke:var(--accent);stroke-width:2;fill:none}
+.uml-label{fill:var(--muted);font-size:11px}
+@media(max-width:620px){.module-pager{display:grid;grid-template-columns:1fr}.diagram-scroll svg{min-width:760px}}
+@media(prefers-reduced-motion:reduce){.flow-packet{transition:none}}
+</style></head>
+<body><a class="skip" href="#main">跳到正文</a>
+<header class="hero"><div class="wrap"><p class="kicker">CONTAINERD 1.7 → 2.4.3 · 技术深度分析</p><h1>镜像、挂载与存储</h1><p class="intro">从 PullImage 到 Transfer、Content Store、Unpack、Snapshotter、Mount Manager 和 GC，追踪真实数据路径。</p><p class="meta">分析基线：v2.4.3 · Commit 4c315d1b6e22 · 2026-12-11 · 文档 / 源码核查，未做用户环境实测</p></div></header>
+<main id="main" class="wrap">
+<div class="module-top"><a href="../containerd-1-7-to-2-4.html" target="_parent">← 返回报告模块导航</a><a href="overview.html">版本与总览</a><a href="architecture.html">架构 / UML</a></div>
+<article><div class="module-pager"><a href="runtime-devices.html">← 运行时与设备</a><a href="isolation-platform.html">隔离与平台 →</a></div>
+<div class="module-intro"><p><strong>阅读说明：</strong>本模块是完整报告的一部分。项目功能和版本变化保留原分析，源码证据固定到 containerd v2.4.3 Commit；“设计推导”和“建议”不等于上游承诺。</p></div>
+
+<section id="image-data-flow">
+<h2>核心数据流动画：PullImage → Transfer → Content → Unpack → Snapshot</h2>
+<p>这条数据路径按 containerd v2.4.3 的 CRI 实现组织。Transfer Service 是 CRI 默认路径（除非配置 <code>use_local_image_pull = true</code>）；并行下载 / 解包的实际效果还取决于 snapshotter、平台匹配和并发配置。</p>
+<div class="diagram-panel">
+  <div class="diagram-controls">
+    <button type="button" id="image-flow-play">播放</button><button type="button" id="image-flow-pause">暂停</button>
+    <button type="button" id="image-flow-prev">上一步</button><button type="button" id="image-flow-next">下一步</button>
+    <button type="button" id="image-flow-reset">重置</button>
+    <label>速度 <select id="image-flow-speed"><option value="1900">慢</option><option value="1250" selected>正常</option><option value="650">快</option></select></label>
+  </div>
+  <div class="diagram-scroll"><svg id="image-flow-svg" viewBox="0 0 1080 230" role="img" aria-label="镜像引用经过 Transfer Service、Registry、Content Store、Unpacker、Snapshotter 和 Image Store 的数据流">
+    <defs><marker id="image-flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#08766b"/></marker></defs>
+    <path id="image-flow-track" class="flow-track" d="M75 115 H1005" marker-end="url(#image-flow-arrow)"/>
+    <g id="image-flow-nodes"></g><circle id="image-flow-packet" class="flow-packet" cx="75" cy="115" r="10"/>
+  </svg></div>
+  <p class="diagram-caption">数据对象逐步变化：镜像引用 → OCI descriptor → manifest / layer blobs → content store → snapshot chain → image metadata → container writable snapshot。</p>
+  <p class="diagram-status" id="image-flow-status" aria-live="polite">步骤 0 / 7：尚未开始。</p>
+  <div class="diagram-detail" id="image-flow-detail"><strong>数据说明</strong><p>逐步查看每个阶段的输入、输出、缓存 / 并发行为和源码证据。</p><a id="image-flow-source" href="#" hidden>查看固定版本源码 →</a></div>
+</div>
+<div class="callout"><strong>v2.4.3 补丁值得注意：</strong>v2.4.3 修复了 layer unpack 期间没有新的下载进度、导致 PullImage 被错误判定为 progress timeout 的问题（上游 PR #14618）。因此评估镜像拉取时，应区分 registry 下载进度与解包阶段进度，不能只看网络吞吐。</div>
+</section><section id="images"><h2>镜像、挂载与存储</h2><section class="feature" id="transfer"><p class="tiny">1.7 → 2.0 → 2.1 · 1.7 实验 → 服务扩展 → 2.1 CRI 默认</p><h3>Transfer Service 与 CRI 默认拉镜像路径</h3><dl><dt>需求来源</dt><dd>容器客户端、CRI 和插件需要从 registry、归档等来源传输 OCI 制品，不希望每个客户端自行实现拉取和解包逻辑。</dd><dt>解决什么</dt><dd>客户端路径与服务端路径容易分裂，限流、校验及传输扩展的配置位置不统一。</dd><dt>怎么解决</dt><dd>Transfer Service 按 source/destination 及类型选择传输逻辑，由 daemon 完成解析、内容写入和可选解包。CRI 2.1 优先使用该路径；检测到不受支持的旧配置时可回退到 local pull。2.0 的 verifier 插件可用于 Transfer 路径，不等于所有入口都校验。</dd></dl><figure class="flow mini"><figcaption>设计图 · 按箭头阅读（图中同时提供文字）</figcaption><ol><li>Kubelet PullImage</li><li>CRI 检查有效配置</li><li>默认 Transfer Service / 不兼容则 local pull</li><li>Registry</li><li>Content store</li><li>Snapshotter unpack</li></ol></figure><dl><dt>引入限制</dt><dd>非默认 CRI 下载并发、旧 registry mirrors/configs/auths、特定 syncfs 或丢弃解包层设置等可触发回退；下载并发要看生效插件配置。私有仓库应验证认证、镜像代理和冷启动。</dd><dt>兼容性</dt><dd>默认行为变化，非 CRI API 断裂；日志和实际链路比 TOML 表面更能说明生效路径。可在镜像插件显式配置 use_local_image_pull，迁移时不要把它和 registry 旧键的退场混为一谈。</dd></dl><p class="tiny">需求与实现依据：<a href="https://github.com/containerd/containerd/pull/7320">上游 #7320</a> · <a href="https://github.com/containerd/containerd/pull/8493">上游 #8493</a> · <a href="https://github.com/containerd/containerd/pull/8515">上游 #8515</a> · <a href="https://github.com/containerd/containerd/blob/v2.4.3/docs/cri/config.md#image-pull-configuration-since-containerd-v21">config.md</a></p></section>
+<section class="feature" id="unpack"><p class="tiny">2.1 → 2.2 → 2.4 · 2.1 multipart fetch → 2.2 parallel unpack → 2.4 fetch-all 可选</p><h3>镜像热路径：分段拉层、并行解包和补齐内容</h3><dl><dt>需求来源</dt><dd>大层单连接吞吐与多层串行解包拖慢冷启动；snapshot 命中不代表原始 blob 仍在，导出或其它消费者可能需要内容。</dd><dt>解决什么</dt><dd>拉取、解压写盘、snapshot 提交分别构成瓶颈；提高下载并发并不自动提高解包吞吐。</dd><dt>怎么解决</dt><dd>拉取可分段读层；Transfer 并行 unpack 允许支持 rebase 的 snapshotter 并发准备，最终仍按父子链提交；2.4 增加客户端选项，即使 snapshot 已有也取完整 layer content。</dd></dl><figure class="flow mini"><figcaption>设计图 · 按箭头阅读（图中同时提供文字）</figcaption><ol><li>并行抓取 blob</li><li>并行准备 layer 1/2/3</li><li>按顺序 rebase/commit</li><li>rootfs；另有按需补齐原始 blob 分支</li></ol></figure><dl><dt>引入限制</dt><dd>需 snapshotter 支持 rebase（发行说明列出 overlayfs/EROFS）且解包并发配置大于 1；并发会消耗 CPU、内存或磁盘 I/O，受 registry/http 路径影响。</dd><dt>兼容性</dt><dd>多为可选优化；不改变镜像层顺序。开启后要在相同冷/热缓存测首个正确任务、CPU、写入量及 P99；不要把短暂的 metadata 命中当内容可导出。</dd></dl><p class="tiny">需求与实现依据：<a href="https://github.com/containerd/containerd/pull/10177">上游 #10177</a> · <a href="https://github.com/containerd/containerd/pull/12332">上游 #12332</a> · <a href="https://github.com/containerd/containerd/pull/14126">上游 #14126</a></p></section>
+<section class="feature" id="mount"><p class="tiny">2.2 → 2.4 · 2.2 引入 → image mounts / shim capability</p><h3>Mount Manager：挂载生命周期成为可复用服务</h3><dl><dt>需求来源</dt><dd>复杂 snapshotter 与 VM shim 要表达设备创建、格式化、loop、变换和回收，单条内核 mount 参数无法描述生命周期。</dd><dt>解决什么</dt><dd>挂载副作用分散、出错易留下激活对象；VM 后端可能更适合直接接管设备而不是宿主先挂一次。</dd><dt>怎么解决</dt><dd>snapshotter 提供 mount 列表；Mount Manager 执行自定义 handler/transform，在持久记录里跟踪 Activate/Deactivate 和 GC。shim 可发布 MountCapabilities 来接管某些 mount type/transform。</dd></dl><figure class="flow mini"><figcaption>设计图 · 按箭头阅读（图中同时提供文字）</figcaption><ol><li>Snapshotter Mounts</li><li>shim 能力识别</li><li>Mount Manager 激活和变换 / shim 接管</li><li>运行时消费</li><li>Deactivate / GC</li></ol></figure><dl><dt>引入限制</dt><dd>不替代 CSI/CNI，不代表所有 snapshotter 和 CRI 路径均使用；VM 接管与内核 mount 有不同约束，失败恢复要查实际激活记录。</dd><dt>兼容性</dt><dd>新增服务一般不破坏旧标准挂载；2.4 旧 allow-mounts 注解弃用。新 mount type 或 transform 被旧 shim 忽略或不支持时，必须验证回退和回收。</dd></dl><p class="tiny">需求与实现依据：<a href="https://github.com/containerd/containerd/pull/12063">上游 #12063</a> · <a href="https://github.com/containerd/containerd/pull/13542">上游 #13542</a> · <a href="https://github.com/containerd/containerd/pull/14002">上游 #14002</a> · <a href="https://github.com/containerd/containerd/blob/v2.4.3/docs/mounts.md">mounts.md</a></p></section>
+<section class="feature" id="erofs"><p class="tiny">2.1 → 2.2 → 2.3 → 2.4 · snapshotter+differ → mount/配额 → 原生 layer 与校验 → warm cache</p><h3>EROFS、原生层、dm-verity 与预热缓存</h3><dl><dt>需求来源</dt><dd>社区希望镜像只读层既能以文件系统镜像交付，也能少做重复解包，并能表达磁盘预算与数据完整性检查。</dd><dt>解决什么</dt><dd>传统 tar layer 在节点仓库中落盘后仍需本地展开；跨节点重建和重复转换增加 I/O。</dd><dt>怎么解决</dt><dd>2.1 新增 EROFS snapshotter/differ；2.2 强化 loop/overlay mount 编排、上层配额和 tar index；2.3 增加原生 EROFS media type、平台能力匹配、zstd 包装和 dm-verity；2.4 可查 operator 准备的只读层缓存，命中复用、未命中走正常路径，并增加指标。</dd></dl><figure class="flow mini"><figcaption>设计图 · 按箭头阅读（图中同时提供文字）</figcaption><ol><li>OCI 制品（tar / EROFS 层）</li><li>匹配平台与 snapshotter</li><li>缓存命中复用 / miss 生成或取层</li><li>loop/EROFS + 可写 upper</li><li>容器 rootfs</li></ol></figure><dl><dt>引入限制</dt><dd>取决于内核与挂载能力、构建和 registry 是否保留格式、缓存管理和绑定方式；dm-verity 验证块数据不是验证发布者身份。EROFS cache 不等于任意 snapshotter 的公共全局缓存。</dd><dt>兼容性</dt><dd>不是默认从 overlayfs 原地转换。切 snapshotter 要验证重拉与磁盘双占、节点回滚；发布原生格式前需测试旧消费者，必要时保留标准 tar 兼容变体。</dd></dl><p class="tiny">需求与实现依据：<a href="https://github.com/containerd/containerd/pull/10705">上游 #10705</a> · <a href="https://github.com/containerd/containerd/pull/12333">上游 #12333</a> · <a href="https://github.com/containerd/containerd/pull/11919">上游 #11919</a> · <a href="https://github.com/containerd/containerd/pull/12567">上游 #12567</a> · <a href="https://github.com/containerd/containerd/pull/12502">上游 #12502</a> · <a href="https://github.com/containerd/containerd/pull/13813">上游 #13813</a> · <a href="https://github.com/containerd/containerd/pull/13941">上游 #13941</a></p></section>
+<section class="feature" id="image-volume"><p class="tiny">2.1 → 2.2 → 2.4 · 初始支持 → subPath → 复用 Mount Manager（含回合）</p><h3>OCI Image Volume：把制品以卷挂进容器</h3><dl><dt>需求来源</dt><dd>Kubernetes KEP-4639 希望把模型、规则、静态数据等 OCI 制品作为卷，不必为每个制品重做应用镜像或 init 拷贝。</dd><dt>解决什么</dt><dd>应用发布与数据制品发布耦合；重复物化数据增加启动、存储与运维负担。</dd><dt>怎么解决</dt><dd>CRI 拉取/准备卷引用的制品并创建供挂载的 snapshot；只读映射进目标容器。2.2 支持 subPath；2.4 主线使用 Mount Manager 管理 image mount 激活与清理，2.3.6 亦有回合。</dd></dl><figure class="flow mini"><figcaption>设计图 · 按箭头阅读（图中同时提供文字）</figcaption><ol><li>Pod image volume</li><li>kubelet PullImage/CRI mount source</li><li>snapshotter</li><li>Mount Manager（适用版本）→ 容器只读路径</li></ol></figure><dl><dt>引入限制</dt><dd>依赖 K8s/API 版本、runtime、snapshotter 及平台；不是可写持久卷。制品更新通常靠新 Pod/新引用；应使用 digest 保证复现。</dd><dt>兼容性</dt><dd>新增用法，不改普通应用镜像；用了 subPath 的 Pod 不能只凭旧节点支持 image volume 即滚动，测试 mount、删除回收及 SELinux。</dd></dl><p class="tiny">需求与实现依据：<a href="https://github.com/containerd/containerd/pull/10579">上游 #10579</a> · <a href="https://github.com/containerd/containerd/pull/11578">上游 #11578</a> · <a href="https://github.com/containerd/containerd/pull/13542">上游 #13542</a> · <a href="https://github.com/containerd/containerd/releases/tag/v2.3.6">发行说明 v2.3.6</a> · <a href="https://github.com/kubernetes/enhancements/issues/4639">Kubernetes KEP</a></p></section>
+<section class="feature" id="referrers"><p class="tiny">2.2 · OCI Distribution Spec 1.1 → registry 接口</p><h3>OCI Referrers：按制品 digest 找附属对象</h3><dl><dt>需求来源</dt><dd>签名、SBOM 和证明经常与镜像分开发布，消费者需要从目标 digest 找到关联的 OCI 制品。</dd><dt>解决什么</dt><dd>以 tag 命名约定承载关系会把索引责任留给工具，且易遇到覆盖或多作者协作问题。</dd><dt>怎么解决</dt><dd>OCI registry 暴露以 subject digest 为键的 Referrers API，containerd remote registry 客户端增加访问相关对象的能力。</dd></dl><figure class="flow mini"><figcaption>设计图 · 按箭头阅读（图中同时提供文字）</figcaption><ol><li>镜像 digest</li><li>registry /referrers/ 查索引</li><li>得到附件 descriptor</li><li>获取签名/SBOM</li><li>外部策略执行核验</li></ol></figure><dl><dt>引入限制</dt><dd>取决于 registry 支持和工具策略；能发现不等于已拉取所有附件，更不等于已验证签名或强制准入。</dd><dt>兼容性</dt><dd>是增量 registry 能力。老 registry/镜像代理需要明确测试支持、降级及附件复制，不要把普通 PullImage 成功当 SBOM 也可取。</dd></dl><p class="tiny">需求与实现依据：<a href="https://github.com/containerd/containerd/pull/12309">上游 #12309</a> · <a href="https://github.com/opencontainers/distribution-spec/blob/v1.1.0/spec.md#listing-referrers">OCI 规范</a></p></section>
+<section class="feature" id="gc"><p class="tiny">2.2 → 2.4 · 2.2 back references → 2.4 forward references</p><h3>存储 GC：资源关系、挂载回收与磁盘实测</h3><dl><dt>需求来源</dt><dd>内容、镜像、snapshot 及扩展资源不是一棵简单目录树。清理需要知道相互引用，保护活跃容器，同时找出真正可回收对象。</dd><dt>解决什么</dt><dd>只按文件年龄或目录总量删除可能误伤仍在使用的层；仅看 snapshot 数又量不出实际释放的空间。</dd><dt>怎么解决</dt><dd>GC 仍基于可达性；2.2 扩充 back reference 能力，2.4 给 collection context 提供 forward references；Mount Manager 自身跟踪激活对象。</dd></dl><figure class="flow mini"><figcaption>设计图 · 按箭头阅读（图中同时提供文字）</figcaption><ol><li>镜像 / lease / 运行对象作为根</li><li>收集引用</li><li>标记可达</li><li>清理不可达对象</li><li>观察真实块与 inode 变化</li></ol></figure><dl><dt>引入限制</dt><dd>引用正确是前提；清理时间、落在哪个文件系统、共享层与开放 fd 都影响实际回收。不要把 PR 草案里的 snapshot 计量当已上线。</dd><dt>兼容性</dt><dd>上游新增接口不等于改为按容量自动回收。自定义插件需检查引用闭包和失败清理；不可把人工删除 content 目录当回滚。</dd></dl><p class="tiny">需求与实现依据：<a href="https://github.com/containerd/containerd/pull/12025">上游 #12025</a> · <a href="https://github.com/containerd/containerd/pull/13634">上游 #13634</a> · <a href="https://github.com/containerd/containerd/pull/12063">上游 #12063</a></p></section>
+<div class="module-pager"><a href="runtime-devices.html">← 运行时与设备</a><a href="isolation-platform.html">隔离与平台 →</a></div>
+</article></main>
+<footer class="wrap">containerd 1.7 → 2.4.3 · Open Source Analysis Standard v1.0 · 源码基线 <a href="https://github.com/containerd/containerd/tree/4c315d1b6e22360ebab31214e9e4302f503988df">v2.4.3 Commit</a></footer>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("image-flow-svg");
+if(!svg)return;
+const xs=[75,230,385,540,695,850,1005],nodes=["CRI PullImage","Transfer Service","OCI Registry","Content Store","Unpacker","Snapshotter","Image Store / Rootfs"];
+const steps=[
+{title:"1. 解析镜像引用",detail:"CRI 规范化镜像引用，选择 Pod 对应的 snapshotter，并按 use_local_image_pull 决定 client.Pull 还是 Transfer Service。默认走 Transfer Service。",url:"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/images/image_pull.go#L123-L200"},
+{title:"2. 组装 Transfer 请求",detail:"CRI 创建 OCIRegistry source 和 image Store destination，然后调用 transferrer.Transfer；Transfer 服务将 source / destination 解码并分派给可处理的 transferrer。",url:"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/images/image_pull.go#L304-L345"},
+{title:"3. Resolve manifest / index",detail:"local Transfer 先创建 lease，再调用 ImageResolver.Resolve 得到名称和 OCI descriptor；配置了 verifier 时，先按策略验证 descriptor。",url:"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/core/transfer/local/pull.go#L39-L95"},
+{title:"4. Fetch blobs → Content Store",detail:"根据 descriptor 递归发现子对象，通过 fetcher 获取 manifest、config 和 layer blobs；已存在的内容可跳过重复下载。",url:"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/core/transfer/local/pull.go#L96-L190"},
+{title:"5. Unpack 与下载重叠",detail:"当 image destination 声明 UnpackPlatforms 且平台 / snapshotter 匹配时，Unpacker 包装 handler；blob fetch 与 layer prepare 可重叠，最终等待 unpacker.Wait 完成。",url:"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/core/transfer/local/pull.go#L190-L255"},
+{title:"6. 写入 Image Store",detail:"完成 dispatch 和 unpack wait 后，Transfer 将 image descriptor 存入 images store；CRI 随后 GetImage 并创建 / 更新 image reference 和内存索引。",url:"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/core/transfer/local/pull.go#L236-L270"},
+{title:"7. CreateContainer 准备 rootfs",detail:"后续 CreateContainer 根据镜像创建可写 snapshot；挂载与 snapshotter 路径依 runtime、snapshotter 和 image volume 配置而异。活跃对象的引用 / lease 关系影响 GC 可回收性。",url:"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/container_create.go#L188-L330"}
+];
+const svgNode=(tag,attrs,text)=>{const n=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,v));if(text!==undefined)n.textContent=text;return n;};
+const group=document.getElementById("image-flow-nodes");
+xs.forEach((x,i)=>{
+ group.append(svgNode("rect",{x:x-65,y:78,width:130,height:74,rx:9,class:"flow-node","data-node":i}));
+ group.append(svgNode("text",{x,y:108,"text-anchor":"middle",class:"flow-node-text"},nodes[i]));
+ group.append(svgNode("text",{x,y:128,"text-anchor":"middle",class:"uml-label"},String(i+1)));
+});
+let index=0,timer=null;
+const track=document.getElementById("image-flow-track"),packet=document.getElementById("image-flow-packet");
+const status=document.getElementById("image-flow-status"),detail=document.getElementById("image-flow-detail"),source=document.getElementById("image-flow-source"),speed=document.getElementById("image-flow-speed");
+const nodeEls=Array.from(group.querySelectorAll(".flow-node"));
+const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const length=track.getTotalLength();
+function render(){
+ nodeEls.forEach((n,i)=>n.classList.toggle("active",i===index));
+ const point=track.getPointAtLength(length*index/(steps.length-1));packet.setAttribute("cx",point.x);packet.setAttribute("cy",point.y);
+ const s=steps[index];status.textContent="步骤 "+(index+1)+" / "+steps.length+"："+s.title;
+ detail.querySelector("strong").textContent=s.title;detail.querySelector("p").textContent=s.detail;source.href=s.url;source.hidden=false;
+}
+function stop(){if(timer!==null)clearInterval(timer);timer=null;}
+function next(){if(index<steps.length-1){index++;render();}else stop();}
+document.getElementById("image-flow-play").addEventListener("click",()=>{if(reduced||timer!==null)return;if(index>=steps.length-1)index=0;render();timer=setInterval(next,Number(speed.value));});
+document.getElementById("image-flow-pause").addEventListener("click",stop);
+document.getElementById("image-flow-prev").addEventListener("click",()=>{stop();index=Math.max(0,index-1);render();});
+document.getElementById("image-flow-next").addEventListener("click",()=>{stop();next();});
+document.getElementById("image-flow-reset").addEventListener("click",()=>{stop();index=0;render();});
+speed.addEventListener("change",()=>{if(timer!==null){stop();document.getElementById("image-flow-play").click();}});
+if(reduced)document.getElementById("image-flow-play").title="系统启用减少动态效果，请使用逐步按钮。";
+render();
+})();</script></body></html>
