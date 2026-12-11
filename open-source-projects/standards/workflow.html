@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="标准分析流程与研究方法 · Open Source Analysis Standard v1.0"><title>标准分析流程与研究方法 · 开源项目分析标准</title><style>
+:root{color-scheme:light dark;--bg:#f3f6f3;--paper:#fff;--ink:#18312e;--muted:#536a65;--line:#cfddd7;--soft:#eaf2ee;--accent:#08766b;--deep:#124a43;--hero:#123d37}
+@media(prefers-color-scheme:dark){:root{--bg:#101b1a;--paper:#172624;--ink:#e5f0ed;--muted:#b1c6c0;--line:#3a514b;--soft:#20332f;--accent:#75d4c4;--deep:#a5e6da;--hero:#102f2b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}
+.wrap{width:min(1100px,calc(100% - 32px));margin:auto}.hero{background:var(--hero);color:white;padding:clamp(28px,6vw,64px) 0;border-bottom:4px solid #329b8d}.kicker{font-size:.8rem;letter-spacing:.12em;font-weight:800;color:#a9d9ce}.hero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.15;margin:.35em 0}.intro{max-width:52rem;color:#d7ebe5;font-size:1.05rem}.meta{font-size:.88rem;color:#b7d6ce}
+main{padding:26px 0 50px}article{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,38px);overflow-wrap:anywhere}h2{font-size:clamp(1.3rem,3vw,1.8rem);color:var(--deep);line-height:1.3;margin:2.1rem 0 .75rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}h2:first-child{margin-top:0}h3{font-size:1.12rem;color:var(--deep);margin:1.3rem 0 .4rem}p{margin:.65rem 0}li{margin:.3rem 0}.muted{color:var(--muted)}.lead,.note{background:var(--soft);border-left:4px solid var(--accent);padding:.8rem 1rem;border-radius:5px;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;background:var(--paper);min-width:0}.card p{color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:.05rem .5rem;font-size:.78rem;font-weight:750}.tag.required{background:var(--soft);color:var(--deep)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px;margin:1rem 0}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:.6rem .75rem;border-bottom:1px solid var(--line)}thead{background:var(--soft)}tbody tr:last-child>*{border-bottom:0}th{color:var(--deep)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}.step{border:1px solid var(--line);background:var(--soft);padding:.8rem;border-radius:9px}.step strong{display:block;color:var(--deep)}
+.link-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.link-card{display:block;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:.85rem 1rem;text-decoration:none}.link-card strong{display:block;color:var(--deep)}.link-card span{font-size:.9rem;color:var(--muted)}
+.checklist{list-style:none;padding:0}.checklist li{border-bottom:1px dashed var(--line);padding:.3rem 0}.checklist li:before{content:"□";color:var(--accent);font-weight:800;margin-right:.55rem}
+footer{padding:0 0 1.5rem;color:var(--muted);font-size:.88rem}.breadcrumb{margin:0 0 1rem;font-size:.9rem;color:var(--muted)}
+@media(max-width:720px){.grid.three,.steps{grid-template-columns:1fr 1fr}}@media(max-width:560px){.grid,.grid.three,.steps,.link-grid{grid-template-columns:1fr}article{padding:16px}table{min-width:580px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{body{background:white;color:#111}.hero{background:white;color:#111;padding:1rem 0}.intro,.meta,.kicker{color:#333}article{border:0;padding:0}.card,.step,.lead,.note{background:white}footer{display:none}}
+</style></head>
+<body><header class="hero"><div class="wrap"><p class="kicker">STANDARD WORKFLOW · RESEARCH PLAYBOOK</p><h1>标准分析流程与研究方法</h1><p class="intro">沿着需求 → 设计 → 架构 → 运行链路 → 源码 → 实验 → 评价推进。每个阶段定义输入、研究动作和交付物。</p><p class="meta">Open Source Analysis Standard v1.0 · shows · 2026-12-11</p></div></header>
+<main class="wrap"><p class="breadcrumb"><a href="../index.html">开源项目分析</a> / <a href="index.html">分析标准</a></p><article>
+<p class="lead"><strong>执行原则：</strong>先固定研究对象和版本，再从核心问题选择执行链路；不要按目录逐个介绍文件，也不要把 README 功能列表当成深度分析。</p>
+<h2>1. 六阶段工作流</h2><div class="steps">
+<div class="step"><strong>项目认知</strong>确定仓库、版本、Commit、License、用户、问题和非目标。<p><b>产出：</b>项目卡片、问题陈述。</p></div>
+<div class="step"><strong>架构认知</strong>识别系统边界、组件职责、依赖、进程部署和控制 / 数据面。<p><b>产出：</b>上下文图、组件图、部署图。</p></div>
+<div class="step"><strong>核心机制</strong>拆解抽象、对象关系、生命周期、算法、协议和资源管理。<p><b>产出：</b>术语表、对象模型、机制说明。</p></div>
+<div class="step"><strong>源码追踪</strong>从入口追踪函数调用、数据变化、状态写回和错误处理。<p><b>产出：</b>调用链、时序图、源码索引。</p></div>
+<div class="step"><strong>工程实践</strong>构建运行、配置部署、性能测量、安全边界、故障注入。<p><b>产出：</b>实验步骤、指标和结果。</p></div>
+<div class="step"><strong>技术评价</strong>对照需求评价设计，比较替代方案，归纳适用边界。<p><b>产出：</b>结论、对比矩阵、后续问题。</p></div>
+</div>
+<h2>2. 研究顺序与信息源</h2><ol>
+<li><strong>一手资料：</strong>README、官方文档、架构设计、API、安装 / 运维文档。</li>
+<li><strong>需求证据：</strong>Issue、RFC、设计提案、邮件列表、会议记录；查清原方案缺陷。</li>
+<li><strong>固定版本：</strong>记录 Tag、Commit SHA、发布日期；源码链接优先使用 <code>/blob/&lt;commit-sha&gt;/path#Lx-Ly</code>。</li>
+<li><strong>沿关键路径读代码：</strong>入口 → 参数解析 → 决策 / 调度 → 核心执行 → 状态写回 → 清理 / 恢复。</li>
+<li><strong>测试交叉验证：</strong>单测、集成测试、e2e、Benchmark 和故障测试，确认文档与实现是否一致。</li>
+<li><strong>最后评价：</strong>把收益、代价、限制放回原始需求背景中判断。</li>
+</ol>
+<h2>3. 源码追踪记录格式</h2><pre>触发入口
+  → 接口 / 参数解析
+  → 关键决策函数
+  → 核心执行函数
+  → 外部组件 / 内核接口
+  → 状态与数据更新
+  → 返回结果 / 事件通知
+  → 清理、回滚或资源回收</pre>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>填写要求</th></tr></thead><tbody>
+<tr><td>源码位置</td><td>固定 Commit 的文件路径和行号链接。</td></tr><tr><td>函数 / 类型</td><td>名称、职责、调用者、被调用者。</td></tr><tr><td>输入 / 输出</td><td>参数、返回值、错误码和关键副作用。</td></tr><tr><td>关键状态</td><td>修改哪个对象 / 字段？由谁触发？</td></tr><tr><td>并发语义</td><td>同步 / 异步、锁、队列、回调、重试。</td></tr><tr><td>异常语义</td><td>失败如何传播？是否回滚、补偿或清理？</td></tr><tr><td>测试证据</td><td>对应测试名称、场景和预期行为。</td></tr>
+</tbody></table></div>
+<h2>4. 需求—设计—实现追踪表</h2><div class="table-wrap"><table><thead><tr><th>需求来源</th><th>设计决策</th><th>实现位置</th><th>验证方式</th><th>影响 / 代价</th></tr></thead><tbody><tr><td>[Issue / RFC / 场景]</td><td>[方案与备选方案]</td><td>[模块 / 函数 / SHA]</td><td>[测试 / 实验]</td><td>[兼容 / 性能 / 运维]</td></tr></tbody></table></div>
+<h2>5. 证据等级</h2><ul><li><strong>事实：</strong>官方资料、固定版本源码、测试结果或可复现实验直接支持。</li><li><strong>推导：</strong>由事实推导的机制或影响判断，列出前提和推导链。</li><li><strong>假设：</strong>需要进一步代码、实验或上游答复验证。</li><li><strong>未知：</strong>没有足够材料时明确写“未确认”，不以经验补齐。</li></ul>
+<h2>6. 最终报告章节顺序</h2><ol><li>Executive Summary</li><li>Project Overview &amp; Requirements</li><li>Architecture &amp; Core Concepts</li><li>Data Model &amp; Lifecycle</li><li>Core Mechanisms</li><li>Execution Flow</li><li>Source Code Analysis</li><li>API / Protocol / Extension</li><li>Deployment / Performance / Security</li><li>Compatibility &amp; Evolution</li><li>Evaluation &amp; Comparative Analysis</li><li>Hands-on Lab &amp; References</li></ol>
+<h2>7. 完成条件与反模式</h2><ul class="checklist"><li>版本、Commit 和研究范围可复核。</li><li>关键结论有一手来源，推导有明确前提。</li><li>至少一条关键调用链追踪到函数和行号。</li><li>正常与异常路径均有解释。</li><li>图形与源码一致，关键组件均有定义。</li><li>实验标明环境、步骤、预期、结果；未运行则明确标注。</li></ul>
+<p class="note"><strong>避免：</strong>照抄 README、按目录罗列文件、只画概念图、只讲 Happy Path、把推测写成事实、引用会漂移的 main 分支、堆砌没有实验条件的 Benchmark。</p>
+</article></main><footer class="wrap">shows · Open Source Analysis Standard v1.0 · 独立 HTML，可在 GitHub Pages 阅读</footer></body></html>
