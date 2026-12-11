@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenAI：评测分数不可信时，先查判分规则</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.diagram{margin:1em 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.diagram ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}.diagram li{position:relative;margin:0;padding:.65rem;background:white;border:1px solid #bdcfca;border-radius:6px}.diagram .arrow{color:var(--accent);font-weight:700;position:absolute;right:-1.25rem;top:50%;transform:translateY(-50%)}.diagram .arrow-down{display:none}.diagram figcaption{margin-top:.75rem;font-size:.9rem;color:var(--muted)}@media(max-width:620px){.diagram ol{grid-template-columns:1fr}.diagram .arrow{left:50%;right:auto;top:auto;bottom:-1.45rem;transform:translateX(-50%)}.diagram .arrow-right{display:none}.diagram .arrow-down{display:inline}}
+nav ul{display:flex;gap:1rem;flex-wrap:wrap;padding-left:1.2rem}
+.flow{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}
+.node,.workers li{padding:.55rem .75rem;background:#fff;border:1px solid #bdcfca;border-radius:6px}
+.workers{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.workers li{margin:0}.edge{margin:.4rem 0;text-align:center;color:var(--accent);font-weight:700}.loop{border-left:3px solid var(--accent);padding-left:.7rem}.flow figcaption{margin-top:.8rem;font-size:.9rem;color:var(--muted)}
+@media(max-width:510px){.workers{grid-template-columns:1fr}} @media print{.flow{break-inside:avoid}}</style></head>
+<body><main><nav aria-label="页面导航"><a href="index.html">← 精读索引</a><ul><li><a href="#core">核心技术点</a></li><li><a href="#main-sequence">主流程图</a></li><li><a href="#pilot">怎么验证</a></li></ul></nav>
+<header><p class="meta">2026-12-11（UTC+8） · OpenAI · 模板 v1.3</p><h1>OpenAI：评测分数不可信时，先查判分规则</h1><p>原文：<a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/">Separating signal from noise in coding evaluations</a>（2026-07-08）</p></header>
+<p class="takeaway"><strong>一句话结论：</strong>比较 Agent 之前，先验证评测既能放过正确的替代实现，也能拦下不完整的结果。</p>
+<section id="core"><h2>核心技术点：分别抓误杀和漏放</h2>
+<p><strong>作者的方法：</strong>先从题目、作答和评分测试中筛出可疑任务，再做两路复核：调查 Agent 多轮检查，由研究员裁定；工程师先看题目、测试和参考补丁独立标注，再用 Agent 记录补充证据。关键是把参考补丁视为一种实现，而不是唯一可以通过的答案。<a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/#methodology">原文方法</a></p>
+<p><strong>本次解读：</strong>逐题问两件事：有一份满足需求但写法不同的实现，能否通过？有一份看似完整但漏掉要求的实现，能否被拦下？前者测误杀，后者测漏放。若隐藏测试在查题面无法合理推断的约束，先修题面或测试，别把差异算成模型能力。</p></section>
+<section id="main-sequence"><h2>主流程图：从筛疑点到证据裁定</h2>
+<figure class="flow" aria-labelledby="flow-caption"><div class="node"><strong>1 · 初筛</strong>：从公共子集中标出需要深查的任务。</div><p class="edge" aria-hidden="true">↓</p>
+<ul class="workers" aria-label="两条复核路径"><li><strong>2A · Agent 辅助</strong><br>重复调查，研究员完成标注。</li><li><strong>2B · 人工标注</strong><br>五名工程师先独立判断，再看补充证据。</li></ul><p class="edge" aria-hidden="true">↓</p>
+<div class="node"><strong>3 · 比较结果</strong>：保留两条路径的判断，分歧或低信心案例进一步检查。</div>
+<figcaption id="flow-caption">按 OpenAI 原文整理。箭头表示审计阶段；两条路径不是两份可以相加的问题清单。</figcaption></figure>
+<p><strong>文字版：</strong>731 道公开题先筛出 286 道可疑题；在筛出的集合上并行做 Agent 辅助审查与人工标注；再比较两路结果。</p></section>
+<section id="evidence"><h2>结果和边界</h2>
+<p>在同一个 731 题公开子集的分母下，Agent 辅助、研究员裁定的一路判出 200 题（27.4%），人工标注一路判出 249 题（34.1%）。深审对象是预先筛出的 286 题，不是对 731 题做随机抽样或逐题人工认证。两组数不能相加，未筛中的题也不能当作已通过质量审核。<a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/#methodology">审计方法与样本口径</a></p>
+<p>作者据此撤回了此前采用 SWE-Bench Pro 的推荐。这个结论针对该基准的审计，并没有证明一般代码 Agent 的准确率或其他题库的缺陷率。<a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/#discussion">作者讨论</a></p></section>
+<section id="pilot"><h2>怎么验证：先用四条结果测试验收规则</h2>
+<p>以公开的 containerd 配置版本为例：<a href="https://github.com/containerd/containerd/blob/v2.4.3/RELEASES.md#daemon-configuration">上游兼容表</a>写的是 v4 最低需要 2.3.0。下列为<strong>合成用例</strong>，不是模型评测或生产数据。</p>
+<ol><li><strong>接受：</strong>写对 2.3.0，引用含对应结论的版本标签。</li><li><strong>接受：</strong>同一结论，改用可验证等价的不可变提交及段落。不能因链接长相不同拒绝。</li><li><strong>拒绝：</strong>写成 2.4，即使链接指向正确的上游表格。</li><li><strong>待核验：</strong>写对 2.3.0，但只给了会变化且无法追溯所读版本的分支链接。不要计成已验收，也别把证据缺失计成事实错误。</li></ol>
+<p>先让审阅者读固定版本的证据并给上述判例定标签，再跑验收器，分开记录误杀、漏放和待核验。可先用于版本边界、指标分母等容易核对的事实；设计判断或不可定位的证据仍需人工复核。四条控制只说明规则有没有明显盲点，不能估计线上错误率。</p></section>
+<footer>AI Agent 每日精读 · 模板 v1.3 · <a href="index.html">返回归档</a></footer></main></body></html>
