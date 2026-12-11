@@ -1,77 +1,138 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="小学二年级口算练习：100以内加减、表内乘除、有余数除法和乘加乘减。" />
-  <meta name="theme-color" content="#f4efe4" />
-  <title>二年级口算练习</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%23c24532' stroke-width='4'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-size='22' fill='%23c24532' font-family='sans-serif'%3E算%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/style.css" />
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="shows 全站索引：技术指南、系统论文、AI Agent 精读、MiniMax M4 和口算练习。">
+<title>shows · 全站索引</title>
+<style>
+:root{color-scheme:light;--ink:#132f2c;--muted:#425955;--accent:#075e54;--line:#cbd9d3;--paper:#f4f7f4;--cream:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:72rem;margin:auto;padding:clamp(1rem,4vw,3.4rem)}header{padding:clamp(1.25rem,4vw,3rem);border-radius:1rem;background:#133c36;color:#fff}header p{max-width:42rem;margin:0;color:#e0efe9}h1{margin:.22rem 0 .55rem;font-size:clamp(2rem,6vw,3.4rem);line-height:1.13}header .brand{font-weight:750;letter-spacing:.13em;font-size:.83rem;color:#c7e3d5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0;align-items:start}.card{min-width:0;background:var(--cream);border:1px solid var(--line);border-radius:.85rem;padding:1.15rem 1.25rem}.card h2{font-size:1.24rem;line-height:1.4;margin:0}.card p{margin:.35rem 0 .6rem;color:var(--muted)}a{color:var(--accent);text-underline-offset:.22em;overflow-wrap:anywhere}a:focus-visible,summary:focus-visible{outline:2px solid #bd6300;outline-offset:3px}summary{padding:.35rem 0;cursor:pointer;color:var(--accent);font-weight:650}ul{margin:.2rem 0 0;padding-inline-start:1.35rem}li{margin:.3rem 0}.count{font-weight:450;color:var(--muted)}footer{color:var(--muted);margin-top:1rem}@media(max-width:680px){.grid{grid-template-columns:1fr}}
+</style>
+<script src="js/site-index.js" defer></script>
 </head>
-<body>
-  <main class="app">
-    <header class="masthead">
-      <div class="seal" aria-hidden="true">口算</div>
-      <div>
-        <p class="eyebrow">小学数学 · 每天一页</p>
-        <h1>二年级口算练习</h1>
-        <p class="lede">100 以内加减、表内乘除、有余数除法。做完就能核对，练习分析会记下正确率、用时和薄弱题型。</p>
-      </div>
-    </header>
-
-    <section class="panel setup" aria-label="选题">
-      <h2>今天练什么</h2>
-      <div class="topics" id="topics"></div>
-      <div class="controls">
-        <div>
-          <div class="meta">题量</div>
-          <div class="counts" id="counts"></div>
-        </div>
-        <button class="primary" id="start" type="button">开始练习</button>
-      </div>
-    </section>
-
-    <section class="panel no-print" id="analysis" aria-labelledby="analysis-title">
-      <div class="sheet-head">
-        <h2 id="analysis-title">练习分析</h2>
-        <button class="ghost" id="clear-stats" type="button">清空记录</button>
-      </div>
-      <div id="analysis-body"></div>
-    </section>
-
-    <section class="panel hidden" id="sheet" aria-live="polite">
-      <div class="sheet-head">
-        <h2 id="sheet-title">练习</h2>
-        <p class="meta" id="timer"></p>
-      </div>
-      <ol class="questions" id="questions"></ol>
-      <div class="result hidden" id="result"></div>
-      <div class="actions no-print">
-        <button class="primary" id="check" type="button">检查答案</button>
-        <button class="ghost" id="again" type="button">再来一组</button>
-        <button class="ghost" id="print" type="button">打印</button>
-      </div>
-    </section>
-  </main>
-
-  <div class="keypad hidden" id="keypad" aria-label="数字键盘">
-    <button type="button" data-key="1">1</button>
-    <button type="button" data-key="2">2</button>
-    <button type="button" data-key="3">3</button>
-    <button type="button" data-key="4">4</button>
-    <button type="button" data-key="5">5</button>
-    <button type="button" data-key="6">6</button>
-    <button type="button" data-key="7">7</button>
-    <button type="button" data-key="8">8</button>
-    <button type="button" data-key="9">9</button>
-    <button type="button" data-key="0">0</button>
-    <button type="button" data-key="del">删</button>
-    <button type="button" data-key="next">下一个</button>
-  </div>
-
-  <script src="js/practice.js"></script>
-  <script src="js/stats.js"></script>
-  <script src="js/app.js"></script>
-</body>
-</html>
+<body><main>
+<header><p class="brand">SHOWS</p><h1>全站索引</h1><p>打开专题目录，或展开列表直达文章。二年级口算练习仍可从本页进入。</p></header>
+<div class="grid">
+<section class="card" id="k8s-guides"><h2><a href="k8s-guides/index.html">Kubernetes / GPU 技术指南</a></h2><p>DRA、GPU 资源管理与容器运行时</p><details data-series="k8s-guides"><summary>浏览子页面<span class="count">（3）</span></summary><ul>
+<li><a href="k8s-guides/containerd-1-7-to-2-4.html">containerd 1.7 → 2.4：大颗粒特性与升级指南</a></li>
+<li><a href="k8s-guides/thunder-compute-remote-gpu.html">Thunder Compute Remote GPU：从 DRA 名额到可用的远端 CUDA</a></li>
+<li><a href="k8s-guides/dra-xpu.html">Kubernetes DRA：从设备分配到异构 XPU 上线</a></li>
+</ul></details></section>
+<section class="card" id="arxiv-systems-daily"><h2><a href="arxiv-systems-daily/index.html">arXiv 系统论文精读</a></h2><p>沙箱、虚拟化、调度和推理系统</p><details data-series="arxiv-systems-daily"><summary>浏览子页面<span class="count">（18）</span></summary><ul>
+<li><a href="arxiv-systems-daily/2026-12-11-continnum-agent-kv-ttl.html">Continnum：工具返回后，为什么 Agent 还要再排一次队？</a></li>
+<li><a href="arxiv-systems-daily/2026-12-10-sandweaver-verification-deadline.html">SandWeaver：Agent 沙箱该优先跑命令，还是先验题？</a></li>
+<li><a href="arxiv-systems-daily/2026-12-09-rollout-infrastructure-tax.html">Coding Agent rollout：沙箱启动快，为什么训练还会等？</a></li>
+<li><a href="arxiv-systems-daily/2026-12-08-tutti-nvme-kv-cache.html">Tutti：SSD 命中更多 KV，为什么首 token 反而可能更慢？</a></li>
+<li><a href="arxiv-systems-daily/2026-12-07-deepshare-quota-reclaim.html">DeepShare：GPU 借出去以后，怎样按需拿回来？</a></li>
+<li><a href="arxiv-systems-daily/2026-12-06-ambar-sandbox-memory-tiering.html">Ambar：CPU 还闲着，为什么 Agent 沙箱密度已经到顶？</a></li>
+<li><a href="arxiv-systems-daily/2026-12-05-slide-container-image-dedup-locality.html">SLIDE：镜像去重省了空间，为什么冷启动反而更慢？</a></li>
+<li><a href="arxiv-systems-daily/2026-12-04-flashoffloading-sparse-kv-cache.html">FlashOffloading：把 KV 缓存搬到主机，吞吐涨了，单请求会更快吗？</a></li>
+<li><a href="arxiv-systems-daily/2026-12-03-forktide-lineage-aware-placement.html">ForkTide：沙箱分支该共享祖先，还是拆到不同机器？</a></li>
+<li><a href="arxiv-systems-daily/2026-12-02-sel4-agent-tool-capabilities.html">seL4：让运行时限制 Agent 能做什么，而不只靠提示词</a></li>
+<li><a href="arxiv-systems-daily/2026-12-01-pairsight-gpu-sharing-interference.html">PairSight：GPU 算力切开了，为什么推理还是会互相拖慢？</a></li>
+<li><a href="arxiv-systems-daily/2026-11-30-hydra-generic-warm-pool.html">Hydra：把预热从每个函数挪到通用运行时池</a></li>
+<li><a href="arxiv-systems-daily/2026-11-29-snapshare-approved-snapshot-pages.html">SnapShare：只复用获准的快照页，减少冷启动搬运</a></li>
+<li><a href="arxiv-systems-daily/2026-11-28-tidesand-tool-call-fidelity.html">TideSand：高密沙箱里，结果正确也可能测错性能</a></li>
+<li><a href="arxiv-systems-daily/2026-11-27-deltabox-coupled-checkpoint.html">DeltaBox：在 Agent 动作之间同步回滚进程与文件</a></li>
+<li><a href="arxiv-systems-daily/2026-11-26-timetravelcontainer-live-fork.html">TimeTravelContainer：给正在运行的沙箱开分支</a></li>
+<li><a href="arxiv-systems-daily/2026-11-25-initscripts-overlap-cold-start.html">Initscripts：让依赖下载和沙箱冷启动并行</a></li>
+<li><a href="arxiv-systems-daily/2026-11-24-tenonagent-sandbox-residency.html">Agent 不必一直占着沙箱：TenonAgent 的内存超卖设计</a></li>
+</ul></details></section>
+<section class="card" id="ai-agent-daily"><h2><a href="ai-agent-daily/index.html">AI Agent 每日精读</a></h2><p>工程实践、评测和 Agent 工作流</p><details data-series="ai-agent-daily"><summary>浏览子页面<span class="count">（26）</span></summary><ul>
+<li><a href="ai-agent-daily/2026-12-11-openai-coding-eval-audit.html">OpenAI：评测分数不可信时，先查判分规则</a></li>
+<li><a href="ai-agent-daily/2026-12-10-anthropic-multi-agent-research.html">Anthropic：多 Agent 研究，什么时候值得并行找证据？</a></li>
+<li><a href="ai-agent-daily/2026-12-09-anthropic-mcp-code-execution.html">Anthropic：MCP 工具多了，哪些数据不必进模型？</a></li>
+<li><a href="ai-agent-daily/2026-12-08-google-agents-cli-eval-regression.html">Google Agents CLI：平均分掉得一样，坏掉的行为却不同</a></li>
+<li><a href="ai-agent-daily/2026-12-07-anthropic-agent-autonomy-oversight.html">Anthropic：少点几次批准，怎么仍然管得住 Agent？</a></li>
+<li><a href="ai-agent-daily/2026-12-06-openai-agent-delegation-calibration.html">OpenAI：同样交给 Agent，为什么验收方式要不同？</a></li>
+<li><a href="ai-agent-daily/2026-12-05-anthropic-agent-memory-wiki-search.html">Anthropic：什么时候值得先编译知识库，再查原文？</a></li>
+<li><a href="ai-agent-daily/2026-12-04-anthropic-long-running-agent-harness.html">Anthropic：让长任务的下一轮从可复验的证据接手</a></li>
+<li><a href="ai-agent-daily/2026-12-03-openai-agent-spending-controller.html">OpenAI Cookbook：先预留，再调用，守住 Agent 的单次预算</a></li>
+<li><a href="ai-agent-daily/2026-12-02-anthropic-contextual-retrieval.html">Anthropic：给检索片段补上下文，但别把补充说明当证据</a></li>
+<li><a href="ai-agent-daily/2026-12-01-google-agent-coordination-budget.html">Google Research：先画任务依赖，再决定要不要用多 Agent</a></li>
+<li><a href="ai-agent-daily/2026-11-30-anthropic-coding-skill-formation.html">Anthropic 研究：让 AI 写代码，也要保留独立排错练习</a></li>
+<li><a href="ai-agent-daily/2026-11-29-macro-evals-run-ledger.html">Macro Evals：用聚类找故障，用全量台账算发生率</a></li>
+<li><a href="ai-agent-daily/2026-11-28-anthropic-rust-shadow-replay.html">Anthropic 迁移 Messages API：一次推理，双路验证</a></li>
+<li><a href="ai-agent-daily/2026-11-27-decisions-partial-refusal.html">Decisions API：分流答对了，证据也可能没答</a></li>
+<li><a href="ai-agent-daily/2026-11-26-codex-monitoring-evidence.html">用 Codex 辅助故障排查：先对齐证据，再判断瓶颈</a></li>
+<li><a href="ai-agent-daily/2026-11-25-codex-goals-evidence-gates.html">设定 Codex Goal：让证据决定何时完成</a></li>
+<li><a href="ai-agent-daily/2026-11-24-bloom-behavior-evals.html">用模拟场景找盲点，用固定用例守回归</a></li>
+<li><a href="ai-agent-daily/2026-11-23-agent-tool-response-design.html">工具返回要短，也要够 Agent 完成下一步</a></li>
+<li><a href="ai-agent-daily/2026-11-22-infrastructure-noise-in-agent-evals.html">沙箱配额会改变 Agent 评测结果</a></li>
+<li><a href="ai-agent-daily/2026-11-21-harness-aware-plugin-evals.html">插件评测不能只看答案：在真实宿主里再测一遍</a></li>
+<li><a href="ai-agent-daily/2026-11-20-agent-failures-regression-tests.html">把 Agent 的真实失败变成回归测试</a></li>
+<li><a href="ai-agent-daily/2026-11-19-managed-agents-stable-interfaces.html">让 Agent 可恢复：分离会话、编排与执行</a></li>
+<li><a href="ai-agent-daily/2026-11-18-demystifying-agent-evals.html">Agent 评估：核验结果，而不只相信完成声明</a></li>
+<li><a href="ai-agent-daily/2026-11-27-iron-giant-grok-jev-harness.html">Grok / Jev Harness：把建议、证据和授权拆开</a></li>
+<li><a href="ai-agent-daily/template.html">固定模板 v1.3</a></li>
+</ul></details></section>
+<section class="card" id="minimax-m4"><h2><a href="minimax-m4/index.html">MiniMax M4 技术报告</a></h2><p>从模型架构到训练、推理、Forge 和评测</p><details data-series="minimax-m4"><summary>浏览子页面<span class="count">（62）</span></summary><ul>
+<li><a href="minimax-m4/msa2-attention.html">MSA2：把注意力选块、计算和取数分开</a></li>
+<li><a href="minimax-m4/mflashkv.html">MFlashKV：用确切的未来块选择预取 SSD 上的 KV</a></li>
+<li><a href="minimax-m4/ascend-supernodes.html">昇腾 950DT 的 1,589 tok/s/chip 说明了什么</a></li>
+<li><a href="minimax-m4/forge-predictive-rollout.html">Forge 预测式 P/D 调度：提前接住工具返回波峰</a></li>
+<li><a href="minimax-m4/forge-aflow.html">AFlow：通过模型网关接入黑盒 Agent 训练</a></li>
+<li><a href="minimax-m4/multimodal-vision.html">多模态视觉通路：帧先合并，空间后压缩</a></li>
+<li><a href="minimax-m4/muon-optimizer.html">Muon：恢复微小奇异方向，修正层间更新尺度</a></li>
+<li><a href="minimax-m4/modality-separated-moe.html">MoE 按模态路由：让视觉热点不污染文本负载控制</a></li>
+<li><a href="minimax-m4/quantization-aware-training.html">量化感知训练：让训练、RL rollout 和线上使用可对齐的低精度</a></li>
+<li><a href="minimax-m4/draft-model.html">草稿模型：为什么先训 MTP，再换成 DSpark</a></li>
+<li><a href="minimax-m4/positional-encoding.html">位置编码：视觉用 3D，主干用统一 1D，长上下文单独缩放</a></li>
+<li><a href="minimax-m4/msa2-kernel-roofline.html">MSA2 内核：少算了，为什么不一定更快？</a></li>
+<li><a href="minimax-m4/msa2-backward-shared-kv.html">MSA2 反向：用共享 KV 降低原子累加开销</a></li>
+<li><a href="minimax-m4/msa2-block-topk.html">16-token 块：连接 TopK、矩阵分块与 SSD 页</a></li>
+<li><a href="minimax-m4/training-pipeline-1f1b.html">训练流水线：ViT 解耦与交错 combined-1F1B</a></li>
+<li><a href="minimax-m4/ultraep-redundant-experts.html">UltraEP：实时复制热点专家，不让 dispatch 等权重</a></li>
+<li><a href="minimax-m4/vision-load-balancing.html">视觉训练负载均衡：样本、图片和 token 三层分流</a></li>
+<li><a href="minimax-m4/magisparse-context-parallel.html">MagiSparse：长上下文训练怎样把通信藏进双分支</a></li>
+<li><a href="minimax-m4/kl-backward-prefetch.html">KL 反向预取：把不依赖注意力反向梯度的工作提前</a></li>
+<li><a href="minimax-m4/mgraph-training-diagnosis.html">MGraph：区分拖慢全局的 rank 与被拖慢的 rank</a></li>
+<li><a href="minimax-m4/async-checkpoint-recovery.html">训练故障恢复：异步 checkpoint 与快速重启</a></li>
+<li><a href="minimax-m4/speculative-online-softmax.html">推测式在线 Softmax：先按稳定最大值累加</a></li>
+<li><a href="minimax-m4/standalone-lookahead-indexer.html">独立部署超前索引器：快速互联上绕开串行索引</a></li>
+<li><a href="minimax-m4/fused-tp-gemm.html">TP GEMM 融合：让局部结果不必往返 HBM</a></li>
+<li><a href="minimax-m4/attention-ffn-disaggregation.html">Attention–FFN 分离：小注意力批次喂饱大专家批次</a></li>
+<li><a href="minimax-m4/power-aware-pipeline.html">功耗感知流水：上一个算子会拖慢下一个算子</a></li>
+<li><a href="minimax-m4/fast-megaengine.html">Fast MegaEngine：为低并发解码压缩启动和通信开销</a></li>
+<li><a href="minimax-m4/multimodal-pretraining-data.html">原生多模态数据：让图像、代码和文档从预训练开始共存</a></li>
+<li><a href="minimax-m4/pretraining-recipe.html">24K 预训练配方：把架构配置和训练日程分开读</a></li>
+<li><a href="minimax-m4/midtraining-trajectory-data.html">Agent 轨迹中训：过滤、去污染，也修复局部失败</a></li>
+<li><a href="minimax-m4/million-token-curriculum.html">24K→192K→1M：如何做长上下文课程学习</a></li>
+<li><a href="minimax-m4/msynth-runtime.html">MSynth：把真实 Agent 任务变成可持续供应的数据</a></li>
+<li><a href="minimax-m4/msynth-coding-tasks.html">MSynth 编程任务：如何从真实变更中提炼可验收规范</a></li>
+<li><a href="minimax-m4/mill-verifier.html">Mill：让正确解法通过，也让近似错误解法失败</a></li>
+<li><a href="minimax-m4/specialist-cispo.html">专项 RL 与 CISPO：拆开训练域，约束每个 token 的策略更新</a></li>
+<li><a href="minimax-m4/rl-numerical-stability.html">低精度 RL 的两种漂移：AdamW 微梯度与 FP4 更新消失</a></li>
+<li><a href="minimax-m4/reasoning-effort.html">推理档位：为什么只罚 token 会逼出更多工具回合</a></li>
+<li><a href="minimax-m4/multi-harness-rl.html">多 Harness 训练：别让模型把某个工具协议误学成任务能力</a></li>
+<li><a href="minimax-m4/rl-scaling.html">专项 RL 的扩展曲线：先拉能力，再约束输出成本</a></li>
+<li><a href="minimax-m4/mopd-base.html">MOPD：学生走自己的轨迹，专家给采样 token 打分</a></li>
+<li><a href="minimax-m4/mopd-routing.html">MOPD 专家路由：采样配比不等于梯度配比</a></li>
+<li><a href="minimax-m4/mopd-stability.html">MOPD 优化稳定性：为什么 Muon 动量从 0.95 降到 0.80</a></li>
+<li><a href="minimax-m4/mopd-horizon.html">MOPD 分阶段扩轨：先学开局，再补尾部验收</a></li>
+<li><a href="minimax-m4/mopd-adaptive.html">自适应 MOPD：合并不是一次冻结配置的训练</a></li>
+<li><a href="minimax-m4/forge-shared-pool.html">Forge 资源编排：让同一批加速器轮换推演和训练</a></li>
+<li><a href="minimax-m4/forge-fastlane.html">Forge 快车道：让少数长尾轨迹不再拖住 RL 更新</a></li>
+<li><a href="minimax-m4/forge-checkpoint.html">Checkpoint Service：把 RL 权重和训练状态当成数据平面</a></li>
+<li><a href="minimax-m4/forge-expert-hot-switch.html">MOPD 专家热切换：用队列和权重差量复用评分算力</a></li>
+<li><a href="minimax-m4/forge-tree-msa.html">Tree-MSA：把 Agent 的重复历史打包成前缀树</a></li>
+<li><a href="minimax-m4/forge-rollout-eplb.html">Rollout 驱动 EPLB：把真实路由反馈给下一步专家布局</a></li>
+<li><a href="minimax-m4/forge-dspark-online.html">在线 DSpark + 真实锚点重放：对抗策略更新造成的草稿漂移</a></li>
+<li><a href="minimax-m4/forge-shared-vision.html">Forge 共享视觉编码：跨 rollout 和训练复用同一份图像特征</a></li>
+<li><a href="minimax-m4/forge-fault-tolerance.html">Forge 分层在线容错：按故障域恢复，不把整条长轨迹归零</a></li>
+<li><a href="minimax-m4/benchmark-protocol.html">Agent 基准怎么读：分数属于整条执行链</a></li>
+<li><a href="minimax-m4/effort-quality-cost.html">推理档位不是统一倍率：用质量－成本曲线选档</a></li>
+<li><a href="minimax-m4/composite-design-bench.html">真实参照设计评测：把“像不像”变成可量化验收</a></li>
+<li><a href="minimax-m4/cross-tool-artifact-verification.html">跨工具产物如何对齐：同一仿真驱动动画与图表</a></li>
+<li><a href="minimax-m4/defensive-evaluation.html">高风险能力如何评测：把监督、披露与修复分开</a></li>
+<li><a href="minimax-m4/finance-workspace.html">大型金融资料室：从交付文件转向可复核证据链</a></li>
+<li><a href="minimax-m4/actuarial-ledger-verification.html">精算台账：先恢复业务粒度，再验证大型工作簿</a></li>
+<li><a href="minimax-m4/eda-native-database.html">模拟电路迁移：操作原生设计库，而不是只生成网表</a></li>
+<li><a href="minimax-m4/eda-verification.html">数字 EDA 闭环：从 RTL 正确一路验证到 FPGA</a></li>
+</ul></details></section>
+<section class="card" id="tools"><h2><a href="grade2-oral-practice.html">二年级口算练习</a></h2><p>选题、答题、核对和打印；练习记录仍保存在原浏览器。</p></section>
+</div>
+<footer>技术归档与练习工具</footer>
+</main></body></html>
