@@ -141,7 +141,7 @@ footer{padding:0 0 1.5rem;color:var(--muted);font-size:.9rem}.skip{position:abso
 <path class="uml-arrow" marker-end="url(#obj-arrow)" d="M190 222 H255"/><text class="uml-label" x="222" y="210" text-anchor="middle">describes</text>
 <path class="uml-arrow" marker-end="url(#obj-arrow)" d="M420 222 H495"/><text class="uml-label" x="458" y="210" text-anchor="middle">lease refs</text>
 <path class="uml-arrow" marker-end="url(#obj-arrow)" d="M850 105 V185"/><text class="uml-label" x="870" y="150">device injection</text>
-<path class="uml-arrow" marker-end="url(#obj-arrow)" d="M850 255 V285 H340 V260"/><text class="uml-label" x="590" y="305" text-anchor="middle">image data lineage is separate from CDI device metadata</text>
+<text class="uml-label" x="500" y="305" text-anchor="middle">CDI device metadata is separate from Image / Content / Snapshot lifecycle</text>
 </svg></div><p class="tiny">关系示意：Sandbox 下可有多个 Container；Container 的 OCI spec、metadata 与 Task 进程生命周期不同；Image 指向 manifest / content，Container rootfs 由 snapshotter 准备；Lease / GC 引用关系保护活跃内容。CDI 设备描述参与 OCI spec 注入，不等同于 containerd 的 Image / Snapshot 对象。</p></figure>
 <h3>关键对象的所有权与生命周期</h3>
 <div class="tablewrap" tabindex="0"><table><thead><tr><th>对象</th><th>创建 / 更新者</th><th>生命周期要点</th><th>不要混淆</th></tr></thead><tbody>
