@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>containerd 项目分析：从镜像搬运到沙箱执行</title>
+<style>
+:root{color-scheme:light;--ink:#132f2c;--muted:#425955;--accent:#075e54;--line:#cbd9d3;--paper:#f4f7f4;--cream:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:72rem;margin:auto;padding:clamp(1rem,4vw,3.4rem)}header{padding:clamp(1.25rem,4vw,3rem);border-radius:1rem;background:#133c36;color:#fff}header p{max-width:42rem;margin:0;color:#e0efe9}h1{margin:.22rem 0 .55rem;font-size:clamp(2rem,6vw,3.4rem);line-height:1.13}header .brand{font-weight:750;letter-spacing:.13em;font-size:.83rem;color:#c7e3d5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0;align-items:start}.card{min-width:0;background:var(--cream);border:1px solid var(--line);border-radius:.85rem;padding:1.15rem 1.25rem}.card h2{font-size:1.24rem;line-height:1.4;margin:0}.card p{margin:.35rem 0 .6rem;color:var(--muted)}a{color:var(--accent);text-underline-offset:.22em;overflow-wrap:anywhere}a:focus-visible,summary:focus-visible{outline:2px solid #bd6300;outline-offset:3px}summary{padding:.35rem 0;cursor:pointer;color:var(--accent);font-weight:650}ul{margin:.2rem 0 0;padding-inline-start:1.35rem}li{margin:.3rem 0}.count{font-weight:450;color:var(--muted)}footer{color:var(--muted);margin-top:1rem}@media(max-width:680px){.grid{grid-template-columns:1fr}}
+
+.back{display:inline-block;margin-bottom:1rem}.stack{display:grid;gap:1rem;margin-top:1rem}.tag{font-size:.9rem;color:var(--muted)}.list{padding-inline-start:1.25rem}
+
+main{max-width:66rem}header a{color:#ceefe4}.nav{display:flex;gap:.4rem 1.1rem;flex-wrap:wrap;margin:0 0 1rem}.meta,.note{font-size:.92rem;color:var(--muted)}section{margin:2rem 0}h2{line-height:1.35}.take,.flow{padding:1rem 1.2rem;background:#e9f4ef;border:1px solid var(--line);border-radius:.65rem}.flow{margin:1rem 0}.flow ol{margin:0;padding-inline-start:1.4rem}.flow li{padding:.35rem .2rem}.flow figcaption{font-size:.9rem;color:var(--muted);margin-top:.65rem}.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}.lanes div{min-width:0;background:white;border:1px solid var(--line);border-radius:.5rem;padding:.7rem}.table{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{border:1px solid var(--line);padding:.55rem .65rem;vertical-align:top}th{background:#e9f4ef}code{word-break:break-word;background:#e8eeeb;padding:.1em .25em}@media(max-width:680px){.lanes{grid-template-columns:1fr}}@media print{body,header{background:white;color:black}header p{color:black}.flow{break-inside:avoid}}
+</style></head><body><main>
+<nav class="nav" aria-label="页内导航"><a href="index.html">← 开源项目分析</a><a href="#origins">需求</a><a href="#architecture">架构</a><a href="#main-sequence">主时序</a><a href="#image-flow">镜像流程</a><a href="#limits">限制</a><a href="#compatibility">兼容性</a><a href="#operations">验收</a></nav>
+<header><p class="brand">开源项目分析 · CLOUD NATIVE RUNTIME</p><h1>containerd 项目分析：从镜像搬运到沙箱执行</h1><p>2026-12-11 · 源码基线 <a href="https://github.com/containerd/containerd/releases/tag/v2.4.3">containerd v2.4.3</a> · Linux + Kubernetes CRI 主线 · 源码和文档核查，未做集群压测</p></header>
+<p class="take"><strong>一句话：</strong>containerd 是节点上的运行时管理器。它把镜像内容变成可挂载的文件系统，把上层请求变成容器规格，再交给 shim 和具体运行时启动；这三段可以独立出问题，不能用一个「Pod 启动慢」概括。</p>
+
+<section id="origins"><h2>1. 需求来源</h2>
+<p>项目源自 Docker 对可复用容器生命周期能力的需求：让上层产品不用重新实现镜像存储、解包、容器进程和清理。2017 年进入 CNCF，2019 年毕业。Kubernetes 通过内置 CRI 实现使用它；Docker Engine 则可以作为另一类上层客户端。两者可以共享运行时能力，但其 API、命名空间、工具与运维入口不同。<a href="https://www.cncf.io/reports/containerd-project-journey-report/">CNCF 项目沿革</a> · <a href="https://github.com/containerd/containerd/blob/v2.4.3/README.md">项目 README</a></p></section>
+
+<section id="problem"><h2>2. 解决什么问题？</h2>
+<ul><li><strong>镜像可搬运、可复用：</strong>Registry 的 OCI blob 不是一个可运行的根文件系统。节点要选择正确平台、持有内容与引用、应用层并复用已有快照。</li>
+<li><strong>容器配置与执行解耦：</strong>保存容器定义和启动进程是两件事。containerd 管 Container 元数据与运行 Task；shim 把生命周期 RPC 对接 runc 等实现。容器对象存在不表示有活进程。</li>
+<li><strong>上层契约统一：</strong>CRI 接收 kubelet 的 Pod、镜像、容器请求，翻译为节点执行操作；Kubernetes 调度、期望状态和跨节点自愈仍由上层负责。</li></ul>
+</section>
+
+<section id="architecture"><h2>3. 怎么解决？核心组件与边界</h2>
+<div class="table"><table><thead><tr><th>层</th><th>职责</th><th>不负责</th></tr></thead><tbody>
+<tr><td>CRI 插件 / 原生 gRPC</td><td>CRI 把 Pod 和镜像请求转换为 containerd 操作；原生 API 面向 containerd 客户端。</td><td>不做 kube-scheduler 的选节点，也不会把 ctr 的成功当成 CRI 路径的证明。</td></tr>
+<tr><td>Metadata / Content / Lease / GC</td><td>元数据关联镜像、内容、快照与容器；Content Store 存按 digest 寻址的 blob；lease 暂时保留使用中的对象。</td><td>删除一个镜像名不保证立即归还磁盘字节。</td></tr>
+<tr><td>Transfer / Snapshotter / Diff</td><td>搬运镜像内容；解包时由 snapshotter 管快照，diff applier 将层应用到文件系统；创建容器时准备自己的可写层。</td><td>普通 overlayfs 与远程／懒加载 snapshotter 的拉取和首次读取成本不能画等号。</td></tr>
+<tr><td>Sandbox / Task / Shim</td><td>Sandbox 管 Pod 级执行边界；Task 是容器的运行实例；shim 按 handler 对接进程或沙箱机制，管理 I/O 与退出事件。</td><td>不能把每容器等于一个 shim、一个 VM 或一个隔离域当成通用规则。</td></tr>
+<tr><td>CNI / CDI / NRI</td><td>CNI 配置 Pod 网络；CDI 将设备名解析成 OCI 编辑；NRI 为节点上的容器资源策略与生命周期提供扩展点。</td><td>CDI 不分配 GPU；NRI 不跨节点调度；这三条链路没有替彼此完成职责。</td></tr>
+</tbody></table></div>
+<p class="note">源码入口：<a href="https://github.com/containerd/containerd/blob/v2.4.3/docs/runtime-v2.md">Runtime v2</a> · <a href="https://github.com/containerd/containerd/blob/v2.4.3/docs/content-flow.md">Content flow</a> · <a href="https://github.com/containerd/containerd/blob/v2.4.3/docs/garbage-collection.md">GC 与引用</a> · <a href="https://github.com/containerd/containerd/blob/v2.4.3/plugins">插件目录</a>。</p></section>
+
+<section id="diagrams"><h2>4. 设计图：架构、启动时序、镜像流程</h2>
+<h3>节点架构</h3>
+<figure class="flow" aria-label="containerd 节点架构"><p><strong>kubelet → CRI → containerd 插件</strong>，再分三条职责不同的路径：</p><div class="lanes">
+<div><strong>数据路径</strong><br>Registry → Content Store → Diff / Snapshotter → rootfs</div><div><strong>执行路径</strong><br>Sandbox / Task → Runtime v2 shim → runc / runsc / Kata 等已配置的实现</div><div><strong>扩展路径</strong><br>CNI 交付网络；CDI 交付设备编辑；NRI 对接节点资源策略</div></div>
+<figcaption>箭头表示本图的调用或交付方向。文字版：上层通过 CRI 请求执行，containerd 分别管理镜像文件、进程生命周期和节点集成，不把三者做成同一个资源对象。</figcaption></figure>
+<h3 id="main-sequence">主时序：一个新 Pod 如何跑到第一条正确结果</h3>
+<figure class="flow"><div class="table"><table aria-label="Pod 启动主时序，按行自上而下"><thead><tr><th scope="col">阶段</th><th scope="col">kubelet / CRI</th><th scope="col">containerd</th><th scope="col">运行时 / 应用</th></tr></thead><tbody>
+<tr><th scope="row">① Pod</th><td>→ RunPodSandbox</td><td>netns / CNI → Sandbox 创建、启动 → NRI 回调</td><td>产生 Pod 级执行环境</td></tr>
+<tr><th scope="row">② 镜像</th><td>→ PullImage（按需）</td><td>Transfer 或回退 → 内容与快照</td><td>可由预拉提前完成</td></tr>
+<tr><th scope="row">③ 容器</th><td>→ CreateContainer（设备场景带 CDI ID）</td><td>准备 rootfs → 解析 CDI → 保存 OCI spec</td><td>业务进程尚未启动</td></tr>
+<tr><th scope="row">④ 任务</th><td>→ StartContainer</td><td>NewTask → NRI Start → Task.Start</td><td>shim 调用 runtime 创建任务及适用 hook → 运行</td></tr>
+<tr><th scope="row">⑤ 验收</th><td>观察就绪</td><td>CRI 状态和运行事件</td><td>验证业务的首个正确结果</td></tr>
+</tbody></table></div><figcaption>按行从上向下读；同一行的箭头表示调用或交付，不是耗时比例。业务镜像也可能提前准备。</figcaption></figure>
+<details><summary>主时序文字版</summary><ol>
+<li><strong>kubelet → CRI RunPodSandbox：</strong>典型 Linux 非 host-network 路径先准备 netns、配置 CNI，再 <code>CreateSandbox</code> / <code>StartSandbox</code>。在 v2.4.3 该路径的 NRI <code>RunPodSandbox</code> 回调在 sandbox 启动后；不能提供 sandbox 启动前就必须存在的配置。</li>
+<li><strong>kubelet → CRI PullImage：</strong>镜像缺失或拉取策略要求时，准备业务容器镜像。镜像预拉可更早，不能把这里当全局固定排序。</li>
+<li><strong>kubelet → CRI CreateContainer：</strong>核对 Pod sandbox，准备容器 rootfs，生成并保存 OCI spec。若 DRA 已为业务容器交付 CDI ID，CRI 接收的是设备名，节点 runtime 解析规格并注入 OCI 编辑，不传整个 CDI 文件。</li>
+<li><strong>kubelet → CRI StartContainer → shim：</strong><code>NewTask</code> 创建运行实例，再 <code>task.Start</code> 启动业务。适用 OCI handler 的 createRuntime hook 属于 Task 创建阶段，不是之前的 CRI CreateContainer 步骤。</li>
+<li><strong>业务进程 → 就绪／正确结果：</strong>OCI 进程启动、Pod Ready、实际网络/设备/工具可用是不同信号；验收应做到最后一个。</li>
+</ol><p class="note">按 v2.4.3 Linux CRI 源码整理；不同 handler、热镜像和恢复路径不能照搬每个内部时点。</p></details>
+<p class="note"><a href="https://github.com/containerd/containerd/blob/v2.4.3/internal/cri/server/sandbox_run.go">RunPodSandbox 源码</a> · <a href="https://github.com/containerd/containerd/blob/v2.4.3/internal/cri/server/container_create.go">CreateContainer 源码</a> · <a href="https://github.com/containerd/containerd/blob/v2.4.3/internal/cri/server/container_start.go">StartContainer 源码</a> · <a href="https://github.com/containerd/containerd/blob/v2.4.3/pkg/cdi/oci_opt.go">CDI OCI 注入</a>。</p>
+<h3 id="image-flow">关键流程：镜像、快照、GC</h3>
+<figure class="flow"><ol>
+<li>拉取入口选择有效的 CRI 拉取实现（Transfer Service 或兼容回退）；解析镜像引用，获取 manifest、config 和所需平台的层。</li>
+<li>把拉取的内容存为 blob；传统本地解包按父层顺序应用 diff 并提交快照。下载、解压写入、提交快照可以分别计时。</li>
+<li>创建容器时从镜像顶层快照派生可写层，再交给 Task。已解包可运行不等于可离线导出，也不保证另一 snapshotter 已有同样内容。</li>
+<li>容器、镜像与 lease 的引用变化后，GC 清无引用对象。GC 运行、OOM/驱逐、文件系统实际回收到空间是不同事件。</li>
+</ol><figcaption>传统 snapshotter 的核心流程。懒加载、已有快照、并行拉取或解包等路径会改变时序或实际 I/O。</figcaption></figure>
+<p class="note"><a href="https://github.com/containerd/containerd/blob/v2.4.3/internal/cri/server/images/image_pull.go">CRI PullImage</a> · <a href="https://github.com/containerd/containerd/blob/v2.4.3/internal/cri/config/config.go">回退判断</a> · <a href="https://github.com/containerd/containerd/blob/v2.4.3/integration/client/image_test.go">已有快照与内容补齐测试</a>。</p></section>
+
+<section id="limits"><h2>5. 是否引入限制？</h2>
+<ul><li><strong>切层增加排障成本：</strong>CRI、CNI、snapshotter、shim、底层运行时、内核各自有状态和日志。shim 用于解耦 daemon 与工作负载生命周期，但不能保证任意版本组合、主机重启或升级时透明恢复。</li>
+<li><strong>密度和安全不由 containerd 单独决定：</strong>普通 runc 容器、gVisor、Kata 的隔离与资源成本不同；每个 handler 要单独验收挂载、设备、网络、监控及尾延迟。GPU CDI 注入成功 ≠ GPU 计算正确，尤其不能证明远端会话已连接或已释放。</li>
+<li><strong>测量容易误判：</strong>热缓存可以隐藏 registry/解压瓶颈；namespace、snapshotter、配置和实际 CRI 拉取路径要对齐。已有 snapshot 仍可能缺 blob；需要离线时用干净目标做一次无 registry 导入验收。</li></ul></section>
+
+<section id="compatibility"><h2>6. 是否破坏兼容性？</h2>
+<div class="table"><table><thead><tr><th>边界</th><th>检查什么</th></tr></thead><tbody>
+<tr><td>1.7 → 2.x</td><td>CRI v1alpha2 和旧 Runtime V1 已退场；检查 kubelet CRI、第三方 shim、Go SDK 导入路径与自定义配置。上游明确验证的 LTS 路径是 1.7 → 2.3，不把它推广成同样验证了 1.7 → 2.4。</td></tr>
+<tr><td>配置格式</td><td>2.0 的 v3 拆分 CRI 插件；2.3 的 v4 迁移 gRPC/TTRPC/debug/metrics。保留原 TOML 与 imports 给回退；新写 v4 不能假定还会从 gRPC 推导 TTRPC 路径。</td></tr>
+<tr><td>2.4 行为变化</td><td>CDI 常开；新 CRI 表里旧单数 <code>bin_dir</code> 不能指望自动变成 <code>bin_dirs</code>；移除 CRI CreateContainer 的旧 restore 入口不等于移除 checkpoint 导出，也不证明新 Pod restore 已可用。</td></tr></tbody></table></div>
+<p>详见 <a href="../k8s-guides/containerd-1-7-to-2-4.html#migration">1.7–2.4 升级指南</a>、<a href="https://github.com/containerd/containerd/blob/v2.4.3/RELEASES.md">上游支持与弃用清单</a>及<a href="https://github.com/containerd/containerd/releases/tag/v2.3.0">2.3 LTS 发布说明</a>。</p></section>
+<section id="operations"><h2>落地与运维：先定位失败在哪段</h2>
+<div class="table"><table><thead><tr><th>问题</th><th>优先证据</th><th>验收</th></tr></thead><tbody>
+<tr><td>拉镜像或冷启动慢</td><td>镜像 digest/平台、缓存冷热、CRI 实际拉取路径、registry 末字节、解包结束、snapshotter、节点 IO 压力</td><td>同镜像及到达负载比较冷、内容热、已解包三组，直到首个正确结果；别混用 ctr 和 kubelet 路径。</td></tr>
+<tr><td>Pod 有对象但业务未启动</td><td>CRI sandbox 状态、CNI 结果、容器对象／Task、shim 退出事件；用 crictl 查看 CRI，必要时用 ctr 的 k8s.io 命名空间对照。</td><td>分别记录 RunPodSandbox、CreateContainer、StartContainer 和首次正确工具结果时间。</td></tr>
+<tr><td>GPU 或异构运行时不可用</td><td>选择的 RuntimeClass / handler、CRI CDI ID、实际 OCI 编辑、节点日志</td><td>用一个无害计算的已知正确输出验收，不以枚举设备替代。</td></tr>
+<tr><td>出了问题需要回退</td><td>保留旧节点镜像、配置及 imports；核对存储、运行时及旧/新版本协议支持</td><td>先在小节点池灰度；分别验证 Pod 网络、卷、设备、运行指标和首次正确结果。回退按节点池验证，不能假设只替换二进制就行。</td></tr></tbody></table></div>
+<p><strong>选型建议：</strong>如果目标是 Kubernetes 节点运行，先用可维护的 LTS 和成熟 handler 建基线；只有明确需要新能力，再引入新的 snapshotter、shim 或 CDI/NRI 策略。比较 CRI-O 时，按你的 RuntimeClass、镜像分发、升级与运维成本实测；不以项目名称推断密度。</p></section>
+<footer>开源项目分析 · 以公开上游材料为依据 · <a href="index.html">返回专区</a></footer></main></body></html>
