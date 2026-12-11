@@ -9,21 +9,44 @@ main{max-width:72rem;margin:auto;padding:clamp(1rem,4vw,3.4rem)}header{padding:c
 .back{display:inline-block;margin-bottom:1rem}.stack{display:grid;gap:1rem;margin-top:1rem}.tag{font-size:.9rem;color:var(--muted)}.list{padding-inline-start:1.25rem}
 
 main{max-width:66rem}header a{color:#ceefe4}.nav{display:flex;gap:.4rem 1.1rem;flex-wrap:wrap;margin:0 0 1rem}.meta,.note{font-size:.92rem;color:var(--muted)}section{margin:2rem 0}h2{line-height:1.35}.take,.flow{padding:1rem 1.2rem;background:#e9f4ef;border:1px solid var(--line);border-radius:.65rem}.flow{margin:1rem 0}.flow ol{margin:0;padding-inline-start:1.4rem}.flow li{padding:.35rem .2rem}.flow figcaption{font-size:.9rem;color:var(--muted);margin-top:.65rem}.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}.lanes div{min-width:0;background:white;border:1px solid var(--line);border-radius:.5rem;padding:.7rem}.table{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{border:1px solid var(--line);padding:.55rem .65rem;vertical-align:top}th{background:#e9f4ef}code{word-break:break-word;background:#e8eeeb;padding:.1em .25em}@media(max-width:680px){.lanes{grid-template-columns:1fr}}@media print{body,header{background:white;color:black}header p{color:black}.flow{break-inside:avoid}}
-.step-active{outline:2px solid #075e54;outline-offset:-2px;background:#d6ece1}.step-controls{display:flex;gap:.4rem;flex-wrap:wrap;margin:.55rem 0}.step-controls[hidden]{display:none}.step-controls button,.step-controls select{font:inherit}.step-info{min-height:1.6em}.table{max-width:100%}</style></head><body><main>
+.step-active{outline:2px solid #075e54;outline-offset:-2px;background:#d6ece1}.step-controls{display:flex;gap:.4rem;flex-wrap:wrap;margin:.55rem 0}.step-controls[hidden]{display:none}.step-controls button,.step-controls select{font:inherit}.step-info{min-height:1.6em}.table{max-width:100%}
+/* Shared report reader. Without script the original full document remains available. */
+:root{--rd-bg:#eef3f3;--rd-paper:#fff;--rd-ink:#17302f;--rd-muted:#4d6665;--rd-line:#c9dad7;--rd-accent:#086e64;--rd-soft:#e8f4f2;--rd-plot:#f4f9f8;--rd-dim:#748b88}
+@media(prefers-color-scheme:dark){.rd-dark{--rd-bg:#101b1a;--rd-paper:#172624;--rd-ink:#e0f0eb;--rd-muted:#b1c5c0;--rd-line:#3c5751;--rd-accent:#84daca;--rd-soft:#203b36;--rd-plot:#122320;--rd-dim:#8eaaa6}}
+.rd-ready .rd-doc>[hidden],.rd-ready [hidden].rd-original{display:none!important}
+.rd-shell{display:grid;grid-template-columns:minmax(12rem,15rem) minmax(0,1fr);gap:1rem;align-items:stretch;margin:1rem auto 0;width:min(100%,80rem);color:var(--rd-ink)}
+.rd-sidebar,.rd-pane{border:1px solid var(--rd-line);border-radius:.9rem;background:var(--rd-paper);min-width:0}
+.rd-sidebar{padding:.8rem .7rem;overflow:auto;min-height:0}.rd-sidebar strong{display:block;padding:.15rem .55rem .65rem}
+.rd-menu{display:grid;gap:.16rem}.rd-menu a{display:block;text-decoration:none;color:var(--rd-ink);font-size:.91rem;line-height:1.35;padding:.52rem .58rem;border-radius:.45rem;border-left:3px solid transparent}.rd-menu a:hover{background:var(--rd-plot)}.rd-menu a[aria-current="true"]{background:var(--rd-soft);color:var(--rd-accent);font-weight:750;border-left-color:var(--rd-accent)}
+.rd-pane{display:flex;flex-direction:column;min-height:0;overflow:hidden}.rd-bar{display:flex;align-items:center;gap:.35rem .6rem;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--rd-line);padding:.65rem .9rem;background:var(--rd-plot);color:var(--rd-muted);font-size:.9rem}.rd-bar label{display:none}
+.rd-doc{padding:clamp(.85rem,2.4vw,1.9rem);min-width:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere}
+.rd-doc>section{margin:0}.rd-doc h2:first-child{margin-top:0}.rd-pager{border-top:1px solid var(--rd-line);display:flex;justify-content:space-between;gap:.5rem;padding:.65rem .9rem}
+.rd-shell a,.rd-chart a{color:var(--rd-accent)}.rd-bar button,.rd-pager button,.rd-chart button,.rd-chart select,.rd-bar select{font:inherit;color:var(--rd-ink);background:var(--rd-paper);border:1px solid var(--rd-line);border-radius:.45rem;padding:.38rem .62rem;min-height:2.3rem;cursor:pointer}
+.rd-shell button:disabled,.rd-chart button:disabled{opacity:.46;cursor:default}.rd-shell :focus-visible,.rd-chart :focus-visible{outline:2px solid var(--rd-accent);outline-offset:2px}.rd-chart{border:1px solid var(--rd-line);border-radius:1rem;overflow:hidden;margin:1rem 0;background:var(--rd-paper);color:var(--rd-ink)}
+.rd-chart-head{padding:.85rem 1rem .55rem}.rd-chart-head h4{margin:0;color:var(--rd-ink);font-size:1.05rem}.rd-chart-head p{margin:.25rem 0;color:var(--rd-muted);font-size:.87rem}.rd-chart .rd-scroll{overflow-x:auto;background:var(--rd-plot);padding:.25rem}
+.rd-chart svg{display:block;width:100%;height:auto;min-width:30rem;color:var(--rd-ink);font-family:system-ui,sans-serif}.rd-chart svg text{fill:var(--rd-ink)}.rd-chart svg .rd-actor{fill:var(--rd-paper);stroke:var(--rd-line);stroke-width:1.4}.rd-chart svg .rd-life{stroke:var(--rd-line);stroke-dasharray:3 5}.rd-chart svg .rd-row{fill:transparent}.rd-chart svg .rd-step{opacity:.72}.rd-chart svg .rd-step.is-active{opacity:1}.rd-chart svg .rd-step.is-active .rd-row,.rd-chart svg .rd-step.is-active .rd-actor{fill:var(--rd-soft);stroke:var(--rd-accent)}.rd-chart svg .rd-wire{fill:none;stroke:var(--rd-dim);stroke-width:2}.rd-chart svg .rd-arrowhead{fill:var(--rd-dim)}.rd-chart svg .rd-step.is-active .rd-wire{stroke:var(--rd-accent);stroke-width:3}.rd-chart svg .rd-step.is-active .rd-arrowhead,.rd-chart svg .rd-dot{fill:var(--rd-accent)}
+.rd-chart svg .rd-dot{transition:transform .5s cubic-bezier(.24,.7,.26,1);stroke:var(--rd-paper);stroke-width:2}
+.rd-commands{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;padding:.7rem .85rem}.rd-commands button[data-op="play"]{background:var(--rd-accent);color:var(--rd-paper);border-color:var(--rd-accent);font-weight:750}.rd-commands label{display:flex;gap:.3rem;align-items:center;color:var(--rd-muted);font-size:.86rem}
+.rd-inspector{padding:.8rem .95rem;border-top:1px solid var(--rd-line);background:var(--rd-plot);min-height:7rem}.rd-inspector small{display:block;color:var(--rd-muted);font-weight:700;letter-spacing:.04em}.rd-inspector p{margin:.25rem 0}.rd-chart details{padding:.6rem .95rem;border-top:1px solid var(--rd-line)}.rd-chart summary{cursor:pointer;color:var(--rd-accent);font-weight:650}
+@media(min-width:851px){.rd-shell:not(.rd-all){height:clamp(30rem,calc(100dvh - 8rem),64rem)}}
+@media(max-width:850px){.rd-shell{grid-template-columns:minmax(0,1fr);gap:0}.rd-sidebar{display:none}.rd-bar label{display:flex;align-items:center;gap:.4rem;flex:1;min-width:9rem}.rd-bar select{max-width:100%;min-width:0;flex:1}.rd-position{display:none}.rd-doc{overflow:visible}.rd-shell:not(.rd-all) .rd-bar{position:sticky;top:0;z-index:2}.rd-pane{overflow:visible}.rd-chart svg{min-width:28rem}}
+@media(prefers-reduced-motion:reduce){.rd-chart svg .rd-dot{transition:none}}
+@media print{.rd-shell{display:block!important;height:auto!important}.rd-sidebar,.rd-bar,.rd-pager,.rd-commands{display:none!important}.rd-pane,.rd-doc{display:block;overflow:visible;border:0;padding:0}.rd-doc>[hidden]{display:block!important}.rd-chart,.rd-pane{break-inside:auto}.rd-chart svg{min-width:0}.rd-chart details>*{display:block!important}}
+.rd-ready main.wrap>.layout{display:block}.rd-ready .rd-doc.report{border:0;border-radius:0;background:transparent}.rd-ready main:has(>.rd-shell){max-width:80rem}.rd-chart svg .rd-step.is-active text{fill:var(--rd-accent)}.rd-chart svg .rd-step:not(.is-active){opacity:.82}.rd-fallback[hidden]{display:none!important}.rd-chart svg{min-width: min(30rem,100%)}@media(max-width:560px){.rd-chart svg{min-width:27rem}}</style></head><body><main>
 <nav class="nav" aria-label="页内导航"><a href="index.html">← 开源项目分析</a><a href="#origins">需求</a><a href="#architecture">架构</a><a href="#main-sequence">主时序</a><a href="#image-flow">镜像流程</a><a href="#limits">限制</a><a href="#compatibility">兼容性</a><a href="#operations">验收</a><a href="#source-trace">源码锚点</a><a href="#lab">复核实验</a><a href="standards/index.html">分析标准 v1.0</a></nav>
 <header><p class="brand">开源项目分析 · CLOUD NATIVE RUNTIME</p><h1>containerd 项目分析：从镜像搬运到沙箱执行</h1><p>2026-12-11 · 源码基线 <a href="https://github.com/containerd/containerd/releases/tag/v2.4.3">containerd v2.4.3</a> · Linux + Kubernetes CRI 主线 · 源码和文档核查，未做集群压测</p><p><a href="https://github.com/containerd/containerd/commit/4c315d1b6e22360ebab31214e9e4302f503988df"><code style="color:#132f2c">4c315d1b6e22360ebab31214e9e4302f503988df</code></a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/LICENSE">Apache-2.0</a> · 容器与 Runtime 专项</p></header>
-<p class="take"><strong>一句话：</strong>containerd 是节点上的运行时管理器。它把镜像内容变成可挂载的文件系统，把上层请求变成容器规格，再交给 shim 和具体运行时启动；这三段可以独立出问题，不能用一个「Pod 启动慢」概括。</p>
+<div data-report-doc><section id="summary" data-chapter-title="总览"><h2>核心结论</h2><p class="take"><strong>一句话：</strong>containerd 是节点上的运行时管理器。它把镜像内容变成可挂载的文件系统，把上层请求变成容器规格，再交给 shim 和具体运行时启动；这三段可以独立出问题，不能用一个「Pod 启动慢」概括。</p><p>重点阅读：<a href="#main-sequence">Pod 启动时序</a>、<a href="#image-flow">镜像数据流</a>、<a href="#source-trace">源码追踪</a>。</p></section>
 
-<section id="origins"><h2>1. 需求来源</h2>
+<section id="origins" data-chapter-title="项目背景"><h2>1. 需求来源</h2>
 <p>项目源自 Docker 对可复用容器生命周期能力的需求：让上层产品不用重新实现镜像存储、解包、容器进程和清理。2017 年进入 CNCF，2019 年毕业。Kubernetes 通过内置 CRI 实现使用它；Docker Engine 则可以作为另一类上层客户端。两者可以共享运行时能力，但其 API、命名空间、工具与运维入口不同。<a href="https://www.cncf.io/reports/containerd-project-journey-report/">CNCF 项目沿革</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/README.md">项目 README</a></p></section>
 
-<section id="problem"><h2>2. 解决什么问题？</h2>
+<section id="problem" data-chapter-title="要解决的问题"><h2>2. 解决什么问题？</h2>
 <ul><li><strong>镜像可搬运、可复用：</strong>Registry 的 OCI blob 不是一个可运行的根文件系统。节点要选择正确平台、持有内容与引用、应用层并复用已有快照。</li>
 <li><strong>容器配置与执行解耦：</strong>保存容器定义和启动进程是两件事。containerd 管 Container 元数据与运行 Task；shim 把生命周期 RPC 对接 runc 等实现。容器对象存在不表示有活进程。</li>
 <li><strong>上层契约统一：</strong>CRI 接收 kubelet 的 Pod、镜像、容器请求，翻译为节点执行操作；Kubernetes 调度、期望状态和跨节点自愈仍由上层负责。</li></ul>
 </section>
 
-<section id="architecture"><h2>3. 怎么解决？核心组件与边界</h2>
+<section id="architecture" data-chapter-title="组件与边界"><h2>3. 怎么解决？核心组件与边界</h2>
 <div class="table"><table><thead><tr><th>层</th><th>职责</th><th>不负责</th></tr></thead><tbody>
 <tr><td>CRI 插件 / 原生 gRPC</td><td>CRI 把 Pod 和镜像请求转换为 containerd 操作；原生 API 面向 containerd 客户端。</td><td>不做 kube-scheduler 的选节点，也不会把 ctr 的成功当成 CRI 路径的证明。</td></tr>
 <tr><td>Metadata / Content / Lease / GC</td><td>元数据关联镜像、内容、快照与容器；Content Store 存按 digest 寻址的 blob；lease 暂时保留使用中的对象。</td><td>删除一个镜像名不保证立即归还磁盘字节。</td></tr>
@@ -33,13 +56,13 @@ main{max-width:66rem}header a{color:#ceefe4}.nav{display:flex;gap:.4rem 1.1rem;f
 </tbody></table></div>
 <p class="note">源码入口：<a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/runtime-v2.md">Runtime v2</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/content-flow.md">Content flow</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/garbage-collection.md">GC 与引用</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/plugins">插件目录</a>。</p></section>
 
-<section id="diagrams"><h2>4. 设计图：架构、启动时序、镜像流程</h2>
+<section id="diagrams" data-chapter-title="节点架构图"><h2>4. 设计图：架构、启动时序、镜像流程</h2>
 <h3>节点架构</h3>
 <figure class="flow" aria-label="containerd 节点架构"><p><strong>kubelet → CRI → containerd 插件</strong>，再分三条职责不同的路径：</p><div class="lanes">
 <div><strong>数据路径</strong><br>Registry → Content Store → Diff / Snapshotter → rootfs</div><div><strong>执行路径</strong><br>Sandbox / Task → Runtime v2 shim → runc / runsc / Kata 等已配置的实现</div><div><strong>扩展路径</strong><br>CNI 交付网络；CDI 交付设备编辑；NRI 对接节点资源策略</div></div>
 <figcaption>箭头表示本图的调用或交付方向。文字版：上层通过 CRI 请求执行，containerd 分别管理镜像文件、进程生命周期和节点集成，不把三者做成同一个资源对象。</figcaption></figure>
-<h3 id="main-sequence">主时序：一个新 Pod 如何跑到第一条正确结果</h3>
-<figure class="flow"><div class="step-controls" hidden data-walk="walk-sequence"><button type="button" data-move="play">播放</button><button type="button" data-move="pause">暂停</button><button type="button" data-move="prev">上一步</button><button type="button" data-move="next">下一步</button><button type="button" data-move="reset">重置</button><label>速度 <select><option value="2800">慢</option><option value="1600" selected>正常</option><option value="750">快</option></select></label></div><p class="step-info" hidden aria-live="polite"></p><div class="table"><table id="walk-sequence" aria-label="Pod 启动主时序，按行自上而下"><thead><tr><th scope="col">阶段</th><th scope="col">kubelet / CRI</th><th scope="col">containerd</th><th scope="col">运行时 / 应用</th></tr></thead><tbody>
+</section><section id="main-sequence" data-chapter-title="Pod 启动时序"><h2>Pod 启动时序</h2><div data-report-diagram><script type="application/json">{"kind":"sequence","title":"Pod 启动 · 调用时序","legend":"横向箭头是请求，纵向按发生顺序阅读。镜像预拉可提前；CNI/运行时失败的清理由下文展开。","nodes":["kubelet","CRI","Sandbox / Task","shim / runtime"],"steps":[{"from":0,"to":1,"label":"RunPodSandbox","detail":"kubelet 提交 Pod 沙箱配置。标准 Linux 非 host-network 路径由 CRI 准备 netns 并配置 CNI。","href":"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/sandbox_run.go#L237-L280"},{"from":1,"to":2,"label":"创建并启动 Sandbox","detail":"StartSandbox 完成后，CRI 才进入 NRI RunPodSandbox 回调并更新状态；该回调不能提供启动前的依赖。","href":"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/sandbox_run.go#L281-L394"},{"from":0,"to":1,"label":"CreateContainer","detail":"业务镜像已准备或预拉。CRI 准备 rootfs，把适用的 CDI 和策略编辑保存到 OCI spec；业务进程还未启动。","href":"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/container_create.go#L315-L410"},{"from":0,"to":1,"label":"StartContainer","detail":"CRI 读取已有容器对象，发起 NewTask；这不是重新生成 CreateContainer 的元数据。","href":"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/container_start.go#L121-L154"},{"from":2,"to":3,"label":"NewTask → NRI → Start","detail":"NewTask 交给 shim 创建任务，适用 hook 在 Task 创建阶段；随后 NRI Start 和 task.Start。若 Task 已创建而启动失败，运行删除清理。","href":"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/container_start.go#L146-L206"}]}</script><div class="rd-fallback"><p><strong>Pod 启动 · 调用时序</strong>。横向箭头是请求，纵向按发生顺序阅读。镜像预拉可提前；CNI/运行时失败的清理由下文展开。</p><ol><li>RunPodSandbox：kubelet 提交 Pod 沙箱配置。标准 Linux 非 host-network 路径由 CRI 准备 netns 并配置 CNI。 <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/sandbox_run.go#L237-L280">源码</a></li><li>创建并启动 Sandbox：StartSandbox 完成后，CRI 才进入 NRI RunPodSandbox 回调并更新状态；该回调不能提供启动前的依赖。 <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/sandbox_run.go#L281-L394">源码</a></li><li>CreateContainer：业务镜像已准备或预拉。CRI 准备 rootfs，把适用的 CDI 和策略编辑保存到 OCI spec；业务进程还未启动。 <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/container_create.go#L315-L410">源码</a></li><li>StartContainer：CRI 读取已有容器对象，发起 NewTask；这不是重新生成 CreateContainer 的元数据。 <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/container_start.go#L121-L154">源码</a></li><li>NewTask → NRI → Start：NewTask 交给 shim 创建任务，适用 hook 在 Task 创建阶段；随后 NRI Start 和 task.Start。若 Task 已创建而启动失败，运行删除清理。 <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/container_start.go#L146-L206">源码</a></li></ol></div></div><details><summary>静态时序与原始说明</summary>
+<figure class="flow"><div class="table"><table id="walk-sequence" aria-label="Pod 启动主时序，按行自上而下"><thead><tr><th scope="col">阶段</th><th scope="col">kubelet / CRI</th><th scope="col">containerd</th><th scope="col">运行时 / 应用</th></tr></thead><tbody>
 <tr><th scope="row">① Pod</th><td>→ RunPodSandbox</td><td>netns / CNI → Sandbox 创建、启动 → NRI 回调</td><td>产生 Pod 级执行环境</td></tr>
 <tr><th scope="row">② 镜像</th><td>→ PullImage（按需）</td><td>Transfer 或回退 → 内容与快照</td><td>可由预拉提前完成</td></tr>
 <tr><th scope="row">③ 容器</th><td>→ CreateContainer（设备场景带 CDI ID）</td><td>准备 rootfs → 解析 CDI → 保存 OCI spec</td><td>业务进程尚未启动</td></tr>
@@ -54,43 +77,43 @@ main{max-width:66rem}header a{color:#ceefe4}.nav{display:flex;gap:.4rem 1.1rem;f
 <li><strong>业务进程 → 就绪／正确结果：</strong>OCI 进程启动、Pod Ready、实际网络/设备/工具可用是不同信号；验收应做到最后一个。</li>
 </ol><p class="note">按 v2.4.3 Linux CRI 源码整理；不同 handler、热镜像和恢复路径不能照搬每个内部时点。</p></details>
 <p class="note"><a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/sandbox_run.go">RunPodSandbox 源码</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/container_create.go">CreateContainer 源码</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/container_start.go">StartContainer 源码</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/pkg/cdi/oci_opt.go">CDI OCI 注入</a>。</p>
-<h3 id="image-flow">关键流程：镜像、快照、GC</h3>
-<figure class="flow"><div class="step-controls" hidden data-walk="walk-image"><button type="button" data-move="play">播放</button><button type="button" data-move="pause">暂停</button><button type="button" data-move="prev">上一步</button><button type="button" data-move="next">下一步</button><button type="button" data-move="reset">重置</button><label>速度 <select><option value="2800">慢</option><option value="1600" selected>正常</option><option value="750">快</option></select></label></div><p class="step-info" hidden aria-live="polite"></p><ol id="walk-image">
+</details></section><section id="image-flow" data-chapter-title="镜像数据流"><h2>镜像、快照与 GC</h2><div data-report-diagram><script type="application/json">{"kind":"flow","title":"镜像内容 · 从引用到 rootfs","legend":"沿数据形态变化阅读。圆点是当前阶段，不代表耗时；GC 是独立的引用回收阶段。","nodes":["镜像引用","OCI blobs","已提交快照","容器 rootfs","引用回收"],"steps":[{"label":"解析引用","detail":"镜像引用解析成对应平台的 manifest/config 和层列表。实际走 Transfer Service 还是本地实现由有效 CRI 配置决定。","href":"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/images/image_pull.go#L262-L343"},{"label":"获取 blobs","detail":"内容存储按 digest 保存 layer/config 等 blob。镜像名和内容并非同一个对象。","href":"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/content-flow.md#L16-L31"},{"label":"解包并提交","detail":"本地传统快照路径将 diff 应用到父快照上并提交；已有快照可能使 Pull 返回成功，即使某个 blob 缺失。","href":"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/content-flow.md#L352-L371"},{"label":"派生活跃层","detail":"CreateContainer 从镜像顶层派生可写层，给 Task 提供 rootfs。使用其他 snapshotter 或无 Registry 导入要单独验收。","href":"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/content-flow.md#L434-L455"},{"label":"按引用回收","detail":"删除镜像名只是删除引用；lease 或其他对象仍可保护内容。GC 完成与磁盘空间实际可用是不同的观察点。","href":"https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/garbage-collection.md"}]}</script><div class="rd-fallback"><p><strong>镜像内容 · 从引用到 rootfs</strong>。沿数据形态变化阅读。圆点是当前阶段，不代表耗时；GC 是独立的引用回收阶段。</p><ol><li>解析引用：镜像引用解析成对应平台的 manifest/config 和层列表。实际走 Transfer Service 还是本地实现由有效 CRI 配置决定。 <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/images/image_pull.go#L262-L343">源码</a></li><li>获取 blobs：内容存储按 digest 保存 layer/config 等 blob。镜像名和内容并非同一个对象。 <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/content-flow.md#L16-L31">源码</a></li><li>解包并提交：本地传统快照路径将 diff 应用到父快照上并提交；已有快照可能使 Pull 返回成功，即使某个 blob 缺失。 <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/content-flow.md#L352-L371">源码</a></li><li>派生活跃层：CreateContainer 从镜像顶层派生可写层，给 Task 提供 rootfs。使用其他 snapshotter 或无 Registry 导入要单独验收。 <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/content-flow.md#L434-L455">源码</a></li><li>按引用回收：删除镜像名只是删除引用；lease 或其他对象仍可保护内容。GC 完成与磁盘空间实际可用是不同的观察点。 <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/garbage-collection.md">源码</a></li></ol></div></div><details><summary>静态流程与原始说明</summary>
+<figure class="flow"><ol id="walk-image">
 <li>拉取入口选择有效的 CRI 拉取实现（Transfer Service 或兼容回退）；解析镜像引用，获取 manifest、config 和所需平台的层。</li>
 <li>把拉取的内容存为 blob；传统本地解包按父层顺序应用 diff 并提交快照。下载、解压写入、提交快照可以分别计时。</li>
 <li>创建容器时从镜像顶层快照派生可写层，再交给 Task。已解包可运行不等于可离线导出，也不保证另一 snapshotter 已有同样内容。</li>
 <li>容器、镜像与 lease 的引用变化后，GC 清无引用对象。GC 运行、OOM/驱逐、文件系统实际回收到空间是不同事件。</li>
 </ol><figcaption>传统 snapshotter 的核心流程。懒加载、已有快照、并行拉取或解包等路径会改变时序或实际 I/O。</figcaption></figure>
-<p class="note"><a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/images/image_pull.go">CRI PullImage</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/config/config.go">回退判断</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/integration/client/image_test.go">已有快照与内容补齐测试</a>。</p></section>
+<p class="note"><a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/images/image_pull.go">CRI PullImage</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/config/config.go">回退判断</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/integration/client/image_test.go">已有快照与内容补齐测试</a>。</p></details></section>
 
-<section id="limits"><h2>5. 是否引入限制？</h2>
+<section id="limits" data-chapter-title="设计限制"><h2>5. 是否引入限制？</h2>
 <ul><li><strong>切层增加排障成本：</strong>CRI、CNI、snapshotter、shim、底层运行时、内核各自有状态和日志。shim 用于解耦 daemon 与工作负载生命周期，但不能保证任意版本组合、主机重启或升级时透明恢复。</li>
 <li><strong>密度和安全不由 containerd 单独决定：</strong>普通 runc 容器、gVisor、Kata 的隔离与资源成本不同；每个 handler 要单独验收挂载、设备、网络、监控及尾延迟。GPU CDI 注入成功 ≠ GPU 计算正确，尤其不能证明远端会话已连接或已释放。</li>
 <li><strong>测量容易误判：</strong>热缓存可以隐藏 registry/解压瓶颈；namespace、snapshotter、配置和实际 CRI 拉取路径要对齐。已有 snapshot 仍可能缺 blob；需要离线时用干净目标做一次无 registry 导入验收。</li></ul></section>
 
-<section id="compatibility"><h2>6. 是否破坏兼容性？</h2>
+<section id="compatibility" data-chapter-title="兼容性"><h2>6. 是否破坏兼容性？</h2>
 <div class="table"><table><thead><tr><th>边界</th><th>检查什么</th></tr></thead><tbody>
 <tr><td>1.7 → 2.x</td><td>CRI v1alpha2 和旧 Runtime V1 已退场；检查 kubelet CRI、第三方 shim、Go SDK 导入路径与自定义配置。上游明确验证的 LTS 路径是 1.7 → 2.3，不把它推广成同样验证了 1.7 → 2.4。</td></tr>
 <tr><td>配置格式</td><td>2.0 的 v3 拆分 CRI 插件；2.3 的 v4 迁移 gRPC/TTRPC/debug/metrics。保留原 TOML 与 imports 给回退；新写 v4 不能假定还会从 gRPC 推导 TTRPC 路径。</td></tr>
 <tr><td>2.4 行为变化</td><td>CDI 常开；新 CRI 表里旧单数 <code>bin_dir</code> 不能指望自动变成 <code>bin_dirs</code>；移除 CRI CreateContainer 的旧 restore 入口不等于移除 checkpoint 导出，也不证明新 Pod restore 已可用。</td></tr></tbody></table></div>
 <p>详见 <a href="../k8s-guides/containerd-1-7-to-2-4.html#migration">1.7–2.4 升级指南</a>、<a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/RELEASES.md">上游支持与弃用清单</a>及<a href="https://github.com/containerd/containerd/releases/tag/v2.3.0">2.3 LTS 发布说明</a>。</p></section>
-<section id="operations"><h2>落地与运维：先定位失败在哪段</h2>
+<section id="operations" data-chapter-title="运维排查"><h2>落地与运维：先定位失败在哪段</h2>
 <div class="table"><table><thead><tr><th>问题</th><th>优先证据</th><th>验收</th></tr></thead><tbody>
 <tr><td>拉镜像或冷启动慢</td><td>镜像 digest/平台、缓存冷热、CRI 实际拉取路径、registry 末字节、解包结束、snapshotter、节点 IO 压力</td><td>同镜像及到达负载比较冷、内容热、已解包三组，直到首个正确结果；别混用 ctr 和 kubelet 路径。</td></tr>
 <tr><td>Pod 有对象但业务未启动</td><td>CRI sandbox 状态、CNI 结果、容器对象／Task、shim 退出事件；用 crictl 查看 CRI，必要时用 ctr 的 k8s.io 命名空间对照。</td><td>分别记录 RunPodSandbox、CreateContainer、StartContainer 和首次正确工具结果时间。</td></tr>
 <tr><td>GPU 或异构运行时不可用</td><td>选择的 RuntimeClass / handler、CRI CDI ID、实际 OCI 编辑、节点日志</td><td>用一个无害计算的已知正确输出验收，不以枚举设备替代。</td></tr>
 <tr><td>出了问题需要回退</td><td>保留旧节点镜像、配置及 imports；核对存储、运行时及旧/新版本协议支持</td><td>先在小节点池灰度；分别验证 Pod 网络、卷、设备、运行指标和首次正确结果。回退按节点池验证，不能假设只替换二进制就行。</td></tr></tbody></table></div>
 <p><strong>选型建议：</strong>如果目标是 Kubernetes 节点运行，先用可维护的 LTS 和成熟 handler 建基线；只有明确需要新能力，再引入新的 snapshotter、shim 或 CDI/NRI 策略。比较 CRI-O 时，按你的 RuntimeClass、镜像分发、升级与运维成本实测；不以项目名称推断密度。</p></section>
-<section id="context"><h2>系统上下文与部署</h2>
+<section id="context" data-chapter-title="上下文与部署"><h2>系统上下文与部署</h2>
 <figure class="flow"><p><strong>系统上下文图：</strong>用户提交工作负载 → Kubernetes 控制面调度 → 节点 kubelet → <strong>containerd</strong>；另一客户端入口为 Docker Engine 或原生 API。镜像 Registry 是独立数据源，低层 runtime 和 Linux 内核是执行依赖。DRA 分配决定来自 Kubernetes；实际设备和清理由驱动及运行路径负责。</p><figcaption>箭头语义：上层命令/调用；Registry 是外部信任边界，镜像内容不能因为成功下载就当成已验证。</figcaption></figure>
 <figure class="flow"><div class="lanes"><div><strong>集群控制面</strong><br>API Server / scheduler<br>映射工作负载到节点</div><div><strong>节点 daemon</strong><br>kubelet → Unix socket → containerd<br>持久目录保存内容/元数据，运行目录存临时状态</div><div><strong>节点执行面</strong><br>containerd → shim socket → runtime / task<br>snapshotter 提供 rootfs；CNI 连接 Pod 网络</div></div><figcaption>部署图：三个框是不同职责，后两框位于同一工作节点；Registry 独立。源码重绘，路径和隔离模式随发行版与 RuntimeClass 变化。<a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/getting-started.md">安装指南</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/runtime-v2.md">shim 部署契约</a></figcaption></figure>
 </section>
-<section id="model"><h2>对象模型与生命周期</h2><div class="table"><table><thead><tr><th>对象</th><th>关系和所有权</th><th>结束条件</th></tr></thead><tbody>
+<section id="model" data-chapter-title="对象与状态"><h2>对象模型与生命周期</h2><div class="table"><table><thead><tr><th>对象</th><th>关系和所有权</th><th>结束条件</th></tr></thead><tbody>
 <tr><td>Image / Content</td><td>镜像名指向 descriptor；manifest/config/layer 依靠 digest 引用。namespace 是 API 上的逻辑隔离，不是租户安全边界。</td><td>删镜像名只是断开一个引用；存活引用和 lease 仍可保护对象。</td></tr>
 <tr><td>Snapshot / Bundle</td><td>snapshotter 管已提交基底与容器 active snapshot；OCI bundle 为 runtime 提供 config.json 与 rootfs 入口，不是镜像仓库。</td><td>任务结束可清运行 bundle；快照是否回收由引用和清理路径决定。</td></tr>
 <tr><td>Container / Task / Pod sandbox</td><td>Container 是规格/元数据；Task 是运行实例；Pod sandbox 提供 Pod 级环境。CRI 报告用运行状态加持久化元数据，不以 Kubernetes 对象代替运行证据。</td><td>停止、删除 Task 和删除 Container 是可区分事件。Pod Sandbox 停止/移除还涉及网络和子容器清理。</td></tr>
 </tbody></table></div><figure class="flow"><p><strong>状态图（主路径）：</strong>无容器 → <code>CreateContainer</code> → 元数据已创建、无运行 Task → <code>NewTask</code> → Task 已创建 → <code>Start</code> → 运行 → 退出/停止 → 删除 Task / Container → 检查快照与引用回收。</p><p><strong>异常分支：</strong>新 Task 已创建、后续启动失败 → 清理 Task 和 I/O，返回错误；sandbox 网络失败 → 尝试补偿清理。补偿不等于所有资源立即释放。</p><figcaption>箭头代表触发 API 后可观测的逻辑状态，不是 CRI / OCI 的完整枚举；主路径和异常来自固定源码。<a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/container_start.go#L146-L206">启动状态及清理</a></figcaption></figure></section>
-<section id="source-trace"><h2>固定 SHA 的源码追踪：决策、写回和错误分支</h2>
+<section id="source-trace" data-chapter-title="源码追踪"><h2>固定 SHA 的源码追踪：决策、写回和错误分支</h2>
 <div class="table"><table><thead><tr><th>入口 / 类型</th><th>决策、输出与回滚</th></tr></thead><tbody>
 <tr><td><a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/sandbox_run.go#L54-L102"><code>RunPodSandbox</code></a> · <code>RunPodSandboxRequest</code></td><td>绑定 sandbox 元数据与 RuntimeClass 对应 handler；<a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/sandbox_run.go#L237-L320">netns / CNI → CreateSandbox → StartSandbox</a>；清理 defer 早于 CNI 配置注册，覆盖部分失败。<a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/sandbox_run.go#L350-L394">NRI 回调和状态写回</a>不是底层 Sandbox 启动之前。</td></tr>
 <tr><td><a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/container_create.go#L59-L104"><code>CreateContainer</code></a> · <code>CreateContainerRequest</code></td><td><a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/container_create.go#L315-L410">snapshot 选项、NRI 调整与 NewContainer</a>落元数据、规格；<a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/pkg/cdi/oci_opt.go#L29-L49">CDI 包装器</a>记录 refresh 失败，注入成功时不必然报错，不能仅凭 Create 成功证明用了预期配置。</td></tr>
@@ -98,32 +121,94 @@ main{max-width:66rem}header a{color:#ceefe4}.nav{display:flex;gap:.4rem 1.1rem;f
 <tr><td><a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/images/image_pull.go#L101-L136"><code>PullImage</code></a> · Image service</td><td><a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/server/images/image_pull.go#L262-L343">client.Pull 和 Transfer 两个分支</a>；<a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/internal/cri/config/config.go#L569-L612">配置可触发本地路径</a>，例如旧 CRI images 的 <code>discard_unpacked_layers</code>。用实际路径和节点日志归因。<a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/integration/client/image_test.go#L45-L81">上游测试</a>证实热快照与 blob 补齐不同。</td></tr>
 </tbody></table></div>
 </section>
-<section id="interfaces"><h2>接口、版本、部署和信任边界</h2>
+<section id="interfaces" data-chapter-title="接口与信任边界"><h2>接口、版本、部署和信任边界</h2>
 <ul><li><strong>协议：</strong>kubelet 走 CRI v1 gRPC；原生客户端走 containerd API/namespace；shim 侧为 Runtime v2 协议，独立于配置 v4。不能认为 Docker API、CRI 与 Task API 等价；扩展点以实际配置和构建为准。<a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/runtime-v2.md">Runtime v2 契约</a></li>
 <li><strong>部署：</strong>先固定发行版、内核、架构、containerd 构建及配套 runc/CNI；用上游官方包或发行版签名包。上游动态 Linux 包的 glibc 要求与静态包不同；本报告没有对 Windows/FreeBSD 做功能对等性判断。先验证目标节点 kubelet、CRI socket、snapshotter 与 cgroup driver，再跑业务。<a href="https://github.com/containerd/containerd/releases/tag/v2.4.3">发行包说明</a></li>
 <li><strong>安全：</strong>把 runtime socket 当高权限控制入口，不作为工作负载挂载；CRI/API namespace 不是沙箱。分开管理 registry 凭证、镜像来源、节点插件和 OCI hooks 的可信配置；在不同 handler 上验收 Linux namespaces、cgroups、seccomp/LSM 和设备访问边界。runc、gVisor、Kata 的隔离机制与成本需分别评价，本文不推断其安全等级或测量结果。</li>
 <li><strong>生态与替代：</strong>Docker Engine 面向开发与容器管理，通常不是对等的 kubelet 原生 CRI 端点；<a href="https://cri-o.io/">CRI-O</a>则是针对 Kubernetes 的替代 CRI 实现。containerd 更适合还需要原生 API、多个 snapshotter/handler 或更广泛工具链的选型，但新增插件增大兼容矩阵；本报告没有同配置对比，不能给吞吐或安全排名。</li></ul></section>
-<section id="lab"><h2>可复核实验、证据和技术评价</h2>
+<section id="lab" data-chapter-title="实验与参考"><h2>可复核实验、证据和技术评价</h2>
 <p><strong>环境：</strong>一次性 Linux Kubernetes 节点，固定 containerd v2.4.3、内核、CRI handler、CNI、snapshotter 和已批准 OCI digest；以默认 runc 做第一轮。记录硬件、文件系统、内容缓存状态、运行时及 kubelet 版本。<strong>实际：未在集群执行。</strong></p>
 <ol><li>先读 <code>containerd --version</code>、<code>containerd config dump</code> 和 <code>crictl info</code>；用 <code>ctr -n k8s.io containers ls</code> 与 <code>ctr -n k8s.io tasks ls</code> 对照对象。配置和日志若含私有信息，不外传。</li><li>仅用测试命名空间和正常短任务，固定镜像 digest，记录从创建提交、镜像拉取、sandbox 启动到已知文本/哈希输出的时间。分别在干净节点和预热节点运行；同一来源与资源配额下重复，逐条保存超时/失败记录。</li><li>加一个安全失败对照：使用沙箱测试仓库中已确认不存在的固定镜像引用，以只读事件区分镜像失败与 Task 未启动；不动生产 registry、设备规格或共享数据。删除测试资源后，对照 CRI 对象、快照引用与文件系统空间，分别记录删除成功和空间回收。</li></ol>
 <p><strong>预期／结论等级：</strong>源码事实是 Create 与 Task Start 分离、GC 依赖引用；工程推导是慢启动应分段，不能把所有时间归到 runtime；待验假设是你的 gVisor/高密场景究竟由镜像 I/O、沙箱创建还是节点压力限制。只比较同条件 P50/P99 和在原截止前的正确结果／全部计划，不从源码估计容量。</p>
 <p><strong>文档与证据：</strong><a href="standards/index.html">分析标准 v1.0（通用与容器专项）</a> · <a href="https://www.cncf.io/reports/containerd-project-journey-report/">CNCF 沿革</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/RELEASES.md">发布和兼容策略</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/content-flow.md">镜像内容流</a> · <a href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/docs/garbage-collection.md">引用与回收</a>。</p></section>
-<footer>开源项目分析 · 以公开上游材料为依据 · <a href="index.html">返回专区</a></footer></main><script>
-for (const bar of document.querySelectorAll("[data-walk]")) {
- const target=document.getElementById(bar.dataset.walk);
- const steps=[...target.querySelectorAll(target.tagName==="TABLE"?"tbody tr":":scope > li")];
- const info=bar.nextElementSibling, speed=bar.querySelector("select");
- const links=bar.dataset.walk==="walk-sequence"?["internal/cri/server/sandbox_run.go#L237-L320","internal/cri/server/images/image_pull.go#L262-L343","internal/cri/server/container_create.go#L315-L410","internal/cri/server/container_start.go#L146-L206","docs/runtime-v2.md"]:["internal/cri/server/images/image_pull.go#L262-L343","docs/content-flow.md#L352-L371","docs/content-flow.md#L434-L455","docs/garbage-collection.md"];
- let i=-1, timer=null;
- const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- const play=bar.querySelector('[data-move="play"]');
- function stop(){if(timer!==null){clearInterval(timer);timer=null;}}
- function show(n){i=Math.max(-1,Math.min(n,steps.length-1));steps.forEach((e,j)=>e.classList.toggle("step-active",i===j));info.textContent=i<0?"可逐步查看源码；下方保留完整静态图。":("步骤 "+(i+1)+" / "+steps.length+" · "+steps[i].innerText.replace(/\s+/g," ").trim()+" · ");if(i>=0){const ref=document.createElement("a");ref.href="https://github.com/containerd/containerd/blob/4c315d1b6e22360ebab31214e9e4302f503988df/"+links[i];ref.textContent="源码";info.append(ref);}}
- function tick(){if(i>=steps.length-1)stop();else show(i+1);}
- function start(){if(reduced)return;stop();if(i>=steps.length-1)show(-1);tick();if(i<steps.length-1)timer=setInterval(tick,Number(speed.value));}
- bar.addEventListener("click",e=>{const v=e.target.dataset.move;if(!v)return;if(v==="play")start();else{stop();if(v==="next")show(i+1);else if(v==="prev")show(i-1);else if(v==="reset")show(-1);}});
- speed.addEventListener("change",()=>{if(timer!==null){stop();timer=setInterval(tick,Number(speed.value));}});
- if(reduced){play.disabled=true;play.title="已启用减少动态效果，可使用步进。";}
- bar.hidden=false;info.hidden=false;show(-1);
+</div><footer>开源项目分析 · 以公开上游材料为依据 · <a href="index.html">返回专区</a></footer></main><script>(() => {
+"use strict";
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const button=(label)=>{const n=el("button","",label);n.type="button";return n;};
+const doc=document.querySelector("[data-report-doc]");
+if(doc){
+ const pages=[...doc.children].filter(n=>n.tagName==="SECTION"&&n.id);
+ const original=document.querySelector("[data-report-original-nav]");
+ if(pages.length){
+ const shell=el("div","rd-shell"),side=el("aside","rd-sidebar"),menu=el("nav","rd-menu"),pane=el("div","rd-pane"),bar=el("div","rd-bar"),pager=el("div","rd-pager"),position=el("span","rd-position");
+ const label=el("label","","章节"),select=el("select"),toggle=button("展开全文"),prev=button("← 上一章"),next=button("下一章 →");
+ let all=false,current=0;
+ doc.before(shell); shell.append(side,pane); side.append(el("strong","","报告目录"),menu);menu.setAttribute("aria-label","报告章节");
+ label.append(select);bar.append(position,label,toggle);pane.append(bar,doc,pager);pager.append(prev,next);doc.classList.add("rd-doc");
+ const labels=pages.map(p=>p.dataset.chapterTitle||p.querySelector("h2")?.textContent||p.id);
+ const links=pages.map((p,i)=>{const l=el("a","",labels[i]);l.href="#"+p.id;menu.append(l);const o=el("option","",labels[i]);o.value=p.id;select.append(o);return l;});
+ if(original){original.classList.add("rd-original");original.hidden=true;}
+ document.documentElement.classList.add("rd-ready");
+ function readHash(){
+   try{return decodeURIComponent(location.hash.slice(1));}catch{return "";}
+ }
+ function render(scroll=true){
+   const target=document.getElementById(readHash());
+   const wanted=target?pages.findIndex(p=>p===target||p.contains(target)):-1;
+   if(wanted>=0)current=wanted;else if(!location.hash)current=0;
+   pages.forEach((p,i)=>{p.hidden=!all&&i!==current;});
+   links.forEach((l,i)=>i===current?l.setAttribute("aria-current","true"):l.removeAttribute("aria-current"));
+   select.value=pages[current].id;position.textContent=(current+1)+" / "+pages.length+" · "+labels[current];
+   prev.disabled=current===0;next.disabled=current===pages.length-1;toggle.textContent=all?"分章阅读":"展开全文";toggle.setAttribute("aria-pressed",String(all));shell.classList.toggle("rd-all",all);
+   if(scroll)requestAnimationFrame(()=>{
+     if(target&&target!==pages[current]&&!target.closest("[hidden]"))target.scrollIntoView({block:"start",behavior:"instant"});
+     else {doc.scrollTop=0;if(location.hash)shell.scrollIntoView({block:"start",behavior:"instant"});}
+   });
+   document.dispatchEvent(new Event("report-chapter-change"));
+ }
+ function go(i){if(pages[i]){const dest="#"+pages[i].id;if(location.hash===dest)render();else location.hash=dest;}}
+ select.addEventListener("change",()=>go(pages.findIndex(p=>p.id===select.value)));
+ prev.addEventListener("click",()=>go(current-1));next.addEventListener("click",()=>go(current+1));
+ toggle.addEventListener("click",()=>{all=!all;render(false);});window.addEventListener("hashchange",()=>render());render(Boolean(location.hash));
+ }
 }
-</script></body></html>
+const svgNS="http://www.w3.org/2000/svg";
+const svgEl=(tag,attrs,content)=>{const n=document.createElementNS(svgNS,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,v));if(content!==undefined)n.textContent=content;return n;};
+const text=(x,y,s,extra)=>svgEl("text",{x,y,"text-anchor":"middle","font-size":"13",...extra},s);
+for(const slot of document.querySelectorAll("[data-report-diagram]")){
+ const input=slot.querySelector("script[type='application/json']");if(!input)continue;
+ let d;try{d=JSON.parse(input.textContent);}catch{continue;}
+ if(!d.steps?.length||!d.nodes?.length)continue;
+ const fig=el("figure","rd-chart"),head=el("div","rd-chart-head"),scroll=el("div","rd-scroll"),cmd=el("div","rd-commands"),info=el("div","rd-inspector"), counter=el("small"),caption=el("p"),ref=el("a");
+ head.append(el("h4","",d.title),el("p","",d.legend));fig.append(head,scroll,cmd,info);slot.append(fig);const fallback=slot.querySelector(".rd-fallback");if(fallback)fallback.hidden=true;
+ const isSeq=d.kind==="sequence",width=720,height=isSeq?92+d.steps.length*44:160,pad=isSeq?98:78;
+ const svg=svgEl("svg",{viewBox:"0 0 "+width+" "+height,role:"img","aria-label":d.title});
+ scroll.append(svg);
+ const x=i=>pad+i*(width-2*pad)/Math.max(1,d.nodes.length-1);
+ const groups=[];
+ if(isSeq){
+  d.nodes.forEach((node,i)=>{svg.append(svgEl("line",{x1:x(i),x2:x(i),y1:53,y2:height-12,class:"rd-life"}),svgEl("rect",{x:x(i)-61,y:13,width:122,height:40,rx:9,class:"rd-actor"}),text(x(i),38,node,{"font-weight":"700"}));});
+  d.steps.forEach((step,i)=>{const y=85+i*44,a=x(step.from),b=x(step.to),g=svgEl("g",{class:"rd-step"}),dir=Math.sign(b-a);g.append(svgEl("rect",{x:12,y:y-22,width:696,height:40,rx:8,class:"rd-row"}));
+  if(dir){g.append(svgEl("line",{x1:a,x2:b-dir*6,y1:y+5,y2:y+5,class:"rd-wire"}),svgEl("polygon",{points:b+","+(y+5)+" "+(b-dir*8)+","+(y+1)+" "+(b-dir*8)+","+(y+9),class:"rd-arrowhead"}));}
+  else{g.append(svgEl("path",{d:"M"+a+" "+(y+2)+" h27 v12 h-20",class:"rd-wire"}),svgEl("polygon",{points:a+","+(y+14)+" "+(a+8)+","+(y+10)+" "+(a+8)+","+(y+18),class:"rd-arrowhead"}));}
+  g.append(text(dir?(a+b)/2:a,y-5,step.label,{"font-size":"12","font-weight":"700"}));svg.append(g);groups.push(g);});
+ }else{
+  svg.append(svgEl("line",{x1:x(0),x2:x(d.nodes.length-1),y1:75,y2:75,class:"rd-wire"}));
+  d.nodes.forEach((node,i)=>{const g=svgEl("g",{class:"rd-step"});g.append(text(x(i),32,String(i+1),{"font-size":"11"}),svgEl("rect",{x:x(i)-57,y:53,width:114,height:44,rx:10,class:"rd-actor"}),text(x(i),80,node,{"font-size":"12","font-weight":"700"}));svg.append(g);groups.push(g);
+  if(i<d.nodes.length-1){const m=(x(i)+x(i+1))/2;svg.append(svgEl("polygon",{points:(m+5)+",75 "+(m-3)+",71 "+(m-3)+",79",class:"rd-arrowhead"}));}});
+ }
+ const dot=isSeq?null:svgEl("circle",{cx:0,cy:121,r:7,class:"rd-dot"});if(dot)svg.append(dot);
+ const play=button("播放"),pause=button("暂停"),prev=button("上一步"),next=button("下一步"),reset=button("重置"),speed=el("select"), speedLabel=el("label","","速度");
+ play.dataset.op="play";for(const [v,n] of [[2500,"慢"],[1500,"正常"],[800,"快"]]){const o=el("option","",n);o.value=String(v);speed.append(o);}speed.value="1500";speedLabel.append(speed);cmd.append(play,pause,prev,next,reset,speedLabel);
+ info.setAttribute("aria-live","polite");info.append(counter,caption,ref);
+ const alt=el("details"),altList=el("ol");alt.append(el("summary","","查看完整文字说明"),altList);for(const step of d.steps){const row=el("li","",step.label+"："+step.detail);if(step.href){const a=el("a",""," 源码");a.href=step.href;row.append(a);}altList.append(row);}fig.append(alt);
+ let i=0,timer=null;
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function sync(){play.disabled=reduced||timer!==null;pause.disabled=timer===null;prev.disabled=i===0;next.disabled=i>=d.steps.length-1;}
+ function show(index){i=Math.max(0,Math.min(index,d.steps.length-1));const s=d.steps[i];groups.forEach((g,j)=>g.classList.toggle("is-active",j===i));if(dot)dot.style.transform="translateX("+x(i)+"px)";counter.textContent="步骤 "+(i+1)+" / "+d.steps.length+" · "+s.label;caption.textContent=s.detail;ref.hidden=!s.href;if(s.href){ref.href=s.href;ref.textContent="查看固定版本源码 →";}sync();}
+ function stop(){if(timer!==null)clearInterval(timer);timer=null;sync();}
+ function start(){if(reduced||timer!==null)return;if(i===d.steps.length-1)show(0);timer=setInterval(()=>{show(i+1);if(i===d.steps.length-1)stop();},Number(speed.value));sync();}
+ play.onclick=start;pause.onclick=stop;prev.onclick=()=>{stop();show(i-1);};next.onclick=()=>{stop();show(i+1);};reset.onclick=()=>{stop();show(0);};speed.onchange=()=>{if(timer!==null){stop();start();}};
+ document.addEventListener("report-chapter-change",()=>{if(fig.closest("[hidden]"))stop();});if(reduced)play.title="系统启用减少动态效果，请使用逐步按钮。";show(0);
+}
+})();</script></body></html>

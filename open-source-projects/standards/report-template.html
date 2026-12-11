@@ -15,41 +15,56 @@ h2{font-size:clamp(1.3rem,3vw,1.8rem);line-height:1.3;color:var(--deep);margin:2
 footer{margin-top:1rem;color:var(--muted);font-size:.88rem}@media(max-width:850px){.layout{grid-template-columns:1fr}.toc{position:static;max-height:none}.toc nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.1rem .6rem}.grid{grid-template-columns:1fr}}@media(max-width:560px){.wrap{width:calc(100% - 20px)}.report{padding:15px}.toc nav{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media print{body{background:white;color:#111}.hero{background:white;color:#111;padding:1rem 0}.intro,.meta,.kicker{color:#333}.layout{display:block}.toc{display:none}.report{border:0;padding:0}.diagram,.card,.lead,.note{background:white;break-inside:avoid}footer{display:none}}
-</style>
+
+/* Shared report reader. Without script the original full document remains available. */
+:root{--rd-bg:#eef3f3;--rd-paper:#fff;--rd-ink:#17302f;--rd-muted:#4d6665;--rd-line:#c9dad7;--rd-accent:#086e64;--rd-soft:#e8f4f2;--rd-plot:#f4f9f8;--rd-dim:#748b88}
+@media(prefers-color-scheme:dark){.rd-dark{--rd-bg:#101b1a;--rd-paper:#172624;--rd-ink:#e0f0eb;--rd-muted:#b1c5c0;--rd-line:#3c5751;--rd-accent:#84daca;--rd-soft:#203b36;--rd-plot:#122320;--rd-dim:#8eaaa6}}
+.rd-ready .rd-doc>[hidden],.rd-ready [hidden].rd-original{display:none!important}
+.rd-shell{display:grid;grid-template-columns:minmax(12rem,15rem) minmax(0,1fr);gap:1rem;align-items:stretch;margin:1rem auto 0;width:min(100%,80rem);color:var(--rd-ink)}
+.rd-sidebar,.rd-pane{border:1px solid var(--rd-line);border-radius:.9rem;background:var(--rd-paper);min-width:0}
+.rd-sidebar{padding:.8rem .7rem;overflow:auto;min-height:0}.rd-sidebar strong{display:block;padding:.15rem .55rem .65rem}
+.rd-menu{display:grid;gap:.16rem}.rd-menu a{display:block;text-decoration:none;color:var(--rd-ink);font-size:.91rem;line-height:1.35;padding:.52rem .58rem;border-radius:.45rem;border-left:3px solid transparent}.rd-menu a:hover{background:var(--rd-plot)}.rd-menu a[aria-current="true"]{background:var(--rd-soft);color:var(--rd-accent);font-weight:750;border-left-color:var(--rd-accent)}
+.rd-pane{display:flex;flex-direction:column;min-height:0;overflow:hidden}.rd-bar{display:flex;align-items:center;gap:.35rem .6rem;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--rd-line);padding:.65rem .9rem;background:var(--rd-plot);color:var(--rd-muted);font-size:.9rem}.rd-bar label{display:none}
+.rd-doc{padding:clamp(.85rem,2.4vw,1.9rem);min-width:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere}
+.rd-doc>section{margin:0}.rd-doc h2:first-child{margin-top:0}.rd-pager{border-top:1px solid var(--rd-line);display:flex;justify-content:space-between;gap:.5rem;padding:.65rem .9rem}
+.rd-shell a,.rd-chart a{color:var(--rd-accent)}.rd-bar button,.rd-pager button,.rd-chart button,.rd-chart select,.rd-bar select{font:inherit;color:var(--rd-ink);background:var(--rd-paper);border:1px solid var(--rd-line);border-radius:.45rem;padding:.38rem .62rem;min-height:2.3rem;cursor:pointer}
+.rd-shell button:disabled,.rd-chart button:disabled{opacity:.46;cursor:default}.rd-shell :focus-visible,.rd-chart :focus-visible{outline:2px solid var(--rd-accent);outline-offset:2px}.rd-chart{border:1px solid var(--rd-line);border-radius:1rem;overflow:hidden;margin:1rem 0;background:var(--rd-paper);color:var(--rd-ink)}
+.rd-chart-head{padding:.85rem 1rem .55rem}.rd-chart-head h4{margin:0;color:var(--rd-ink);font-size:1.05rem}.rd-chart-head p{margin:.25rem 0;color:var(--rd-muted);font-size:.87rem}.rd-chart .rd-scroll{overflow-x:auto;background:var(--rd-plot);padding:.25rem}
+.rd-chart svg{display:block;width:100%;height:auto;min-width:30rem;color:var(--rd-ink);font-family:system-ui,sans-serif}.rd-chart svg text{fill:var(--rd-ink)}.rd-chart svg .rd-actor{fill:var(--rd-paper);stroke:var(--rd-line);stroke-width:1.4}.rd-chart svg .rd-life{stroke:var(--rd-line);stroke-dasharray:3 5}.rd-chart svg .rd-row{fill:transparent}.rd-chart svg .rd-step{opacity:.72}.rd-chart svg .rd-step.is-active{opacity:1}.rd-chart svg .rd-step.is-active .rd-row,.rd-chart svg .rd-step.is-active .rd-actor{fill:var(--rd-soft);stroke:var(--rd-accent)}.rd-chart svg .rd-wire{fill:none;stroke:var(--rd-dim);stroke-width:2}.rd-chart svg .rd-arrowhead{fill:var(--rd-dim)}.rd-chart svg .rd-step.is-active .rd-wire{stroke:var(--rd-accent);stroke-width:3}.rd-chart svg .rd-step.is-active .rd-arrowhead,.rd-chart svg .rd-dot{fill:var(--rd-accent)}
+.rd-chart svg .rd-dot{transition:transform .5s cubic-bezier(.24,.7,.26,1);stroke:var(--rd-paper);stroke-width:2}
+.rd-commands{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;padding:.7rem .85rem}.rd-commands button[data-op="play"]{background:var(--rd-accent);color:var(--rd-paper);border-color:var(--rd-accent);font-weight:750}.rd-commands label{display:flex;gap:.3rem;align-items:center;color:var(--rd-muted);font-size:.86rem}
+.rd-inspector{padding:.8rem .95rem;border-top:1px solid var(--rd-line);background:var(--rd-plot);min-height:7rem}.rd-inspector small{display:block;color:var(--rd-muted);font-weight:700;letter-spacing:.04em}.rd-inspector p{margin:.25rem 0}.rd-chart details{padding:.6rem .95rem;border-top:1px solid var(--rd-line)}.rd-chart summary{cursor:pointer;color:var(--rd-accent);font-weight:650}
+@media(min-width:851px){.rd-shell:not(.rd-all){height:clamp(30rem,calc(100dvh - 8rem),64rem)}}
+@media(max-width:850px){.rd-shell{grid-template-columns:minmax(0,1fr);gap:0}.rd-sidebar{display:none}.rd-bar label{display:flex;align-items:center;gap:.4rem;flex:1;min-width:9rem}.rd-bar select{max-width:100%;min-width:0;flex:1}.rd-position{display:none}.rd-doc{overflow:visible}.rd-shell:not(.rd-all) .rd-bar{position:sticky;top:0;z-index:2}.rd-pane{overflow:visible}.rd-chart svg{min-width:28rem}}
+@media(prefers-reduced-motion:reduce){.rd-chart svg .rd-dot{transition:none}}
+@media print{.rd-shell{display:block!important;height:auto!important}.rd-sidebar,.rd-bar,.rd-pager,.rd-commands{display:none!important}.rd-pane,.rd-doc{display:block;overflow:visible;border:0;padding:0}.rd-doc>[hidden]{display:block!important}.rd-chart,.rd-pane{break-inside:auto}.rd-chart svg{min-width:0}.rd-chart details>*{display:block!important}}
+.rd-ready main.wrap>.layout{display:block}.rd-ready .rd-doc.report{border:0;border-radius:0;background:transparent}.rd-ready main:has(>.rd-shell){max-width:80rem}.rd-chart svg .rd-step.is-active text{fill:var(--rd-accent)}.rd-chart svg .rd-step:not(.is-active){opacity:.82}.rd-fallback[hidden]{display:none!important}.rd-chart svg{min-width: min(30rem,100%)}@media(max-width:560px){.rd-chart svg{min-width:27rem}}</style>
 </head>
-<body>
+<body class="rd-dark">
 <header class="hero"><div class="wrap"><p class="kicker">OPEN SOURCE PROJECT DEEP DIVE</p><h1>[项目名称]：[一句话技术主题]</h1><p class="intro">[用 2–3 句话说明项目定位、解决的问题和本次分析重点。]</p><p class="meta">版本：[Tag] · Commit：[SHA] · 分析日期：[YYYY-MM-DD] · 分析范围：[模块 / 功能] · License：[许可证]</p></div></header>
 <main class="wrap"><div class="layout">
-<aside class="toc"><strong>报告目录</strong><nav>
-<a href="#summary">00 · 核心结论</a><a href="#overview">01 · 项目定位</a><a href="#requirements">02 · 需求与设计</a><a href="#architecture">03 · 整体架构</a><a href="#concepts">04 · 核心概念</a><a href="#data-model">05 · 数据模型</a><a href="#mechanisms">06 · 核心机制</a><a href="#execution">07 · 执行链路</a><a href="#source">08 · 源码分析</a><a href="#api">09 · API 与协议</a><a href="#deployment">10 · 部署运行</a><a href="#performance">11 · 性能容量</a><a href="#security">12 · 安全隔离</a><a href="#compatibility">13 · 兼容限制</a><a href="#evolution">14 · 版本演进</a><a href="#comparison">15 · 横向对比</a><a href="#evaluation">16 · 技术评价</a><a href="#lab">17 · 实验验证</a><a href="#references">18 · 参考资料</a><a href="#quality">质量检查</a>
+<aside class="toc" data-report-original-nav><strong>报告目录</strong><nav>
+<a href="#summary">00 · 核心结论</a><a href="#overview">01 · 项目定位</a><a href="#requirements">02 · 需求与设计</a><a href="#architecture">03 · 整体架构</a><a href="#concepts">04 · 核心概念</a><a href="#data-model">05 · 数据模型</a><a href="#mechanisms">06 · 核心机制</a><a href="#execution">07 · 执行链路</a><a href="#template-data-flow">数据流示例</a><a href="#source">08 · 源码分析</a><a href="#api">09 · API 与协议</a><a href="#deployment">10 · 部署运行</a><a href="#performance">11 · 性能容量</a><a href="#security">12 · 安全隔离</a><a href="#compatibility">13 · 兼容限制</a><a href="#evolution">14 · 版本演进</a><a href="#comparison">15 · 横向对比</a><a href="#evaluation">16 · 技术评价</a><a href="#lab">17 · 实验验证</a><a href="#references">18 · 参考资料</a><a href="#quality">质量检查</a>
 </nav></aside>
-<article class="report">
-<section id="summary"><h2>00 · Executive Summary</h2><p class="lead"><strong>一句话结论：</strong>[项目最重要的技术价值和本次分析判断。]</p><div class="grid"><div class="card"><strong>解决的问题</strong><p>[需求背景]</p></div><div class="card"><strong>核心机制</strong><p>[关键机制]</p></div><div class="card"><strong>关键收益</strong><p>[性能 / 隔离 / 扩展性收益]</p></div><div class="card"><strong>主要限制</strong><p>[版本 / 平台 / 资源 / 运维边界]</p></div></div><p><strong>结论标记：</strong>事实 [证据]；推导 [推理]；待验证 [假设]。</p></section>
-<section id="overview"><h2>01 · Project Overview</h2><p>[项目定位、目标用户、典型场景、上下游生态。]</p><ul><li>问题：[问题陈述]</li><li>原方案不足：[限制]</li><li>非目标：[明确不处理的范围]</li></ul><p>仓库：[URL]；官方文档：[URL]；首次发布：[日期 / 未知]；维护状态：[事实 + 来源]。</p></section>
-<section id="requirements"><h2>02 · Requirements &amp; Design Rationale</h2><p>[需求来自 Issue / RFC / Proposal / 生产场景；说明旧方案不足、备选方案、最终设计和被放弃路线。]</p><div class="table-wrap"><table><thead><tr><th>需求来源</th><th>原有问题</th><th>设计决策</th><th>取舍 / 代价</th><th>实现证据</th></tr></thead><tbody><tr><td>[Issue / RFC]</td><td>[问题]</td><td>[方案]</td><td>[代价]</td><td><a href="[固定版本源码链接]">文件:行号</a></td></tr></tbody></table></div></section>
-<section id="architecture"><h2>03 · Architecture</h2><p>[系统边界、外部参与者、控制面 / 数据面、模块职责。以下为占位示意，正式报告必须替换。]</p><figure class="diagram"><div class="diagram-scroll"><svg viewBox="0 0 700 190" role="img" aria-label="架构占位图"><rect x="20" y="60" width="120" height="65" rx="8" fill="#eaf2ee" stroke="#08766b"/><text x="80" y="98" text-anchor="middle" fill="#124a43">调用方</text><rect x="210" y="60" width="120" height="65" rx="8" fill="#eaf2ee" stroke="#08766b"/><text x="270" y="98" text-anchor="middle" fill="#124a43">接口层</text><rect x="400" y="20" width="120" height="65" rx="8" fill="#eaf2ee" stroke="#08766b"/><text x="460" y="58" text-anchor="middle" fill="#124a43">控制模块</text><rect x="400" y="110" width="120" height="65" rx="8" fill="#eaf2ee" stroke="#08766b"/><text x="460" y="148" text-anchor="middle" fill="#124a43">执行模块</text><rect x="590" y="60" width="100" height="65" rx="8" fill="#eaf2ee" stroke="#08766b"/><text x="640" y="98" text-anchor="middle" fill="#124a43">外部依赖</text><g stroke="#08766b" stroke-width="2" fill="none"><path d="M140 92 H205 M330 92 H365 V52 H395 M330 92 H365 V142 H395 M520 52 H555 V92 H585 M520 142 H555 V92"/></g></svg></div><figcaption>占位图，非项目事实。替换为真实组件、接口、依赖和来源。</figcaption></figure><div class="table-wrap"><table><thead><tr><th>组件</th><th>职责</th><th>输入 / 输出</th><th>关键接口 / 源码</th></tr></thead><tbody><tr><td>[组件]</td><td>[职责]</td><td>[输入 → 输出]</td><td>[文件 / 类型 / 行号]</td></tr></tbody></table></div></section>
-<section id="concepts"><h2>04 · Core Concepts</h2><p>[核心术语、资源抽象、接口和协议；区分项目定义与分析术语。]</p></section>
-<section id="data-model"><h2>05 · Data Model &amp; Lifecycle</h2><p>[核心对象字段、关系、状态、所有权、持久化位置和生命周期。]</p><div class="table-wrap"><table><thead><tr><th>对象</th><th>创建者</th><th>状态</th><th>所有者</th><th>销毁 / 回收者</th><th>源码</th></tr></thead><tbody><tr><td>[对象]</td><td>[组件]</td><td>[状态]</td><td>[Owner]</td><td>[组件]</td><td>[链接]</td></tr></tbody></table></div></section>
-<section id="mechanisms"><h2>06 · Core Mechanisms</h2><p>每个机制按：设计目标 → 原理 → 关键抽象 → 组件职责 → 实现步骤 → 数据变化 → 设计取舍 → 限制。</p><ol><li>触发条件：[条件]</li><li>关键决策：[决策点]</li><li>实现方式：[函数 / 算法 / 内核机制]</li><li>产生效果：[状态 / 数据 / 资源变化]</li><li>边界：[限制和失败条件]</li></ol></section>
-<section id="execution"><h2>07 · Execution Flow</h2><p>[选取最重要的请求链路；替换下方演示参与者、消息、顺序、异常路径和源码锚点。]</p>
-<div class="controls"><button type="button" id="seq-play">播放</button><button type="button" id="seq-pause">暂停</button><button type="button" id="seq-prev">上一步</button><button type="button" id="seq-next">下一步</button><button type="button" id="seq-reset">重置</button><label for="seq-speed">速度</label><select id="seq-speed"><option value="1800">慢</option><option value="1100" selected>正常</option><option value="550">快</option></select></div>
-<div class="diagram"><div class="diagram-scroll"><svg viewBox="0 0 700 290" role="img" aria-label="可交互时序图：Client、API、Controller、Runtime"><defs><marker id="seq-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#08766b" stroke-width="1.4"/></marker></defs><g><rect class="participant" x="20" y="12" width="130" height="38" rx="6"/><rect class="participant" x="200" y="12" width="130" height="38" rx="6"/><rect class="participant" x="380" y="12" width="130" height="38" rx="6"/><rect class="participant" x="560" y="12" width="120" height="38" rx="6"/><text class="lane-label" x="85" y="36" text-anchor="middle">Client</text><text class="lane-label" x="265" y="36" text-anchor="middle">API</text><text class="lane-label" x="445" y="36" text-anchor="middle">Controller</text><text class="lane-label" x="620" y="36" text-anchor="middle">Runtime</text><path class="lifeline" d="M85 50 V270 M265 50 V270 M445 50 V270 M620 50 V270"/></g><g id="seq-messages"><path class="msg" d="M85 85 H258" marker-end="url(#seq-arrow)"/><text class="msg-label" x="172" y="77" text-anchor="middle">1. 请求</text><path class="msg" d="M265 135 H438" marker-end="url(#seq-arrow)"/><text class="msg-label" x="352" y="127" text-anchor="middle">2. 调用</text><path class="msg" d="M445 185 H613" marker-end="url(#seq-arrow)"/><text class="msg-label" x="529" y="177" text-anchor="middle">3. 执行</text><path class="msg" d="M620 235 H272" marker-end="url(#seq-arrow)"/><text class="msg-label" x="445" y="227" text-anchor="middle">4. 返回</text></g></svg></div><figcaption>示意时序图。正式报告需替换为真实调用者、函数 / RPC 名称和异常分支。</figcaption></div>
-<p class="status" id="seq-status" aria-live="polite">步骤 0 / 4：尚未开始。</p><div class="card" id="seq-detail"><strong>步骤说明</strong><p>点击下一步或播放，查看当前动作与源码位置。</p></div>
-<h3>数据流动画</h3><p>[用真实数据结构替换节点标签，描述每个阶段的数据变化、队列、缓存、复制和持久化行为。]</p>
-<div class="controls"><button type="button" id="flow-play">播放</button><button type="button" id="flow-pause">暂停</button><button type="button" id="flow-step">下一步</button><button type="button" id="flow-reset">重置</button><label for="flow-speed">速度</label><select id="flow-speed"><option value="9000">慢</option><option value="6000" selected>正常</option><option value="3000">快</option></select></div>
-<div class="diagram"><div class="diagram-scroll"><svg id="flow-svg" viewBox="0 0 760 160" role="img" aria-label="数据从 Source 经 Parse、Queue、Process 到 Store"><path id="flow-path" class="flow-line" d="M75 78 H685"/><g id="flow-nodes"><rect class="flow-node" x="20" y="45" width="110" height="65" rx="8"/><text class="flow-label" x="75" y="82" text-anchor="middle">Source</text><rect class="flow-node" x="175" y="45" width="110" height="65" rx="8"/><text class="flow-label" x="230" y="82" text-anchor="middle">Parse</text><rect class="flow-node" x="330" y="45" width="110" height="65" rx="8"/><text class="flow-label" x="385" y="82" text-anchor="middle">Queue</text><rect class="flow-node" x="485" y="45" width="110" height="65" rx="8"/><text class="flow-label" x="540" y="82" text-anchor="middle">Process</text><rect class="flow-node" x="640" y="45" width="110" height="65" rx="8"/><text class="flow-label" x="695" y="82" text-anchor="middle">Store</text></g><circle id="flow-packet" class="packet" cx="75" cy="78" r="9"/></svg></div><figcaption>示意数据流。正式报告需标出真实对象、数据结构、处理函数和数据落点。</figcaption></div>
-<p class="status" id="flow-status" aria-live="polite">阶段 1 / 5：Source</p><div class="card" id="flow-detail"><strong>阶段说明</strong><p>数据进入系统。</p></div>
-</section>
-<section id="source"><h2>08 · Source Code Analysis</h2><div class="table-wrap"><table><thead><tr><th>路径 / 行号</th><th>函数 / 类型</th><th>职责</th><th>输入 → 输出</th><th>副作用 / 测试</th></tr></thead><tbody><tr><td><a href="[固定 Commit 源码链接]">path#Lx-Ly</a></td><td>[Function / Struct]</td><td>[职责]</td><td>[参数 / 返回]</td><td>[状态更新 / IO / 测试]</td></tr></tbody></table></div></section>
-<section id="api"><h2>09 · API / Protocol / Extension</h2><p>[API、RPC、序列化、版本协商、插件接口、扩展点和兼容策略。]</p></section>
-<section id="deployment"><h2>10 · Deployment &amp; Runtime</h2><p>[构建依赖、部署拓扑、进程启动、配置、健康检查、升级回滚、日志和观测。]</p></section>
-<section id="performance"><h2>11 · Performance &amp; Capacity</h2><p>[关键路径、CPU / 内存 / IO / 网络、并发、锁竞争、队列、缓存、扩展性和容量上限。]</p></section>
-<section id="security"><h2>12 · Security &amp; Isolation</h2><p>[威胁模型、信任边界、权限、隔离机制、攻击面和安全默认值。]</p></section>
-<section id="compatibility"><h2>13 · Compatibility &amp; Constraints</h2><div class="table-wrap"><table><thead><tr><th>维度</th><th>支持范围</th><th>约束 / 已知问题</th><th>证据</th></tr></thead><tbody><tr><td>OS / Kernel</td><td>[版本]</td><td>[限制]</td><td>[来源]</td></tr><tr><td>CPU / Architecture</td><td>[架构]</td><td>[限制]</td><td>[来源]</td></tr><tr><td>Runtime / Dependency</td><td>[版本]</td><td>[限制]</td><td>[来源]</td></tr><tr><td>API / Upgrade</td><td>[策略]</td><td>[Breaking Change]</td><td>[来源]</td></tr></tbody></table></div></section>
-<section id="evolution"><h2>14 · Version Evolution</h2><p>[重要版本、RFC / PR、架构变化、功能引入 / 废弃、Breaking Changes。区分已发布、已合并未发布、实验性和提案状态。]</p></section>
-<section id="comparison"><h2>15 · Comparative Analysis</h2><p>[只在存在真实替代方案时比较原理、架构、性能、隔离、扩展性、运维复杂度和生态成熟度；注明测试条件。]</p></section>
-<section id="evaluation"><h2>16 · Technical Evaluation</h2><div class="grid"><div class="card"><strong>优势</strong><p>[优势 + 证据]</p></div><div class="card"><strong>代价</strong><p>[复杂度 / 性能 / 运维成本]</p></div><div class="card"><strong>适用边界</strong><p>[适用场景和前提]</p></div><div class="card"><strong>未解决问题</strong><p>[风险、未知和假设]</p></div></div></section>
-<section id="lab"><h2>17 · Hands-on Lab</h2><p><strong>目标：</strong>[验证什么机制 / 结论]</p><p><strong>环境：</strong>[OS、Kernel、CPU、内存、设备和软件版本]</p><pre># 构建 / 安装
+<article class="report" data-report-doc>
+<section id="summary" data-chapter-title="00 · 核心结论"><h2>00 · Executive Summary</h2><p class="lead"><strong>一句话结论：</strong>[项目最重要的技术价值和本次分析判断。]</p><div class="grid"><div class="card"><strong>解决的问题</strong><p>[需求背景]</p></div><div class="card"><strong>核心机制</strong><p>[关键机制]</p></div><div class="card"><strong>关键收益</strong><p>[性能 / 隔离 / 扩展性收益]</p></div><div class="card"><strong>主要限制</strong><p>[版本 / 平台 / 资源 / 运维边界]</p></div></div><p><strong>结论标记：</strong>事实 [证据]；推导 [推理]；待验证 [假设]。</p></section>
+<section id="overview" data-chapter-title="01 · 项目定位"><h2>01 · Project Overview</h2><p>[项目定位、目标用户、典型场景、上下游生态。]</p><ul><li>问题：[问题陈述]</li><li>原方案不足：[限制]</li><li>非目标：[明确不处理的范围]</li></ul><p>仓库：[URL]；官方文档：[URL]；首次发布：[日期 / 未知]；维护状态：[事实 + 来源]。</p></section>
+<section id="requirements" data-chapter-title="02 · 需求与设计"><h2>02 · Requirements &amp; Design Rationale</h2><p>[需求来自 Issue / RFC / Proposal / 生产场景；说明旧方案不足、备选方案、最终设计和被放弃路线。]</p><div class="table-wrap"><table><thead><tr><th>需求来源</th><th>原有问题</th><th>设计决策</th><th>取舍 / 代价</th><th>实现证据</th></tr></thead><tbody><tr><td>[Issue / RFC]</td><td>[问题]</td><td>[方案]</td><td>[代价]</td><td><a href="[固定版本源码链接]">文件:行号</a></td></tr></tbody></table></div></section>
+<section id="architecture" data-chapter-title="03 · 整体架构"><h2>03 · Architecture</h2><p>[系统边界、外部参与者、控制面 / 数据面、模块职责。以下为占位示意，正式报告必须替换。]</p><figure class="diagram"><div class="diagram-scroll"><svg viewBox="0 0 700 190" role="img" aria-label="架构占位图"><rect x="20" y="60" width="120" height="65" rx="8" fill="#eaf2ee" stroke="#08766b"/><text x="80" y="98" text-anchor="middle" fill="#124a43">调用方</text><rect x="210" y="60" width="120" height="65" rx="8" fill="#eaf2ee" stroke="#08766b"/><text x="270" y="98" text-anchor="middle" fill="#124a43">接口层</text><rect x="400" y="20" width="120" height="65" rx="8" fill="#eaf2ee" stroke="#08766b"/><text x="460" y="58" text-anchor="middle" fill="#124a43">控制模块</text><rect x="400" y="110" width="120" height="65" rx="8" fill="#eaf2ee" stroke="#08766b"/><text x="460" y="148" text-anchor="middle" fill="#124a43">执行模块</text><rect x="590" y="60" width="100" height="65" rx="8" fill="#eaf2ee" stroke="#08766b"/><text x="640" y="98" text-anchor="middle" fill="#124a43">外部依赖</text><g stroke="#08766b" stroke-width="2" fill="none"><path d="M140 92 H205 M330 92 H365 V52 H395 M330 92 H365 V142 H395 M520 52 H555 V92 H585 M520 142 H555 V92"/></g></svg></div><figcaption>占位图，非项目事实。替换为真实组件、接口、依赖和来源。</figcaption></figure><div class="table-wrap"><table><thead><tr><th>组件</th><th>职责</th><th>输入 / 输出</th><th>关键接口 / 源码</th></tr></thead><tbody><tr><td>[组件]</td><td>[职责]</td><td>[输入 → 输出]</td><td>[文件 / 类型 / 行号]</td></tr></tbody></table></div></section>
+<section id="concepts" data-chapter-title="04 · 核心概念"><h2>04 · Core Concepts</h2><p>[核心术语、资源抽象、接口和协议；区分项目定义与分析术语。]</p></section>
+<section id="data-model" data-chapter-title="05 · 数据模型"><h2>05 · Data Model &amp; Lifecycle</h2><p>[核心对象字段、关系、状态、所有权、持久化位置和生命周期。]</p><div class="table-wrap"><table><thead><tr><th>对象</th><th>创建者</th><th>状态</th><th>所有者</th><th>销毁 / 回收者</th><th>源码</th></tr></thead><tbody><tr><td>[对象]</td><td>[组件]</td><td>[状态]</td><td>[Owner]</td><td>[组件]</td><td>[链接]</td></tr></tbody></table></div></section>
+<section id="mechanisms" data-chapter-title="06 · 核心机制"><h2>06 · Core Mechanisms</h2><p>每个机制按：设计目标 → 原理 → 关键抽象 → 组件职责 → 实现步骤 → 数据变化 → 设计取舍 → 限制。</p><ol><li>触发条件：[条件]</li><li>关键决策：[决策点]</li><li>实现方式：[函数 / 算法 / 内核机制]</li><li>产生效果：[状态 / 数据 / 资源变化]</li><li>边界：[限制和失败条件]</li></ol></section>
+<section id="execution" data-chapter-title="07 · 执行链路"><h2>07 · 核心执行时序</h2><p>替换参与者、消息、输入、输出和异常分支。每步填写固定源码地址；没有代码时写设计文档。</p><div data-report-diagram><script type="application/json">{"kind":"sequence","title":"模板示例 · 请求调用链","legend":"演示数据，不代表任何项目。箭头为调用方向；正式报告须补异常分支与固定源码。","nodes":["客户端","API","控制器","执行器"],"steps":[{"from":0,"to":1,"label":"请求","detail":"记录参数、身份和触发条件。"},{"from":1,"to":2,"label":"校验后转交","detail":"注明请求解析和失败返回。"},{"from":2,"to":3,"label":"派发执行","detail":"记录同步或异步、超时与重试的边界。"},{"from":3,"to":1,"label":"结果 / 事件","detail":"注明状态写回、确认与清理。"}]}</script><div class="rd-fallback"><p><strong>模板示例 · 请求调用链</strong>。演示数据，不代表任何项目。箭头为调用方向；正式报告须补异常分支与固定源码。</p><ol><li>请求：记录参数、身份和触发条件。</li><li>校验后转交：注明请求解析和失败返回。</li><li>派发执行：记录同步或异步、超时与重试的边界。</li><li>结果 / 事件：注明状态写回、确认与清理。</li></ol></div></div></section><section id="template-data-flow" data-chapter-title="数据流示例"><h2>数据流与持久化</h2><p>追踪真实数据如何变化，并标清队列、缓存和落盘边界。</p><div data-report-diagram><script type="application/json">{"kind":"flow","title":"模板示例 · 数据形态变化","legend":"演示数据。正式报告需注明哪些阶段发生复制、缓存、排队或持久化。","nodes":["数据源","解析","队列","处理","持久化"],"steps":[{"label":"接收","detail":"记录原始数据结构、大小和来源。"},{"label":"校验","detail":"区分原始输入和规范化对象。"},{"label":"排队","detail":"说明缓存、丢弃、背压和重试。"},{"label":"处理","detail":"关联关键算法和数据变化。"},{"label":"提交","detail":"注明提交与响应的先后，以及失败恢复。"}]}</script><div class="rd-fallback"><p><strong>模板示例 · 数据形态变化</strong>。演示数据。正式报告需注明哪些阶段发生复制、缓存、排队或持久化。</p><ol><li>接收：记录原始数据结构、大小和来源。</li><li>校验：区分原始输入和规范化对象。</li><li>排队：说明缓存、丢弃、背压和重试。</li><li>处理：关联关键算法和数据变化。</li><li>提交：注明提交与响应的先后，以及失败恢复。</li></ol></div></div></section>
+<section id="source" data-chapter-title="08 · 源码分析"><h2>08 · Source Code Analysis</h2><div class="table-wrap"><table><thead><tr><th>路径 / 行号</th><th>函数 / 类型</th><th>职责</th><th>输入 → 输出</th><th>副作用 / 测试</th></tr></thead><tbody><tr><td><a href="[固定 Commit 源码链接]">path#Lx-Ly</a></td><td>[Function / Struct]</td><td>[职责]</td><td>[参数 / 返回]</td><td>[状态更新 / IO / 测试]</td></tr></tbody></table></div></section>
+<section id="api" data-chapter-title="09 · API 与协议"><h2>09 · API / Protocol / Extension</h2><p>[API、RPC、序列化、版本协商、插件接口、扩展点和兼容策略。]</p></section>
+<section id="deployment" data-chapter-title="10 · 部署运行"><h2>10 · Deployment &amp; Runtime</h2><p>[构建依赖、部署拓扑、进程启动、配置、健康检查、升级回滚、日志和观测。]</p></section>
+<section id="performance" data-chapter-title="11 · 性能容量"><h2>11 · Performance &amp; Capacity</h2><p>[关键路径、CPU / 内存 / IO / 网络、并发、锁竞争、队列、缓存、扩展性和容量上限。]</p></section>
+<section id="security" data-chapter-title="12 · 安全隔离"><h2>12 · Security &amp; Isolation</h2><p>[威胁模型、信任边界、权限、隔离机制、攻击面和安全默认值。]</p></section>
+<section id="compatibility" data-chapter-title="13 · 兼容限制"><h2>13 · Compatibility &amp; Constraints</h2><div class="table-wrap"><table><thead><tr><th>维度</th><th>支持范围</th><th>约束 / 已知问题</th><th>证据</th></tr></thead><tbody><tr><td>OS / Kernel</td><td>[版本]</td><td>[限制]</td><td>[来源]</td></tr><tr><td>CPU / Architecture</td><td>[架构]</td><td>[限制]</td><td>[来源]</td></tr><tr><td>Runtime / Dependency</td><td>[版本]</td><td>[限制]</td><td>[来源]</td></tr><tr><td>API / Upgrade</td><td>[策略]</td><td>[Breaking Change]</td><td>[来源]</td></tr></tbody></table></div></section>
+<section id="evolution" data-chapter-title="14 · 版本演进"><h2>14 · Version Evolution</h2><p>[重要版本、RFC / PR、架构变化、功能引入 / 废弃、Breaking Changes。区分已发布、已合并未发布、实验性和提案状态。]</p></section>
+<section id="comparison" data-chapter-title="15 · 横向对比"><h2>15 · Comparative Analysis</h2><p>[只在存在真实替代方案时比较原理、架构、性能、隔离、扩展性、运维复杂度和生态成熟度；注明测试条件。]</p></section>
+<section id="evaluation" data-chapter-title="16 · 技术评价"><h2>16 · Technical Evaluation</h2><div class="grid"><div class="card"><strong>优势</strong><p>[优势 + 证据]</p></div><div class="card"><strong>代价</strong><p>[复杂度 / 性能 / 运维成本]</p></div><div class="card"><strong>适用边界</strong><p>[适用场景和前提]</p></div><div class="card"><strong>未解决问题</strong><p>[风险、未知和假设]</p></div></div></section>
+<section id="lab" data-chapter-title="17 · 实验验证"><h2>17 · Hands-on Lab</h2><p><strong>目标：</strong>[验证什么机制 / 结论]</p><p><strong>环境：</strong>[OS、Kernel、CPU、内存、设备和软件版本]</p><pre># 构建 / 安装
 [命令]
 
 # 运行
@@ -57,65 +72,88 @@ footer{margin-top:1rem;color:var(--muted);font-size:.88rem}@media(max-width:850p
 
 # 验证
 [命令或观测指标]</pre><p><strong>预期：</strong>[结果]；<strong>实际：</strong>[实测 / 未实测]；<strong>偏差：</strong>[解释]。</p></section>
-<section id="references"><h2>18 · References &amp; Evidence</h2><ol><li>[官方文档 / 设计提案 / Issue / PR，注明日期和版本]</li><li>[固定 Commit 源码链接，包含文件和行号]</li><li>[测试、Benchmark、实验数据和运行环境]</li></ol></section>
-<section id="quality"><h2>质量门禁</h2><ul class="checklist"><li><label><input type="checkbox">版本、Commit、分析日期和范围已填写。</label></li><li><label><input type="checkbox">需求来源、设计决策和实现位置可追溯。</label></li><li><label><input type="checkbox">架构图、时序图、数据流图已替换为真实内容。</label></li><li><label><input type="checkbox">至少一条关键调用链追踪到函数和行号。</label></li><li><label><input type="checkbox">正常、异常和资源回收路径已分析。</label></li><li><label><input type="checkbox">事实、推导和假设明确区分。</label></li><li><label><input type="checkbox">性能、安全、兼容性和限制已分析或标记未知。</label></li><li><label><input type="checkbox">实验可复现，未运行内容明确标注未实测。</label></li><li><label><input type="checkbox">移动端可读、图可缩放、无外部依赖阻断。</label></li></ul></section>
+<section id="references" data-chapter-title="18 · 参考资料"><h2>18 · References &amp; Evidence</h2><ol><li>[官方文档 / 设计提案 / Issue / PR，注明日期和版本]</li><li>[固定 Commit 源码链接，包含文件和行号]</li><li>[测试、Benchmark、实验数据和运行环境]</li></ol></section>
+<section id="quality" data-chapter-title="质量检查"><h2>质量门禁</h2><ul class="checklist"><li><label><input type="checkbox">版本、Commit、分析日期和范围已填写。</label></li><li><label><input type="checkbox">需求来源、设计决策和实现位置可追溯。</label></li><li><label><input type="checkbox">架构图、时序图、数据流图已替换为真实内容。</label></li><li><label><input type="checkbox">至少一条关键调用链追踪到函数和行号。</label></li><li><label><input type="checkbox">正常、异常和资源回收路径已分析。</label></li><li><label><input type="checkbox">事实、推导和假设明确区分。</label></li><li><label><input type="checkbox">性能、安全、兼容性和限制已分析或标记未知。</label></li><li><label><input type="checkbox">实验可复现，未运行内容明确标注未实测。</label></li><li><label><input type="checkbox">移动端可读、图可缩放、无外部依赖阻断。</label></li></ul></section>
 <p class="note"><strong>使用说明：</strong>复制本文件作为项目报告，替换所有方括号占位符；删除不适用章节并说明原因。演示图不是项目事实，必须替换或明确保留为通用示例。源码链接应固定到报告记录的 Commit SHA。</p>
-</article></div><footer>报告模板 v1.0 · 独立 HTML · 内嵌 SVG + 原生 JavaScript · 无外部 CDN / 框架依赖</footer></main>
-<script>
-(function(){
+</article></div><footer>报告模板 v1.1 · 分章阅读与独立内容窗 · SVG 交互与离线文字回退</footer></main>
+<script>(() => {
 "use strict";
-const seq=[
-{title:"1. Client 发起请求",detail:"入口：客户端调用项目公开 API。记录请求类型、关键参数、身份上下文和触发条件。源码：[client / SDK 入口]"},
-{title:"2. API 接收并校验",detail:"接口层解析请求、校验参数和权限，生成内部请求对象。源码：[API handler / validation]"},
-{title:"3. Controller 做出决策",detail:"控制模块查询状态、选择执行路径并调用运行时。说明同步 / 异步边界。源码：[controller / scheduler]"},
-{title:"4. Runtime 执行并返回",detail:"执行模块完成实际操作，返回结果或事件；补充失败、超时和资源清理路径。源码：[runtime / worker]"}
-];
-let si=-1,st=null;
-const seqLines=Array.from(document.querySelectorAll("#seq-messages .msg"));
-const seqStatus=document.getElementById("seq-status"),seqDetail=document.getElementById("seq-detail"),seqSpeed=document.getElementById("seq-speed");
-function renderSeq(){
-seqLines.forEach((line,i)=>line.classList.toggle("active",i===si));
-if(si<0){seqStatus.textContent="步骤 0 / 4：尚未开始。";seqDetail.innerHTML="<strong>步骤说明</strong><p>点击下一步或播放，查看当前调用。</p>";return;}
-seqStatus.textContent="步骤 "+(si+1)+" / 4："+seq[si].title;seqDetail.innerHTML="<strong>"+seq[si].title+"</strong><p>"+seq[si].detail+"</p>";
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const button=(label)=>{const n=el("button","",label);n.type="button";return n;};
+const doc=document.querySelector("[data-report-doc]");
+if(doc){
+ const pages=[...doc.children].filter(n=>n.tagName==="SECTION"&&n.id);
+ const original=document.querySelector("[data-report-original-nav]");
+ if(pages.length){
+ const shell=el("div","rd-shell"),side=el("aside","rd-sidebar"),menu=el("nav","rd-menu"),pane=el("div","rd-pane"),bar=el("div","rd-bar"),pager=el("div","rd-pager"),position=el("span","rd-position");
+ const label=el("label","","章节"),select=el("select"),toggle=button("展开全文"),prev=button("← 上一章"),next=button("下一章 →");
+ let all=false,current=0;
+ doc.before(shell); shell.append(side,pane); side.append(el("strong","","报告目录"),menu);menu.setAttribute("aria-label","报告章节");
+ label.append(select);bar.append(position,label,toggle);pane.append(bar,doc,pager);pager.append(prev,next);doc.classList.add("rd-doc");
+ const labels=pages.map(p=>p.dataset.chapterTitle||p.querySelector("h2")?.textContent||p.id);
+ const links=pages.map((p,i)=>{const l=el("a","",labels[i]);l.href="#"+p.id;menu.append(l);const o=el("option","",labels[i]);o.value=p.id;select.append(o);return l;});
+ if(original){original.classList.add("rd-original");original.hidden=true;}
+ document.documentElement.classList.add("rd-ready");
+ function readHash(){
+   try{return decodeURIComponent(location.hash.slice(1));}catch{return "";}
+ }
+ function render(scroll=true){
+   const target=document.getElementById(readHash());
+   const wanted=target?pages.findIndex(p=>p===target||p.contains(target)):-1;
+   if(wanted>=0)current=wanted;else if(!location.hash)current=0;
+   pages.forEach((p,i)=>{p.hidden=!all&&i!==current;});
+   links.forEach((l,i)=>i===current?l.setAttribute("aria-current","true"):l.removeAttribute("aria-current"));
+   select.value=pages[current].id;position.textContent=(current+1)+" / "+pages.length+" · "+labels[current];
+   prev.disabled=current===0;next.disabled=current===pages.length-1;toggle.textContent=all?"分章阅读":"展开全文";toggle.setAttribute("aria-pressed",String(all));shell.classList.toggle("rd-all",all);
+   if(scroll)requestAnimationFrame(()=>{
+     if(target&&target!==pages[current]&&!target.closest("[hidden]"))target.scrollIntoView({block:"start",behavior:"instant"});
+     else {doc.scrollTop=0;if(location.hash)shell.scrollIntoView({block:"start",behavior:"instant"});}
+   });
+   document.dispatchEvent(new Event("report-chapter-change"));
+ }
+ function go(i){if(pages[i]){const dest="#"+pages[i].id;if(location.hash===dest)render();else location.hash=dest;}}
+ select.addEventListener("change",()=>go(pages.findIndex(p=>p.id===select.value)));
+ prev.addEventListener("click",()=>go(current-1));next.addEventListener("click",()=>go(current+1));
+ toggle.addEventListener("click",()=>{all=!all;render(false);});window.addEventListener("hashchange",()=>render());render(Boolean(location.hash));
+ }
 }
-function stopSeq(){if(st){clearInterval(st);st=null;}}
-function advanceSeq(){if(si<seq.length-1){si++;renderSeq();}else{stopSeq();}}
-document.getElementById("seq-play").addEventListener("click",function(){if(st)return;if(si>=seq.length-1)si=-1;advanceSeq();st=setInterval(advanceSeq,Number(seqSpeed.value));});
-document.getElementById("seq-pause").addEventListener("click",stopSeq);
-document.getElementById("seq-prev").addEventListener("click",function(){stopSeq();si=Math.max(-1,si-1);renderSeq();});
-document.getElementById("seq-next").addEventListener("click",function(){stopSeq();advanceSeq();});
-document.getElementById("seq-reset").addEventListener("click",function(){stopSeq();si=-1;renderSeq();});
-seqSpeed.addEventListener("change",function(){if(st){stopSeq();document.getElementById("seq-play").click();}});
-renderSeq();
-
-const flowPath=document.getElementById("flow-path"),packet=document.getElementById("flow-packet");
-const flowNodes=Array.from(document.querySelectorAll("#flow-nodes .flow-node"));
-const flowStatus=document.getElementById("flow-status"),flowDetail=document.getElementById("flow-detail"),flowSpeed=document.getElementById("flow-speed");
-const flowSteps=[
-{title:"1. Source",detail:"数据从上游接口进入。记录原始数据结构、大小、来源和触发条件。"},
-{title:"2. Parse",detail:"解析 / 校验阶段可能创建新对象、规范化字段或拒绝非法输入。"},
-{title:"3. Queue",detail:"队列可能引入缓冲、排队延迟、背压和重试语义。"},
-{title:"4. Process",detail:"核心处理阶段改变数据内容或状态；关联真实函数和算法。"},
-{title:"5. Store",detail:"结果写入存储或下游系统；记录持久化、确认和失败处理。"}
-];
-let progress=0,frame=null,last=0,paused=true;
-const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-function drawFlow(){
-const length=flowPath.getTotalLength(),point=flowPath.getPointAtLength(length*progress);
-packet.setAttribute("cx",point.x);packet.setAttribute("cy",point.y);
-const index=Math.min(flowSteps.length-1,Math.floor(progress*flowSteps.length));
-flowNodes.forEach((node,i)=>node.classList.toggle("active",i===index));
-flowStatus.textContent="阶段 "+(index+1)+" / 5："+flowSteps[index].title;
-flowDetail.innerHTML="<strong>"+flowSteps[index].title+"</strong><p>"+flowSteps[index].detail+"</p>";
+const svgNS="http://www.w3.org/2000/svg";
+const svgEl=(tag,attrs,content)=>{const n=document.createElementNS(svgNS,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,v));if(content!==undefined)n.textContent=content;return n;};
+const text=(x,y,s,extra)=>svgEl("text",{x,y,"text-anchor":"middle","font-size":"13",...extra},s);
+for(const slot of document.querySelectorAll("[data-report-diagram]")){
+ const input=slot.querySelector("script[type='application/json']");if(!input)continue;
+ let d;try{d=JSON.parse(input.textContent);}catch{continue;}
+ if(!d.steps?.length||!d.nodes?.length)continue;
+ const fig=el("figure","rd-chart"),head=el("div","rd-chart-head"),scroll=el("div","rd-scroll"),cmd=el("div","rd-commands"),info=el("div","rd-inspector"), counter=el("small"),caption=el("p"),ref=el("a");
+ head.append(el("h4","",d.title),el("p","",d.legend));fig.append(head,scroll,cmd,info);slot.append(fig);const fallback=slot.querySelector(".rd-fallback");if(fallback)fallback.hidden=true;
+ const isSeq=d.kind==="sequence",width=720,height=isSeq?92+d.steps.length*44:160,pad=isSeq?98:78;
+ const svg=svgEl("svg",{viewBox:"0 0 "+width+" "+height,role:"img","aria-label":d.title});
+ scroll.append(svg);
+ const x=i=>pad+i*(width-2*pad)/Math.max(1,d.nodes.length-1);
+ const groups=[];
+ if(isSeq){
+  d.nodes.forEach((node,i)=>{svg.append(svgEl("line",{x1:x(i),x2:x(i),y1:53,y2:height-12,class:"rd-life"}),svgEl("rect",{x:x(i)-61,y:13,width:122,height:40,rx:9,class:"rd-actor"}),text(x(i),38,node,{"font-weight":"700"}));});
+  d.steps.forEach((step,i)=>{const y=85+i*44,a=x(step.from),b=x(step.to),g=svgEl("g",{class:"rd-step"}),dir=Math.sign(b-a);g.append(svgEl("rect",{x:12,y:y-22,width:696,height:40,rx:8,class:"rd-row"}));
+  if(dir){g.append(svgEl("line",{x1:a,x2:b-dir*6,y1:y+5,y2:y+5,class:"rd-wire"}),svgEl("polygon",{points:b+","+(y+5)+" "+(b-dir*8)+","+(y+1)+" "+(b-dir*8)+","+(y+9),class:"rd-arrowhead"}));}
+  else{g.append(svgEl("path",{d:"M"+a+" "+(y+2)+" h27 v12 h-20",class:"rd-wire"}),svgEl("polygon",{points:a+","+(y+14)+" "+(a+8)+","+(y+10)+" "+(a+8)+","+(y+18),class:"rd-arrowhead"}));}
+  g.append(text(dir?(a+b)/2:a,y-5,step.label,{"font-size":"12","font-weight":"700"}));svg.append(g);groups.push(g);});
+ }else{
+  svg.append(svgEl("line",{x1:x(0),x2:x(d.nodes.length-1),y1:75,y2:75,class:"rd-wire"}));
+  d.nodes.forEach((node,i)=>{const g=svgEl("g",{class:"rd-step"});g.append(text(x(i),32,String(i+1),{"font-size":"11"}),svgEl("rect",{x:x(i)-57,y:53,width:114,height:44,rx:10,class:"rd-actor"}),text(x(i),80,node,{"font-size":"12","font-weight":"700"}));svg.append(g);groups.push(g);
+  if(i<d.nodes.length-1){const m=(x(i)+x(i+1))/2;svg.append(svgEl("polygon",{points:(m+5)+",75 "+(m-3)+",71 "+(m-3)+",79",class:"rd-arrowhead"}));}});
+ }
+ const dot=isSeq?null:svgEl("circle",{cx:0,cy:121,r:7,class:"rd-dot"});if(dot)svg.append(dot);
+ const play=button("播放"),pause=button("暂停"),prev=button("上一步"),next=button("下一步"),reset=button("重置"),speed=el("select"), speedLabel=el("label","","速度");
+ play.dataset.op="play";for(const [v,n] of [[2500,"慢"],[1500,"正常"],[800,"快"]]){const o=el("option","",n);o.value=String(v);speed.append(o);}speed.value="1500";speedLabel.append(speed);cmd.append(play,pause,prev,next,reset,speedLabel);
+ info.setAttribute("aria-live","polite");info.append(counter,caption,ref);
+ const alt=el("details"),altList=el("ol");alt.append(el("summary","","查看完整文字说明"),altList);for(const step of d.steps){const row=el("li","",step.label+"："+step.detail);if(step.href){const a=el("a",""," 源码");a.href=step.href;row.append(a);}altList.append(row);}fig.append(alt);
+ let i=0,timer=null;
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function sync(){play.disabled=reduced||timer!==null;pause.disabled=timer===null;prev.disabled=i===0;next.disabled=i>=d.steps.length-1;}
+ function show(index){i=Math.max(0,Math.min(index,d.steps.length-1));const s=d.steps[i];groups.forEach((g,j)=>g.classList.toggle("is-active",j===i));if(dot)dot.style.transform="translateX("+x(i)+"px)";counter.textContent="步骤 "+(i+1)+" / "+d.steps.length+" · "+s.label;caption.textContent=s.detail;ref.hidden=!s.href;if(s.href){ref.href=s.href;ref.textContent="查看固定版本源码 →";}sync();}
+ function stop(){if(timer!==null)clearInterval(timer);timer=null;sync();}
+ function start(){if(reduced||timer!==null)return;if(i===d.steps.length-1)show(0);timer=setInterval(()=>{show(i+1);if(i===d.steps.length-1)stop();},Number(speed.value));sync();}
+ play.onclick=start;pause.onclick=stop;prev.onclick=()=>{stop();show(i-1);};next.onclick=()=>{stop();show(i+1);};reset.onclick=()=>{stop();show(0);};speed.onchange=()=>{if(timer!==null){stop();start();}};
+ document.addEventListener("report-chapter-change",()=>{if(fig.closest("[hidden]"))stop();});if(reduced)play.title="系统启用减少动态效果，请使用逐步按钮。";show(0);
 }
-function stopFlow(){paused=true;if(frame)cancelAnimationFrame(frame);frame=null;}
-function tick(now){if(paused)return;if(!last)last=now;progress+=(now-last)/Number(flowSpeed.value);last=now;if(progress>=1){progress=1;drawFlow();stopFlow();return;}drawFlow();frame=requestAnimationFrame(tick);}
-function startFlow(){if(reduced){progress=Math.min(1,progress+.2);drawFlow();return;}if(progress>=1)progress=0;paused=false;last=0;frame=requestAnimationFrame(tick);}
-document.getElementById("flow-play").addEventListener("click",startFlow);
-document.getElementById("flow-pause").addEventListener("click",stopFlow);
-document.getElementById("flow-step").addEventListener("click",function(){stopFlow();progress=Math.min(1,progress+.2);drawFlow();});
-document.getElementById("flow-reset").addEventListener("click",function(){stopFlow();progress=0;drawFlow();});
-flowSpeed.addEventListener("change",function(){if(!paused){stopFlow();startFlow();}});
-drawFlow();
-})();
-</script></body></html>
+})();</script></body></html>
