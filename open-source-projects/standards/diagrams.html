@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="UML、架构图与动态图规范 · Open Source Analysis Standard v1.0"><title>UML、架构图与动态图规范 · 开源项目分析标准</title><style>
+:root{color-scheme:light dark;--bg:#f3f6f3;--paper:#fff;--ink:#18312e;--muted:#536a65;--line:#cfddd7;--soft:#eaf2ee;--accent:#08766b;--deep:#124a43;--hero:#123d37}
+@media(prefers-color-scheme:dark){:root{--bg:#101b1a;--paper:#172624;--ink:#e5f0ed;--muted:#b1c6c0;--line:#3a514b;--soft:#20332f;--accent:#75d4c4;--deep:#a5e6da;--hero:#102f2b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}
+.wrap{width:min(1100px,calc(100% - 32px));margin:auto}.hero{background:var(--hero);color:white;padding:clamp(28px,6vw,64px) 0;border-bottom:4px solid #329b8d}.kicker{font-size:.8rem;letter-spacing:.12em;font-weight:800;color:#a9d9ce}.hero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.15;margin:.35em 0}.intro{max-width:52rem;color:#d7ebe5;font-size:1.05rem}.meta{font-size:.88rem;color:#b7d6ce}
+main{padding:26px 0 50px}article{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,38px);overflow-wrap:anywhere}h2{font-size:clamp(1.3rem,3vw,1.8rem);color:var(--deep);line-height:1.3;margin:2.1rem 0 .75rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}h2:first-child{margin-top:0}h3{font-size:1.12rem;color:var(--deep);margin:1.3rem 0 .4rem}p{margin:.65rem 0}li{margin:.3rem 0}.muted{color:var(--muted)}.lead,.note{background:var(--soft);border-left:4px solid var(--accent);padding:.8rem 1rem;border-radius:5px;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;background:var(--paper);min-width:0}.card p{color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:.05rem .5rem;font-size:.78rem;font-weight:750}.tag.required{background:var(--soft);color:var(--deep)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px;margin:1rem 0}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:.6rem .75rem;border-bottom:1px solid var(--line)}thead{background:var(--soft)}tbody tr:last-child>*{border-bottom:0}th{color:var(--deep)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}.step{border:1px solid var(--line);background:var(--soft);padding:.8rem;border-radius:9px}.step strong{display:block;color:var(--deep)}
+.link-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.link-card{display:block;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:.85rem 1rem;text-decoration:none}.link-card strong{display:block;color:var(--deep)}.link-card span{font-size:.9rem;color:var(--muted)}
+.checklist{list-style:none;padding:0}.checklist li{border-bottom:1px dashed var(--line);padding:.3rem 0}.checklist li:before{content:"□";color:var(--accent);font-weight:800;margin-right:.55rem}
+footer{padding:0 0 1.5rem;color:var(--muted);font-size:.88rem}.breadcrumb{margin:0 0 1rem;font-size:.9rem;color:var(--muted)}
+@media(max-width:720px){.grid.three,.steps{grid-template-columns:1fr 1fr}}@media(max-width:560px){.grid,.grid.three,.steps,.link-grid{grid-template-columns:1fr}article{padding:16px}table{min-width:580px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{body{background:white;color:#111}.hero{background:white;color:#111;padding:1rem 0}.intro,.meta,.kicker{color:#333}article{border:0;padding:0}.card,.step,.lead,.note{background:white}footer{display:none}}
+</style></head>
+<body><header class="hero"><div class="wrap"><p class="kicker">DIAGRAM & INTERACTIVE VISUALIZATION STANDARD</p><h1>UML、架构图与动态图规范</h1><p class="intro">图不是装饰，而是解释结构、交互、状态和数据移动的证据。统一静态 UML、数据流和可操作的 SVG 动画。</p><p class="meta">Open Source Analysis Standard v1.0 · shows · 2026-12-11</p></div></header>
+<main class="wrap"><p class="breadcrumb"><a href="../index.html">开源项目分析</a> / <a href="index.html">分析标准</a></p><article>
+<p class="lead"><strong>核心原则：</strong>先明确图要回答的问题，再选择 UML / DFD / SVG。每个项目不必画完整 UML 套件；至少画清系统结构、关键时序和核心数据流。</p>
+<h2>1. 图形交付矩阵</h2><div class="table-wrap"><table><thead><tr><th>图形</th><th>要求</th><th>回答的问题</th><th>内容</th></tr></thead><tbody>
+<tr><td>系统上下文图</td><td><span class="tag required">必选</span></td><td>项目在生态中的位置？</td><td>用户、外部系统、上下游依赖、信任边界。</td></tr>
+<tr><td>组件架构图</td><td><span class="tag required">必选</span></td><td>内部模块如何协作？</td><td>组件职责、接口、依赖方向、控制面 / 数据面。</td></tr>
+<tr><td>部署图</td><td><span class="tag">条件必选</span></td><td>系统实际运行在哪里？</td><td>进程、容器、节点、网络、外部依赖。</td></tr>
+<tr><td>核心时序图</td><td><span class="tag required">必选</span></td><td>一个请求如何执行？</td><td>参与者、消息、返回、异步、异常和超时。</td></tr>
+<tr><td>核心数据流图</td><td><span class="tag required">必选</span></td><td>数据经过哪里、如何变化？</td><td>数据源、转换、队列、缓存、复制、持久化。</td></tr>
+<tr><td>状态机图</td><td><span class="tag">条件必选</span></td><td>对象如何创建、运行和销毁？</td><td>状态、事件、守卫条件、动作和终态。</td></tr>
+<tr><td>活动图 / 流程图</td><td><span class="tag">推荐</span></td><td>复杂逻辑有哪些分支？</td><td>步骤、条件、循环、并行和合流。</td></tr>
+<tr><td>类图 / 对象关系图</td><td><span class="tag">按需</span></td><td>核心类型如何组织？</td><td>类、结构体、接口、组合、继承、引用。</td></tr>
+<tr><td>ER / 持久化模型图</td><td><span class="tag">按需</span></td><td>数据如何存储？</td><td>实体、关系、索引、约束、事务边界。</td></tr>
+<tr><td>模块依赖 / 调用图</td><td><span class="tag">推荐</span></td><td>源码如何关联？</td><td>包、模块、函数调用和接口实现。</td></tr>
+<tr><td>控制循环 / 资源流图</td><td><span class="tag">按需</span></td><td>如何对齐期望状态、分配和回收资源？</td><td>Observe、Diff、Reconcile、申请、绑定、释放。</td></tr>
+</tbody></table></div>
+<h2>2. 四种流分开表达</h2><div class="grid">
+<div class="card"><h3>控制流 · Control Flow</h3><p>谁触发谁、下一步由谁决定、条件分支在哪里。</p></div>
+<div class="card"><h3>数据流 · Data Flow</h3><p>数据从哪里来、如何转换、何时复制 / 缓存 / 序列化。</p></div>
+<div class="card"><h3>资源流 · Resource Flow</h3><p>资源由谁申请、分配、绑定、使用、抢占和回收。</p></div>
+<div class="card"><h3>事件流 · Event Flow</h3><p>谁发布、谁订阅、是否异步、顺序保证和重复投递处理。</p></div>
+</div>
+<p class="note">可以在一张图叠加多种流，但必须用线型和图例区分。不要用一条箭头同时表示 RPC 调用、数据传输和资源所有权。</p>
+<h2>3. 动态图标准能力</h2><div class="grid three">
+<div class="card"><h3>时序动画</h3><p>逐步高亮参与者、调用箭头、返回和异步任务；步骤关联源码。</p></div>
+<div class="card"><h3>数据流动画</h3><p>数据沿路径移动；节点显示处理前后数据形态、缓存 / 队列和复制。</p></div>
+<div class="card"><h3>状态机动画</h3><p>触发事件、展示状态迁移条件、动作、异常状态和资源清理。</p></div>
+<div class="card"><h3>控制循环动画</h3><p>展示期望状态与实际状态差异、Diff、Reconcile 和再次观察。</p></div>
+<div class="card"><h3>故障恢复动画</h3><p>展示超时、失败、重试、回滚、切换和恢复。</p></div>
+<div class="card"><h3>资源生命周期动画</h3><p>展示申请、分配、绑定、使用、抢占、解绑和回收。</p></div>
+</div>
+<h2>4. 动态图必须包含的字段</h2><div class="table-wrap"><table><thead><tr><th>字段</th><th>要求</th></tr></thead><tbody>
+<tr><td>步骤 / 时间顺序</td><td>明确先后；并行分支不能错误简化成串行。</td></tr><tr><td>参与者 / 节点</td><td>与架构图和真实源码命名一致。</td></tr><tr><td>动作 / 消息</td><td>明确调用、事件、数据转换或资源变更。</td></tr><tr><td>输入 / 输出</td><td>标明关键参数、对象、数据结构或状态变化。</td></tr><tr><td>异常分支</td><td>超时、失败、重试、回滚和资源回收按真实机制呈现。</td></tr><tr><td>源码锚点</td><td>链接固定 Commit 的源码文件和行号；无直接代码时链接设计文档。</td></tr><tr><td>解释文本</td><td>当前步骤有解释、前置条件和结果。</td></tr>
+</tbody></table></div>
+<h2>5. 交互控件规范</h2><ul><li>播放 / 暂停：完整演示，暂停保留当前步骤。</li><li>上一步 / 下一步 / 重置：支持离散步进。</li><li>速度控制：慢速、正常、快速。</li><li>分支切换：按需选择正常、失败、重试路径。</li><li>步骤详情：显示动作、数据变化、组件和源码链接。</li><li>移动端：横向滚动或纵向重排，不截断图例。</li><li>无障碍：控件有可访问名称，提供等价文字步骤，尊重减少动态效果设置。</li></ul>
+<h2>6. 静态图规范与工具</h2><ul><li>优先 SVG，保留 SVG / PlantUML / Mermaid 源文本。</li><li>箭头有明确语义；颜色、线型和边界配图例。</li><li>区分项目原图、基于源码重绘、分析推导图，并标注来源。</li><li>图注说明“这张图回答什么问题”，正文解释关键路径。</li><li>PlantUML 适合时序 / 类 / 组件 / 部署 / 状态图；Mermaid 适合流程图；原生 SVG 适合精确布局和动画。</li><li>不要依赖在线渲染服务或外部 CDN 才能阅读。</li></ul>
+<h2>7. 动态图质量检查</h2><ul class="checklist"><li>步骤与真实执行顺序一致。</li><li>组件命名与源码一致。</li><li>数据流显示关键数据形态变化，而不只是移动小圆点。</li><li>异步、并发、重试和错误分支未被错误简化。</li><li>每一步有解释，关键步骤有源码锚点。</li><li>播放、暂停、步进、重置和速度控制有效。</li><li>无 JavaScript 时仍有静态图和文字步骤。</li><li>移动端、键盘和减少动态效果设置可用。</li></ul>
+<p class="note"><strong>基线：</strong>每份项目报告至少一张核心时序图和一张核心数据流图。其他图按机制复杂度增加，不以数量作为质量指标。</p>
+</article></main><footer class="wrap">shows · Open Source Analysis Standard v1.0 · 独立 HTML，可在 GitHub Pages 阅读</footer></body></html>
