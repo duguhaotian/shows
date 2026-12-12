@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenAI Cookbook：Agent 交接，转的是下一步的控制权</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.diagram{margin:1em 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.diagram ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}.diagram li{position:relative;margin:0;padding:.65rem;background:white;border:1px solid #bdcfca;border-radius:6px}.diagram .arrow{color:var(--accent);font-weight:700;position:absolute;right:-1.25rem;top:50%;transform:translateY(-50%)}.diagram .arrow-down{display:none}.diagram figcaption{margin-top:.75rem;font-size:.9rem;color:var(--muted)}@media(max-width:620px){.diagram ol{grid-template-columns:1fr}.diagram .arrow{left:50%;right:auto;top:auto;bottom:-1.45rem;transform:translateX(-50%)}.diagram .arrow-right{display:none}.diagram .arrow-down{display:inline}}
+nav ul{display:flex;gap:1rem;flex-wrap:wrap;padding-left:1.2rem}
+.flow{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}
+.node,.workers li{padding:.55rem .75rem;background:#fff;border:1px solid #bdcfca;border-radius:6px}
+.workers{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.workers li{margin:0}.edge{margin:.4rem 0;text-align:center;color:var(--accent);font-weight:700}.loop{border-left:3px solid var(--accent);padding-left:.7rem}.flow figcaption{margin-top:.8rem;font-size:.9rem;color:var(--muted)}
+@media(max-width:510px){.workers{grid-template-columns:1fr}} @media print{.flow{break-inside:avoid}}</style></head><body><main>
+<nav aria-label="页面导航"><a href="index.html">← 精读索引</a><ul><li><a href="#core">核心技术点</a></li><li><a href="#main-sequence">主流程</a></li><li><a href="#practice">实践与验收</a></li></ul></nav>
+<header><p class="meta">2026-12-12 · AI Agent 每日精读 · 模板 v1.3</p><h1>OpenAI Cookbook：Agent 交接，转的是下一步的控制权</h1><p>原文：<a href="https://developers.openai.com/cookbook/examples/orchestrating_agents">Orchestrating Agents: Routines and Handoffs</a> · Ilan Bigio · 2024-10-10。原文已归档，适合看机制，不宜照抄旧模型和 API。</p></header>
+<section id="core"><h2>核心技术点</h2><p class="takeaway"><strong>移交不是多调用一个模型，而是把下一步交给另一个拥有不同指令和工具的 Agent。</strong> 如果只是请专家提供证据，让它把结果交回原 Agent 即可；不必把决策权也交出去。</p><p>原文的 routine 用自然语言给步骤，并暴露完成该任务所需的工具。它不是强制状态机：模型可以选择下一步，应用仍要执行工具并处理结果。Cookbook 用售后为例，模型选中交接工具后，工具返回目标 Agent，循环更新活动 Agent；下一轮模型继续用已有消息，却换成目标的 instructions 和 tools。这个具体示例中的共享消息历史不是所有框架都必须采用的接口。</p></section>
+<section id="main-sequence"><h2>主流程：换的是活动 Agent，不是事实来源</h2>
+<figure class="flow" aria-label="发起交接、运行器切换、专家继续的流程及停止分支">
+<div class="node"><strong>① 当前 Agent</strong>：根据任务选择普通工具，或调用移交工具。</div><div class="edge" aria-hidden="true">↓</div>
+<div class="node"><strong>② 运行器</strong>：普通结果写回消息，仍由原 Agent 继续；若结果表示目标 Agent，则切换活动 Agent。</div><div class="edge" aria-hidden="true">↓</div>
+<div class="node"><strong>③ 接手方</strong>：按自己的指令与工具处理输入，产出最终回答，或继续调用工具。未发出工具调用时，示例循环结束。</div>
+<figcaption>按 Cookbook 循环重绘。箭头表示代码执行顺序，不表示部署跨进程或并行。等价文字：当前 Agent 提出交接，运行器识别结果并替换当前 Agent，目标 Agent 持带来的上下文继续；不交接则留在原 Agent。</figcaption></figure>
+<p><strong>我建议补的边界：</strong>目标路由可以由模型建议，但授权仍由运行器或业务系统判定。上游语言中的“已批准”不是授权凭据，接手方也不应把未经确认的上一步动作当成成功。</p></section>
+<section id="practice"><h2>上手建议：先固定一条必须可审计的交接</h2>
+<p>我会在你的分析流程里先让研究 Agent <strong>回传</strong>证据，而不是移交发布权：模型只传文章 ID、固定版本、证据位置、未决项和建议下一步；主 Agent 验收、决定是否归档。只有接手方确实需要直接推进且职责不同，才用 handoff。写入前由应用检查目标、权限和幂等键；遇到超时，先核对是否已写，不盲重试。</p>
+<h3>三条最小回归（建议，未执行）</h3>
+<ol><li><strong>正常交接：</strong>目标匹配且证据齐全；只一次切换，后续只有当前负责人继续推进。</li><li><strong>交错或缺证据：</strong>路由给了不匹配的专家，或缺源码定位；原负责人保留工作，记录未决，无写入。</li><li><strong>已写入但回执丢失：</strong>同一逻辑任务重复派送；先查幂等键与已存在的结果，只保留一次写入。另给循环交接设置跳数上限。</li></ol>
+<p><strong>限制：</strong>原文是可解释的演示，不是路由准确率、延迟、隔离或幂等性的实证。工具声明和提示词不能替代业务授权。简单一次性流程优先考虑单 Agent；有确定审批顺序时，规则写在代码更好验收。</p></section>
+<footer>来源：<a href="https://developers.openai.com/cookbook/examples/orchestrating_agents">OpenAI Cookbook · Orchestrating Agents</a> · <a href="index.html">返回每日精读</a></footer></main></body></html>
