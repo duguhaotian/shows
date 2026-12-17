@@ -1,24 +1,118 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026-12-04 · FlashOffloading：把 KV 缓存搬到主机，吞吐涨了，单请求会更快吗？</title><style>:root{color-scheme:light;--ink:#172b38;--muted:#526571;--accent:#086b66}*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:var(--ink);font:17px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:850px;margin:40px auto;padding:36px;background:white;border-top:6px solid var(--accent)}h1{font-size:2rem;line-height:1.35}h2{margin-top:2em;font-size:1.25rem}a{color:var(--accent);overflow-wrap:anywhere}.meta,footer{color:var(--muted);font-size:.9rem}.takeaway{padding:20px;background:#eaf4f1;border-left:4px solid var(--accent)}li{margin:.5em 0}code{background:#edf0ef;padding:.15em .3em}footer{margin-top:40px;border-top:1px solid #ddd;padding-top:16px}@media(max-width:600px){main{margin:0;padding:24px}h1{font-size:1.6rem}}@media print{body{background:white}main{margin:0;border:0;max-width:none}}.figure{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8;overflow-wrap:anywhere}.input,.shared{margin:0;padding:.55rem .7rem;border-left:3px solid var(--accent);background:#eaf4f1}.figure{margin:1rem 0;padding:1rem;border:1px solid #bdcfca;border-radius:8px;background:#f5faf8}.figure figcaption,.note{color:var(--muted);font-size:.9rem}.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:0}.box{margin:0;padding:.65rem .8rem;border:1px solid #bdcfca;border-radius:6px;background:white;overflow-wrap:anywhere}.joint{background:#eaf4f1;border-left:3px solid var(--accent)}.down{text-align:center;color:var(--accent);margin:0;font-weight:700}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:.4rem .5rem;border-bottom:1px solid #bdcfca;text-align:left;vertical-align:top}thead{background:#eaf4f1}caption{text-align:left;color:var(--muted);margin-bottom:.4rem}@media(max-width:530px){.flow{grid-template-columns:1fr}main{padding:18px}}
 .box+.box{margin-top:.5rem}.flow>.box{margin:0}h3{font-size:1.08rem}th,td{overflow-wrap:anywhere}.table-wrap{margin:1rem 0}
-</style></head><body><main>
-<nav aria-label="归档导航"><a href="index.html">← arXiv 系统精读索引</a></nav>
-<header><p class="meta">arXiv 系统精读 · 第 011 篇 · <time datetime="2026-12-04">2026-12-04</time>（UTC+8）</p><h1>FlashOffloading：把 KV 缓存搬到主机，吞吐涨了，单请求会更快吗？</h1><p class="meta">Xuan Wang 等 · arXiv:2611.07542v1 · 2026-11-05 提交</p><p><a href="https://arxiv.org/html/2611.07542v1">全文：FlashOffloading: Low-Latency KV Cache Offloading for Long-Context LLM Serving</a> · <a href="https://arxiv.org/abs/2611.07542">版本记录</a>。本文解读预印本 v1，未独立复现。</p></header>
-<p class="takeaway"><strong>一句话：</strong>用主机内存容纳长历史，让卡上显存只服务当前计算；并发上去了，单请求的生成速度却可能下降。</p>
-<section id="problem"><h2>1. 论文发现了什么问题？</h2>
+</style><style>
+:root{--ink:#1d1e20;--muted:#535550;--hair:#d9d9d3;--blue:#174c91;--mark:#ffe28c;
+ --serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+ --sans:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+ --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased}
+.paper{width:min(1220px,91%);margin:25px auto 32px}
+h1,h2,p,figure,ol{margin:0}a{color:var(--blue);text-underline-offset:3px}
+button,summary{cursor:pointer;font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #437ab1;outline-offset:3px}
+[hidden]{display:none!important}header,main,section,div{min-width:0}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:20px;font:13px/1.5 var(--mono);color:var(--muted)}
+.identity{display:flex;align-items:center;gap:12px;color:#323330}
+.mark{width:30px;height:30px;border-radius:7px;background:#212325;display:grid;align-content:center;justify-items:center;gap:3px}
+.mark i{display:block;background:white;width:14px;height:2px;transform:skewY(-14deg)}.mark i:nth-child(2){width:18px}
+.rev{color:inherit;text-decoration:none}.rev:hover{text-decoration:underline}
+h1{text-align:center;font-size:clamp(32px,3.6vw,55px);line-height:1.24;letter-spacing:-.035em;font-weight:800;margin:25px 0 6px;text-wrap:balance}
+.sub{text-align:center;color:#444642;font-size:clamp(16px,1.5vw,22px);line-height:1.6}
+.meta{text-align:center;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 0;margin:9px 0 22px;font:13px/1.6 var(--sans);color:var(--muted)}
+.meta span+span{border-left:1px solid var(--hair);margin-left:15px;padding-left:15px}
+.summary{font-size:clamp(16px,1.32vw,19px);line-height:1.84;overflow-wrap:anywhere}
+.summary b{margin-right:.8em}.keywords{font-size:15px;line-height:1.65;margin:8px 0 10px;color:#444640}
+.keywords b{color:var(--ink);margin-right:.75em}mark{background:var(--mark);color:var(--ink);padding:.03em .09em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+sup{font:10px/0 var(--sans);margin-left:2px;white-space:nowrap}sup a{text-decoration:none}sup a:hover{text-decoration:underline}
+.hero{border-top:1.5px solid var(--ink);border-bottom:1px solid var(--hair);padding:13px 0 12px}
+.hero-grid,.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(22px,3.5vw,54px)}
+.hero-grid{align-items:center}
+.payload{padding:0 4px 0 0}.payload h2{font-size:20px;line-height:1.45;margin:0 0 9px}
+.payload p{font-size:15px;line-height:1.7;margin-top:9px}
+table{width:100%;border-collapse:collapse;border-top:1.25px solid var(--ink);border-bottom:1.25px solid var(--ink);margin:10px 0;text-align:left;line-height:1.55;font-size:15px}
+th{border-bottom:1px solid #92948f;font-weight:700}th,td{padding:6px 9px 6px 0;vertical-align:top;overflow-wrap:anywhere}
+th:last-child,td:last-child{padding-right:0}.payload td:first-child{white-space:nowrap;font-weight:650}
+.animation{display:block;width:100%;height:auto;object-fit:contain}
+figure{margin:13px 0 10px}.hero{margin:0}
+figcaption{font-size:14px;line-height:1.65;color:var(--muted);text-align:center;margin-top:5px}
+figcaption b{color:#33352f;font-weight:600}
+.transport{display:flex;justify-content:flex-end;gap:12px;margin-top:1px;padding-right:7px}
+.transport button{background:white;color:#414946;border:0;border-radius:4px;padding:4px 5px;min-height:29px;font:12px/1.4 var(--sans)}
+.transport button:hover{background:#f4f3ee;color:var(--ink)}
+.transport i{display:inline-block;vertical-align:baseline;margin-right:5px;width:6px;height:8px;border-left:2px solid;border-right:2px solid}
+.transport .paused i{width:0;height:0;border:4px solid transparent;border-left:6px solid currentColor;border-right:0}
+.chapters{row-gap:25px;margin-top:23px;align-items:start}.chapter h2{font-size:clamp(21px,1.8vw,27px);line-height:1.4;letter-spacing:-.028em}
+.chapter h2 span{font:700 .92em Georgia,serif;margin-right:10px}
+.chapter p{font-size:17px;line-height:1.85;overflow-wrap:anywhere;margin:7px 0 10px}
+code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}
+.algorithm{padding:0;list-style:none;counter-reset:num;border-block:1.25px solid var(--ink);margin:12px 0 14px}
+.algorithm li{counter-increment:num;padding:8px 10px 8px 37px;position:relative;font-size:15px;line-height:1.5}
+.algorithm li:before{content:counter(num);position:absolute;left:11px;top:9px;font:13px/1.5 var(--mono);color:#777a73}
+.algorithm code{display:block;font-size:14px}.algorithm span{font-size:14px;color:var(--muted)}
+.algorithm li:nth-child(3){background:#fff1c2;box-shadow:inset 3px 0 #d08d1d}
+.sources{border-top:1px solid var(--ink);margin-top:24px;padding:12px 0}
+.sources summary{font-size:17px;font-weight:700}.sources summary small{font:12px var(--sans);color:var(--muted);margin-left:8px}
+.source-list{margin:15px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 46px;padding-left:27px;font-size:14px;line-height:1.65}
+.source-list a{color:inherit}.source-list code{color:var(--muted);margin-left:6px;font-size:12px}
+.foot{font:12px/1.7 var(--mono);color:var(--muted);display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--hair);padding:10px 0}
+@media(max-width:850px){.paper{width:92%}.hero-grid,.chapters{column-gap:22px}.chapter p{font-size:16px}
+table{font-size:14px}.source-list{grid-template-columns:1fr}}
+@media(max-width:720px){.paper{margin:15px auto 24px;width:min(92%,620px)}.mast{gap:8px;font-size:11px}
+.identity{gap:7px}.mark{width:25px;height:25px}h1{margin:23px 0 10px;font-size:clamp(28px,6vw,36px)}
+.meta{margin:10px 0 16px;font-size:11px}.meta span+span{margin-left:8px;padding-left:8px}
+.hero-grid,.chapters{grid-template-columns:1fr}.hero-grid{gap:12px}
+.chapters{row-gap:20px}.chapter+.chapter{border-top:1px solid var(--hair);padding-top:15px}
+.payload h2{font-size:18px}.chapter p{font-size:16px}.transport button{min-height:42px;min-width:49px}
+.foot{flex-wrap:wrap}.hero figcaption{margin:8px 0 0}.source-list{gap:8px}}
+@media print{.paper{width:100%;margin:0}.transport,.sources,.foot{display:none!important}
+.hero-grid,.chapters{display:block}.chapter,figure,table{break-inside:avoid}.chapter{margin-top:15px}
+a{color:inherit}.mast{font-size:10px}.animation{width:75%;margin:auto}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+body{background:#fff!important;color:var(--ink)!important}.paper{width:min(1220px,91%);margin:25px auto 32px;padding:0;border:0;box-shadow:none;background:#fff;text-wrap:initial}
+.paper>header{background:transparent;color:var(--ink);padding:0;border:0;border-radius:0;text-align:initial}
+.paper>header h1{color:var(--ink);text-align:center;max-width:none;margin:25px 0 6px}
+.paper>header .meta,.paper>header .sub,.paper>header .meta a,.paper>header .sub a{color:var(--muted)}
+.paper>header .summary{background:transparent;border:0;border-radius:0;padding:0;color:var(--ink);margin:12px 0 4px}
+.paper>header .summary mark{font-weight:700}.paper a{color:var(--blue)}.paper .mast .rev{color:inherit}
+.paper .jump{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:8px 0 13px;padding:0;border:0;background:transparent;font:13px/1.6 var(--sans)}
+.paper .jump a{text-decoration:none}.paper .jump a:hover{text-decoration:underline}
+.paper .legacy-nav{display:flex;flex-wrap:wrap;gap:5px 12px;margin:6px 0;padding:0;background:transparent;border:0;font:13px/1.5 var(--sans)}
+.paper .legacy-nav ul{display:flex;flex-wrap:wrap;gap:5px 12px;margin:0;list-style:none;padding:0}
+.paper .hero{display:block;margin:0;padding:12px 0;border:0;border-block:1px solid var(--hair);background:none;border-radius:0}
+.paper .hero-grid{align-items:start;column-gap:clamp(20px,3.5vw,54px)}
+.paper .legacy-art{margin:0;min-width:0}.paper figure.legacy-figure{margin:0;min-width:0;width:100%;max-width:none;border-radius:6px}
+.paper .payload .read-steps{font-size:14px;margin:0 0 10px}.read-steps tbody th{border:0;padding-left:7px;width:22%}
+.read-steps tbody tr+tr{border-top:1px solid var(--hair)}.read-steps tbody tr[aria-current=step]{background:#fff3cf;box-shadow:inset 3px 0 #aa7525}.legacy-figure .arc-phase{outline:2px solid #b18438;outline-offset:2px}
+.paper .transport{align-items:center;flex-wrap:wrap;padding-right:0}.paper .transport button{color:var(--blue)}.paper .transport button:first-child{margin-right:auto}
+.paper .chapters{margin-top:22px}.paper .chapters .chapter{margin:0;padding:0;min-width:0;background:transparent;border:0;border-top:1px solid var(--hair);padding-top:10px;border-radius:0;box-shadow:none;overflow-wrap:anywhere}
+.paper .chapters .chapter h2{margin:0 0 8px;padding:0;border:0;color:var(--ink)}.paper .chapters .chapter table{font-size:14px}.paper .chapters .chapter ul{padding-inline-start:1.25em}
+.paper .chapters .full{grid-column:1/-1}.paper .sources a{color:var(--blue)}
+.paper .arc-dialog{width:min(1080px,94vw);max-height:92vh;overflow:auto;color:var(--ink);background:#fff;border:1px solid var(--hair);border-radius:8px;padding:clamp(12px,2.5vw,25px)}
+.arc-dialog::backdrop{background:#141f2990}.arc-dialog .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.paper img,.paper svg{max-width:100%}.paper table{overflow-wrap:anywhere}
+@media(min-width:721px) and (max-width:1050px){.paper{max-width:810px}.paper .hero-grid,.paper .chapters{grid-template-columns:1fr}}
+@media(max-width:720px){.paper{margin:15px auto 24px;width:min(92%,620px)}.paper>header h1{font-size:clamp(28px,6vw,36px)}.paper .transport button{min-height:42px}}
+@media(max-width:480px){.paper .legacy-figure .flow,.paper .legacy-figure .lanes,.paper .legacy-figure .duo,.paper .legacy-figure .family,.paper .legacy-figure .diagram,.paper .legacy-figure ol.ar-flow{grid-template-columns:minmax(0,1fr)!important}.paper .legacy-figure .box,.paper .legacy-figure .lane{min-width:0;overflow-wrap:anywhere}}
+@media print{.paper>header h1{font-size:26pt}.arc-dialog,.paper .jump,.paper .transport{display:none!important}}
+</style></head><body><main class="paper">
+<header><div class="mast"><span class="identity"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><a href="index.html" class="rev">arXiv 系统精读</a></span><a href="https://arxiv.org/html/2611.07542v1" class="rev">论文原文</a></div><p class="meta">arXiv 系统精读 · 第 011 篇 · <time datetime="2026-12-04">2026-12-04</time>（UTC+8）</p><h1>FlashOffloading：把 KV 缓存搬到主机，吞吐涨了，单请求会更快吗？</h1><p class="meta">Xuan Wang 等 · arXiv:2611.07542v1 · 2026-11-05 提交</p><p class="sub"><a href="https://arxiv.org/html/2611.07542v1">全文：FlashOffloading: Low-Latency KV Cache Offloading for Long-Context LLM Serving</a> · <a href="https://arxiv.org/abs/2611.07542">版本记录</a>。本文解读预印本 v1，未独立复现。</p><nav aria-label="归档导航" class="legacy-nav"><a href="index.html">← arXiv 系统精读索引</a></nav>
+<p class="takeaway summary"><strong><mark>一句话：</mark></strong>用主机内存容纳长历史，让卡上显存只服务当前计算；并发上去了，单请求的生成速度却可能下降。</p>
+<nav class="jump" aria-label="章节快速跳转"><a href="#main-sequence">主图</a><a href="#problem">1. 论文发现了什么问题？</a><a href="#prior">2. 现有方案怎么做，有什么缺点？</a><a href="#method">3. 论文方案怎么解决，优势是什么？</a><a href="#limits">4. 引入了哪些新问题、还有什么没解决？</a><a href="#paper-sources">来源</a></nav></header>
+<div class="hero"><div class="hero-grid"><div class="legacy-art" data-mode="static"><figure class="figure legacy-figure" aria-labelledby="flash-caption" id="main-sequence">
+<p class="box joint" data-arc-step="0"><strong>预填充端：</strong>主机 DRAM ↔ NPU 的一块常驻层缓冲与三块轮转缓冲。轮转让预取、计算、写回尽量重叠；没有空闲缓冲就等待。</p><p class="down" aria-hidden="true">↓</p>
+<p class="box joint" data-arc-step="1"><strong>阶段交接：</strong>预填充计算完成后，将请求 KV 交给解码端主机 DRAM。</p><p class="down" aria-hidden="true">↓</p>
+<div class="flow"><p class="box" data-arc-step="2"><strong>解码命中</strong><br>稀疏索引器选中历史条目；反向索引查到卡上槽位，直接复用。</p><p class="box" data-arc-step="3"><strong>解码未命中</strong><br>从解码端主机补相应条目；搬运与已命中条目的计算尽量重叠。</p></div>
+<figcaption id="flash-caption">依据论文图 2–4 和 §4–5 重绘。上下箭头表示请求状态从预填充进入解码；最末两列是同一次解码对命中项和未命中项的处理。</figcaption></figure>
+<div class="transport"><button type="button" hidden="hidden" class="arc-expand">放大查看</button><button type="button" hidden="hidden" class="arc-pause">暂停</button><button type="button" hidden="hidden" class="arc-next">下一步 →</button></div></div><div class="payload"><h2>读图指南</h2><table class="read-steps"><thead><tr><th scope="col">顺序</th><th scope="col">图中要点</th></tr></thead><tbody><tr><th scope="row">01</th><td>预填充端：主机 DRAM ↔ NPU 的一块常驻层缓冲与三块轮转缓冲。轮转让预取、计算、写回尽量重叠；没有空闲缓冲就等待。</td></tr><tr><th scope="row">02</th><td>阶段交接：预填充计算完成后，将请求 KV 交给解码端主机 DRAM。</td></tr><tr><th scope="row">03</th><td>解码命中稀疏索引器选中历史条目；反向索引查到卡上槽位，直接复用。</td></tr><tr><th scope="row">04</th><td>解码未命中从解码端主机补相应条目；搬运与已命中条目的计算尽量重叠。</td></tr></tbody></table><p>编号按图的阅读顺序排列；并行路径不表示串行执行。</p></div></div></div><div class="chapters"><section id="problem" class="chapter"><h2>1. 论文发现了什么问题？</h2>
 <p>长上下文推理要为活跃请求保留 KV（注意力使用的历史状态）。序列更长、并发更多，卡上 HBM 容量先撞墙。把 KV 搬到主机 DRAM 只解决了放得下的问题：<strong>预填充（prefill）</strong>成块处理输入，可以提前装载下一层，尝试用计算掩盖传输；<strong>解码（decode）</strong>每步都要等模型挑出这次使用的稀疏条目，再查找并搬运未命中项，时延更难隐藏。</p>
 <p><strong>证据：</strong>图 13 固定解码批量为 4，对比双端卸载与不卸载，作者报告该分析中的 ITL 增加 15.2 ms，其中 8.8 ms 出现在其他内核，作者归因为各数据并行 rank 的未命中量不同、在同步点等待。它是该配置的等批量诊断，不是表 1 的平均 TPOT，也不意味着所有新增等待都来自链路带宽。<a href="https://arxiv.org/html/2611.07542v1#S6.SS4.SSS3">图 13、§6.4.3</a></p></section>
-<section id="prior"><h2>2. 现有方案怎么做，有什么缺点？</h2>
+<section id="prior" class="chapter"><h2>2. 现有方案怎么做，有什么缺点？</h2>
 <ul><li><strong>全放 HBM：</strong>活跃 KV 无需每步从主机补齐，短上下文或低并发时仍是合适基线；上下文太长或批量继续增大时，容易被容量限制。论文保留了该路径作为部分对照。</li>
 <li><strong>业界：前缀缓存分层。</strong><a href="https://docs.vllm.ai/en/v0.34.0/features/kv_offloading_usage/">vLLM v0.34.0 OffloadingConnector</a>支持把已完成的前缀块搬到 CPU 或更低层，命中再取回，适合不同请求重复使用同一段历史。它与本文每个解码步为当前请求补齐稀疏条目的场景不同；不能拿前缀命中率代替解码热缓存命中率。</li>
 <li><strong>论文实际对照：</strong>在改造的 vLLM 0.30 / vLLM-Ascend 0.30 上切换均不卸载、仅预填充卸载（P-only）、双端卸载（P+D）。主表用输出 1 token 的任务比较预填充开关，用 8,192 输出的任务比较解码开关。没有与通用 OffloadingConnector 做同负载横测。<a href="https://arxiv.org/html/2611.07542v1#S6.SS4">§6.4</a></li></ul></section>
-<section id="method"><h2>3. 论文方案怎么解决，优势是什么？</h2>
+<section id="method" class="chapter"><h2>3. 论文方案怎么解决，优势是什么？</h2>
 <p><strong>核心技术点／核心思路：</strong>主机保存完整 KV 历史，预填充按层轮转缓冲，解码保留小型热缓存，只补当前注意力所需但尚未命中的条目。</p>
-<figure class="figure" aria-labelledby="flash-caption">
-<p class="box joint"><strong>预填充端：</strong>主机 DRAM ↔ NPU 的一块常驻层缓冲与三块轮转缓冲。轮转让预取、计算、写回尽量重叠；没有空闲缓冲就等待。</p><p class="down" aria-hidden="true">↓</p>
-<p class="box joint"><strong>阶段交接：</strong>预填充计算完成后，将请求 KV 交给解码端主机 DRAM。</p><p class="down" aria-hidden="true">↓</p>
-<div class="flow"><p class="box"><strong>解码命中</strong><br>稀疏索引器选中历史条目；反向索引查到卡上槽位，直接复用。</p><p class="box"><strong>解码未命中</strong><br>从解码端主机补相应条目；搬运与已命中条目的计算尽量重叠。</p></div>
-<figcaption id="flash-caption">依据论文图 2–4 和 §4–5 重绘。上下箭头表示请求状态从预填充进入解码；最末两列是同一次解码对命中项和未命中项的处理。</figcaption></figure>
 <p>文字版：预填充用轮转层缓冲减少传输露在计算路径上的时间；解码先用模型已有的稀疏索引选择，再查热缓存，必要时从主机补齐。反向索引加速找槽位，并不另做一次模型注意力选择。<a href="https://arxiv.org/html/2611.07542v1#S4">§4</a> · <a href="https://arxiv.org/html/2611.07542v1#S5">§5</a></p>
 <p><strong>实验口径：</strong>四台服务器、32 张 Ascend910C（64 die），预填充与解码分离；GLM-5.2-w4a8c16、解码启用 MTP3，多请求突发，前缀命中设置 90%。吞吐为系统合计 token/s，TPOT 为论文报告的平均每输出 token 耗时。下面每行只比较本行的开关，不横比不同上下文的容量或延迟。</p>
 <div class="table-wrap"><table><caption>表 1：同一行内的开关对照</caption><thead><tr><th scope="col">输入／输出</th><th scope="col">对照</th><th scope="col">系统吞吐</th><th scope="col">代价或边界</th></tr></thead><tbody>
@@ -27,10 +121,17 @@
 <tr><th scope="row">64k／8,192</th><td>P-only → P+D</td><td>输出 3,787 → 6,358 token/s</td><td>平均 TPOT 16.9 → 30.2 ms</td></tr>
 <tr><th scope="row">1M／8,192</th><td>P-only → P+D</td><td>不可服务 → 469 输出 token/s</td><td>平均 TPOT 34.1 ms；不是 30 ms 内通过</td></tr></tbody></table></div>
 <p>128k 对照的突发为 96 个请求。双端卸载允许更大批量，提升了系统完成 token 的速度；平均 TPOT 却变长。这不是同批量的单请求提速，也没有报告按业务截止时间验收的正确结果数。<a href="https://arxiv.org/html/2611.07542v1#S6.T1">表 1</a> · <a href="https://arxiv.org/html/2611.07542v1#S6.SS4">工作负载和测量定义</a></p></section>
-<section id="limits"><h2>4. 引入了哪些新问题、还有什么没解决？</h2>
+<section id="limits" class="chapter"><h2>4. 引入了哪些新问题、还有什么没解决？</h2>
 <ul><li><strong>瓶颈移位。</strong>主机内存池、主机到设备传输、每 rank 不均衡可能成为新瓶颈。<a href="https://docs.vllm.ai/projects/ascend/en/v0.30.0/user_guide/feature_guide/layerwise_and_sparse_kv_cache_offloading.html">vLLM-Ascend v0.30.0 文档</a>的解码主机池默认每 DP rank 110 GiB，同一 rank 的 TP worker 共用；这是该版本配置口径，不是论文实测内存，也不是默认就能在任一节点满足。</li>
 <li><strong>统计口径不能偷换。</strong>论文 §6.4.1 对标为 P99 的端到端与 TTFT 列采用批次最后一项相关的定义。它和逐请求延迟的经验 P99 不可混用。平均 TPOT 26.0 ms 也不能证明每条请求都满足 30 ms，更不能证明长历史中的证据被正确使用。</li>
 <li><strong>支持要逐层核对。</strong>论文实测的是 910C 的推理引擎路径，不验证其 Kubernetes DRA 或 runsc。<a href="../k8s-guides/dra-xpu.html#vendor-support">DRA 指南</a>记录的 MindCluster 950PR/950DT 是设备分配支持；<a href="https://docs.vllm.ai/projects/ascend/en/v0.30.0/user_guide/feature_guide/layerwise_and_sparse_kv_cache_offloading.html">v0.30.0 的稀疏解码卸载指南</a>明确排除这两个型号，并限定预填充和解码分离部署、主 SFA KV 为 BF16、解码不支持 CP。不要把型号、引擎、设备分配及沙箱的支持标签互相代用。</li>
 <li><strong>未测：</strong>其他硬件、稠密解码、不同模型与真实流量下的长尾或答案质量。阶段拆分也带来独立主机内存池、传输和故障处理成本；本文不把隔离或失效恢复视为已验收。</li></ul>
 <h3>可落地的验证</h3><p>先在同款卡上、同模型和同一到达轨迹复跑 P-only 与 P+D，同时记录实际前缀命中、解码批量、逐请求 TTFT/TPOT、主机内存、传输等待与 per-rank 停顿。用带已知答案的长历史，统计<strong>原截止时间前核验正确的请求 ÷ 全部计划请求</strong>，把未入队、失败和迟到都留在分母。以这项达标且资源预算可承受为选型门槛，token/s 用于解释收益。若要判断 runsc，再把运行时作为单独变量做对照。</p></section>
-<footer>公开预印本精读 · 本次未部署、做硬件压测或联合验证 DRA 与沙箱。</footer></main></body></html>
+</div><details class="sources" id="paper-sources"><summary>来源与说明</summary><footer class="foot">公开预印本精读 · 本次未部署、做硬件压测或联合验证 DRA 与沙箱。</footer></details><dialog class="arc-dialog" aria-label="放大查看原图"><div class="dialog-head"><strong>主图 · 放大查看</strong><form method="dialog"><button type="submit">关闭</button></form></div><div class="arc-mount"></div></dialog></main><script>(()=>{const host=document.querySelector('.legacy-art'),table=document.querySelector('.read-steps'),dlg=document.querySelector('.arc-dialog');if(!host||!table||!dlg)return;const fig=host.querySelector('figure'),rows=[...table.tBodies[0].rows],media=matchMedia('(prefers-reduced-motion: reduce)'),staticSteps=[...fig.querySelectorAll('[data-arc-step]')],mode=host.dataset.mode;const mount=dlg.querySelector('.arc-mount'),tools=host.querySelector('.transport'),expand=tools.querySelector('.arc-expand'),pause=tools.querySelector('.arc-pause'),next=tools.querySelector('.arc-next');let current=0,timer=0,held=false;
+function paint(i){rows.forEach((e,j)=>j===i?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));if(mode==='static')staticSteps.forEach((e,j)=>e.classList.toggle('arc-phase',i===j));}
+function sync(){clearInterval(timer);if(media.matches){paint(-1);pause.disabled=true}else{pause.disabled=false;paint(current);if(!held&&!document.hidden)timer=setInterval(()=>{current=(current+1)%rows.length;paint(current)},2300)}pause.textContent=media.matches?'已关闭动画':held?'继续':'暂停';pause.setAttribute('aria-pressed',String(held))}
+function toggle(){if(!media.matches){held=!held;sync()}}
+if(mode==='static'){fig.tabIndex=0;fig.setAttribute('aria-label','读图顺序，点击或按空格暂停、继续');fig.addEventListener('click',e=>{if(!e.target.closest('a,button,summary')&&!String(getSelection()))toggle()});fig.addEventListener('keydown',e=>{if(e.target===fig&&[' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)toggle()}});pause.hidden=false;next.hidden=false;pause.addEventListener('click',toggle);next.addEventListener('click',()=>{held=true;current=(current+1)%rows.length;sync()});document.addEventListener('visibilitychange',sync);media.addEventListener('change',sync);sync();}
+else {function mirror(){if(media.matches)return paint(-1);if(mode==='obase'){const match=fig.querySelector('.phase')?.textContent.trim().match(/^(\d+)\s*\//);return paint(match?Number(match[1])-1:-1)}if(mode==='dbpp'){const on=fig.querySelector('[data-step].lit');return paint(on?Number(on.dataset.step):-1)}const sel=mode==='pico'?'ol > li':'#diagram .lane',tag=mode==='pico'?'active':'is-active';paint([...fig.querySelectorAll(sel)].findIndex(n=>n.classList.contains(tag)));}
+const obs=new MutationObserver(mirror);obs.observe(fig,{subtree:true,attributes:true,attributeFilter:['class'],characterData:true,childList:true});media.addEventListener('change',mirror);mirror();}
+if(typeof dlg.showModal==='function'){expand.hidden=false;expand.addEventListener('click',()=>{mount.append(fig);dlg.showModal()});dlg.addEventListener('close',()=>{host.insertBefore(fig,tools);expand.focus()});}})();</script></body></html>
