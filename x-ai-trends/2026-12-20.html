@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>12 月 20 日｜X 上的 AI 趋势选读</title><style>
+:root{--ink:#1d1e20;--muted:#535550;--hair:#d9d9d3;--blue:#174c91;--mark:#ffe28c;
+ --serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+ --sans:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+ --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased}
+.paper{width:min(1220px,91%);margin:25px auto 32px}
+h1,h2,p,figure,ol{margin:0}a{color:var(--blue);text-underline-offset:3px}
+button,summary{cursor:pointer;font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #437ab1;outline-offset:3px}
+[hidden]{display:none!important}header,main,section,div{min-width:0}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:20px;font:13px/1.5 var(--mono);color:var(--muted)}
+.identity{display:flex;align-items:center;gap:12px;color:#323330}
+.mark{width:30px;height:30px;border-radius:7px;background:#212325;display:grid;align-content:center;justify-items:center;gap:3px}
+.mark i{display:block;background:white;width:14px;height:2px;transform:skewY(-14deg)}.mark i:nth-child(2){width:18px}
+.rev{color:inherit;text-decoration:none}.rev:hover{text-decoration:underline}
+h1{text-align:center;font-size:clamp(32px,3.6vw,55px);line-height:1.24;letter-spacing:-.035em;font-weight:800;margin:25px 0 6px;text-wrap:balance}
+.sub{text-align:center;color:#444642;font-size:clamp(16px,1.5vw,22px);line-height:1.6}
+.meta{text-align:center;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 0;margin:9px 0 22px;font:13px/1.6 var(--sans);color:var(--muted)}
+.meta span+span{border-left:1px solid var(--hair);margin-left:15px;padding-left:15px}
+.summary{font-size:clamp(16px,1.32vw,19px);line-height:1.84;overflow-wrap:anywhere}
+.summary b{margin-right:.8em}.keywords{font-size:15px;line-height:1.65;margin:8px 0 10px;color:#444640}
+.keywords b{color:var(--ink);margin-right:.75em}mark{background:var(--mark);color:var(--ink);padding:.03em .09em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+sup{font:10px/0 var(--sans);margin-left:2px;white-space:nowrap}sup a{text-decoration:none}sup a:hover{text-decoration:underline}
+.hero{border-top:1.5px solid var(--ink);border-bottom:1px solid var(--hair);padding:13px 0 12px}
+.hero-grid,.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(22px,3.5vw,54px)}
+.hero-grid{align-items:center}
+.payload{padding:0 4px 0 0}.payload h2{font-size:20px;line-height:1.45;margin:0 0 9px}
+.payload p{font-size:15px;line-height:1.7;margin-top:9px}
+table{width:100%;border-collapse:collapse;border-top:1.25px solid var(--ink);border-bottom:1.25px solid var(--ink);margin:10px 0;text-align:left;line-height:1.55;font-size:15px}
+th{border-bottom:1px solid #92948f;font-weight:700}th,td{padding:6px 9px 6px 0;vertical-align:top;overflow-wrap:anywhere}
+th:last-child,td:last-child{padding-right:0}.payload td:first-child{white-space:nowrap;font-weight:650}
+.animation{display:block;width:100%;height:auto;object-fit:contain}
+figure{margin:13px 0 10px}.hero{margin:0}
+figcaption{font-size:14px;line-height:1.65;color:var(--muted);text-align:center;margin-top:5px}
+figcaption b{color:#33352f;font-weight:600}
+.transport{display:flex;justify-content:flex-end;gap:12px;margin-top:1px;padding-right:7px}
+.transport button{background:white;color:#414946;border:0;border-radius:4px;padding:4px 5px;min-height:29px;font:12px/1.4 var(--sans)}
+.transport button:hover{background:#f4f3ee;color:var(--ink)}
+.transport i{display:inline-block;vertical-align:baseline;margin-right:5px;width:6px;height:8px;border-left:2px solid;border-right:2px solid}
+.transport .paused i{width:0;height:0;border:4px solid transparent;border-left:6px solid currentColor;border-right:0}
+.chapters{row-gap:25px;margin-top:23px;align-items:start}.chapter h2{font-size:clamp(21px,1.8vw,27px);line-height:1.4;letter-spacing:-.028em}
+.chapter h2 span{font:700 .92em Georgia,serif;margin-right:10px}
+.chapter p{font-size:17px;line-height:1.85;overflow-wrap:anywhere;margin:7px 0 10px}
+code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}
+.algorithm{padding:0;list-style:none;counter-reset:num;border-block:1.25px solid var(--ink);margin:12px 0 14px}
+.algorithm li{counter-increment:num;padding:8px 10px 8px 37px;position:relative;font-size:15px;line-height:1.5}
+.algorithm li:before{content:counter(num);position:absolute;left:11px;top:9px;font:13px/1.5 var(--mono);color:#777a73}
+.algorithm code{display:block;font-size:14px}.algorithm span{font-size:14px;color:var(--muted)}
+.algorithm li:nth-child(3){background:#fff1c2;box-shadow:inset 3px 0 #d08d1d}
+.sources{border-top:1px solid var(--ink);margin-top:24px;padding:12px 0}
+.sources summary{font-size:17px;font-weight:700}.sources summary small{font:12px var(--sans);color:var(--muted);margin-left:8px}
+.source-list{margin:15px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 46px;padding-left:27px;font-size:14px;line-height:1.65}
+.source-list a{color:inherit}.source-list code{color:var(--muted);margin-left:6px;font-size:12px}
+.foot{font:12px/1.7 var(--mono);color:var(--muted);display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--hair);padding:10px 0}
+@media(max-width:850px){.paper{width:92%}.hero-grid,.chapters{column-gap:22px}.chapter p{font-size:16px}
+table{font-size:14px}.source-list{grid-template-columns:1fr}}
+@media(max-width:720px){.paper{margin:15px auto 24px;width:min(92%,620px)}.mast{gap:8px;font-size:11px}
+.identity{gap:7px}.mark{width:25px;height:25px}h1{margin:23px 0 10px;font-size:clamp(28px,6vw,36px)}
+.meta{margin:10px 0 16px;font-size:11px}.meta span+span{margin-left:8px;padding-left:8px}
+.hero-grid,.chapters{grid-template-columns:1fr}.hero-grid{gap:12px}
+.chapters{row-gap:20px}.chapter+.chapter{border-top:1px solid var(--hair);padding-top:15px}
+.payload h2{font-size:18px}.chapter p{font-size:16px}.transport button{min-height:42px;min-width:49px}
+.foot{flex-wrap:wrap}.hero figcaption{margin:8px 0 0}.source-list{gap:8px}}
+@media print{.paper{width:100%;margin:0}.transport,.sources,.foot{display:none!important}
+.hero-grid,.chapters{display:block}.chapter,figure,table{break-inside:avoid}.chapter{margin-top:15px}
+a{color:inherit}.mast{font-size:10px}.animation{width:75%;margin:auto}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+:root{scroll-padding-top:1rem}.jump{display:flex;flex-wrap:wrap;gap:4px 15px;margin:5px 0 12px;font:13px/1.6 var(--sans)}.jump a{text-decoration:none}.jump a:hover{text-decoration:underline}
+.film{min-width:0}.chart-toggle{width:100%;background:white;border:0;padding:0;text-align:initial;display:block}.chart-toggle:disabled{cursor:default}.animation{font-family:var(--sans)}.arrows,.return-arrow{fill:none;stroke:#777d79;stroke-width:2}.return-arrow{stroke:#ae554a;stroke-dasharray:4 3}.flow-node[data-phase="define"],.creation-steps tr[data-step="define"]{--step:#2059ad;--wash:#edf4ff}.flow-node[data-phase="dispatch"],.creation-steps tr[data-step="dispatch"]{--step:#15694f;--wash:#e8f4ed}.flow-node[data-phase="gather"],.creation-steps tr[data-step="gather"]{--step:#b74638;--wash:#fff1ed}.flow-node[data-phase="validate"],.creation-steps tr[data-step="validate"]{--step:#8d510c;--wash:#fff3db}.flow-node[data-phase="close"],.creation-steps tr[data-step="close"]{--step:#65419a;--wash:#f1eafa}.flow-node rect{fill:#fff;stroke:#a6aea9}.flow-node.lit rect{fill:var(--wash);stroke:var(--step);stroke-width:2.8}.flow-index{font:13px var(--mono);fill:var(--step)}.flow-name{font-size:20px;font-weight:700;fill:var(--ink)}.flow-note{font-size:12px;fill:var(--muted)}.transport{padding:0;gap:8px}.transport .expand{margin-right:auto;color:var(--blue);font-weight:650}.creation-steps td:first-of-type{color:var(--step)}.creation-steps tbody th{border-bottom:0;color:var(--step);padding-left:6px}.creation-steps tbody tr+tr{border-top:1px solid var(--hair)}.creation-steps tbody tr[aria-current=step]{background:var(--wash);box-shadow:inset 3px 0 var(--step)}.creation-steps b{font-family:var(--mono)}
+.chapter ul{padding-left:1.25em;font-size:17px;line-height:1.78}.chapter li+li{margin-top:.55em}.chapter .card{padding:6px 10px;border-left:3px solid #af802c;background:#fffae8}.chapter caption{text-align:left;color:var(--muted);font-size:14px}.chapter table th,.chapter table td{white-space:normal}.chapter:last-child{grid-column:1/-1}.chapter .algorithm li{margin:0}.chapter:target{outline:1px solid var(--hair);outline-offset:6px}
+dialog{width:min(980px,94vw);max-height:90vh;border:1px solid var(--hair);border-radius:9px;padding:clamp(12px,3vw,24px);color:var(--ink)}dialog::backdrop{background:#181d25a6}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.dialog-head button{background:white;border:1px solid var(--hair);padding:5px 10px}dialog .animation{max-width:820px;margin:auto}.dialog-hint{font:14px/1.5 var(--sans);color:var(--muted)}
+@media(max-width:540px){.creation-steps td:first-of-type{white-space:normal}.creation-steps td,.creation-steps th{padding-right:5px}.chapter ul{font-size:16px}}
+@media print{dialog{display:none!important}.jump{display:none}}
+.subchapter+.subchapter{border-top:1px solid var(--hair);margin-top:1em;padding-top:.65em}.subchapter h3{font-size:1.03rem;margin:.35em 0}.subchapter p{margin:.4em 0}.inline-figure{margin:1rem 0;padding:.6rem 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}.inline-figure img,.timing-chart{display:block;width:100%;height:auto;max-height:430px;object-fit:contain}.inline-figure figcaption{font:14px/1.65 var(--sans);color:var(--muted);padding-top:.5rem}.timing-chart{font:14px var(--sans);fill:var(--ink)}.receipt-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:14px/1.5 var(--sans)}.receipt-flow span{background:#edf4ff;border:1px solid #bed3e9;padding:5px 8px;border-radius:4px}</style></head><body><article class="paper"><header><div class="mast"><a href="index.html" class="rev">X 上的 AI 趋势 · 归档</a><a href="../index.html" class="rev">Shows 首页</a></div><h1>12 月 20 日｜X 上的 AI 趋势选读</h1><p class="sub">能力、采用与工作流：三篇一手内容</p><div class="meta"><span>首期 · 2026-12-20 UTC+8</span><span>24 小时内 1 篇，近 7 天补足 2 篇</span></div><p class="summary"><b>摘要</b>先读 Anthropic：<mark>并发有时能换到更早的正确结果，但并不等于更便宜。</mark> Meta 和 Mollick 分别从本地执行与旧补丁说明同一问题：变化应由真实工作负载来证明。</p><p class="keywords"><b>关键词</b>多 Agent · 本地模型 · 组织采用 · 证据边界</p><nav class="jump" aria-label="章节"><a href="#timing">并行证据图</a><a href="#anthropic">多 Agent 到底加速什么？</a><a href="#meta">本地模型能否接过一部分云端工作？</a><a href="#mollick">哪些 AI 专长只是替旧模型兜底？</a><a href="#method">筛选与验收</a></nav></header><main><figure class="hero" id="timing"><div class="hero-grid"><div class="film"><svg viewBox="0 0 460 146" role="img" aria-labelledby="plot-title"><title id="plot-title">达到同等优化效果，5 个 Agent 约 3 小时，20 个 Agent 约 1.5 小时</title><text x="4" y="40" font-size="15">5 Agent</text><rect x="95" y="21" width="255" height="24" fill="#2059ad"/><text x="361" y="40" font-size="15">约 3 小时</text><text x="4" y="88" font-size="15">20 Agent</text><rect x="95" y="69" width="127.5" height="24" fill="#15694f"/><text x="232" y="88" font-size="15">约 1.5 小时</text><text x="95" y="126" font-size="13">横轴：达到同一效果的实际耗时</text></svg></div><div class="payload"><h2>多四倍执行者，约早一半时间</h2><p>目标固定为 5 个 Agent 最终取得的约 1.5× 步速。这里比较达到目标所需时间，不是比较训练耗时本身，也没有锁定同样总成本。</p></div></div><figcaption><b>图 1</b>　按 <a href="https://www.anthropic.com/institute/scaling-agents">Anthropic 报告</a>中的约数重绘；非原图，不可外推到普通生产任务。</figcaption></figure><div class="chapters"><section class="chapter" id="anthropic"><h2><span>01</span> 多 Agent 到底加速什么？</h2><p>Anthropic Institute · 12 月 15 日 UTC · <a href="https://x.com/AnthropicAI/status/2132907661876142081">X 原帖</a> · <a href="https://www.anthropic.com/institute/scaling-agents">一手资料</a></p><p><strong>作者主张：</strong>把更多 Agent 投在可以独立尝试、又有明确判分的任务，可能缩短到达同一效果的时间。</p><p><strong>证据：</strong>单个训练步骤的优化实验中，5 个 Agent 在约 3 小时做到约 1.5× 步速；20 个 Agent 约用一半时间达到同等效果，3 小时做到约 1.9×。这里分别衡量的是训练步骤速度，以及 Agent 搜索到结果的时间，不能混算。</p><p><strong>反例与边界：</strong>四倍 Agent 换约两倍到达速度，不是同成本对照，更不是整段训练、整个团队或普通生产任务的平均收益。若工作共享同一可变状态，整合和复核可能吃掉收益。</p><p><strong>值得跟进：</strong>比较同一输入、期限和预算下的单 Agent 与独立并行；看按时通过数、人工复核时间和计算成本。先并行取证或测试，不并行写同一个外部状态。</p></section>
+<section class="chapter" id="meta"><h2><span>02</span> 本地模型能否接过一部分云端工作？</h2><p>Meta AI · 12 月 18 日 UTC · <a href="https://x.com/AIatMeta/status/2134035004175028414">X 原帖</a> · <a href="https://research.meta.ai/blog/muse-glimmer-1-5">一手资料</a></p><p><strong>作者主张：</strong>Meta 发布 30B 开放权重模型 Muse Glimmer 1.5，希望在支持的本地硬件上运行编码和工具型任务。</p><p><strong>证据：</strong>已发布权重和量化版本；可阅读官方模型卡及厂商基准。发布品支持本地试用，并不等于已经替代云工作负载。</p><p><strong>反例与边界：</strong>设备内存、量化、输入长度、工具链和任务类型都会改变结果。官方基准不是任意消费级 GPU、Mac 或客户任务的性能保证。</p><p><strong>值得跟进：</strong>用同一组实际任务比较本地和云端：成功率、原期限内正确结果、峰值内存与人工补救；生成速率只作辅助。只把重复、低风险且验收通过的那部分先移到本地。</p></section>
+<section class="chapter" id="mollick"><h2><span>03</span> 哪些 AI 专长只是替旧模型兜底？</h2><p>Ethan Mollick · 12 月 14 日 UTC · <a href="https://x.com/emollick/status/2132612411911979127">X 原帖</a> · <a href="https://teapawt.net/emollick/status/2132612411911979127">可读镜像</a></p><p><strong>作者主张：</strong>Mollick 认为，新模型和运行工具降低了过去一些上下文、记忆与结构化输出问题的负担。</p><p><strong>证据：</strong>这是作者经验判断，不是同任务、同模型、同预算的对照试验。应把模型进步与运行工具改进分开。</p><p><strong>反例与边界：</strong>在资料经常更新、必须给出处、并且不同用户拥有不同权限的场景里，长上下文并不能代替有权限的检索、引证或验证。</p><p><strong>值得跟进：</strong>挑一个旧补丁做受控移除，保留现有合规规则。跨版本跑固定样本，看去掉后是否仍能找到正确、获准且可追溯的证据，再决定是否删。</p></section><section class="chapter" id="method"><h2><span>04</span> 筛选与验收</h2><p>先看 24 小时内内容，不足再扩至 7 天，保留发布日期。按原帖、原文和最强证据去重，不把热度当可信度。临床、医药、就业与社会影响会轮换纳入；本期未用无法核实的转述填补。</p><p>跨三篇共同的验收是：先说清任务、对照组、预算和截止时间，再评估多少计划任务给出按时正确结果。未开始、失败、迟到也应计入总数。</p></section></div></main></article></body></html>
