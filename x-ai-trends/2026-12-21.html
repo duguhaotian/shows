@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>12 月 21 日｜AI 生产率、人工复核与小模型成本</title><style>
+:root{--ink:#1d1e20;--muted:#535550;--hair:#d9d9d3;--blue:#174c91;--mark:#ffe28c;
+ --serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+ --sans:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+ --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased}
+.paper{width:min(1220px,91%);margin:25px auto 32px}
+h1,h2,p,figure,ol{margin:0}a{color:var(--blue);text-underline-offset:3px}
+button,summary{cursor:pointer;font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #437ab1;outline-offset:3px}
+[hidden]{display:none!important}header,main,section,div{min-width:0}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:20px;font:13px/1.5 var(--mono);color:var(--muted)}
+.identity{display:flex;align-items:center;gap:12px;color:#323330}
+.mark{width:30px;height:30px;border-radius:7px;background:#212325;display:grid;align-content:center;justify-items:center;gap:3px}
+.mark i{display:block;background:white;width:14px;height:2px;transform:skewY(-14deg)}.mark i:nth-child(2){width:18px}
+.rev{color:inherit;text-decoration:none}.rev:hover{text-decoration:underline}
+h1{text-align:center;font-size:clamp(32px,3.6vw,55px);line-height:1.24;letter-spacing:-.035em;font-weight:800;margin:25px 0 6px;text-wrap:balance}
+.sub{text-align:center;color:#444642;font-size:clamp(16px,1.5vw,22px);line-height:1.6}
+.meta{text-align:center;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 0;margin:9px 0 22px;font:13px/1.6 var(--sans);color:var(--muted)}
+.meta span+span{border-left:1px solid var(--hair);margin-left:15px;padding-left:15px}
+.summary{font-size:clamp(16px,1.32vw,19px);line-height:1.84;overflow-wrap:anywhere}
+.summary b{margin-right:.8em}.keywords{font-size:15px;line-height:1.65;margin:8px 0 10px;color:#444640}
+.keywords b{color:var(--ink);margin-right:.75em}mark{background:var(--mark);color:var(--ink);padding:.03em .09em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+sup{font:10px/0 var(--sans);margin-left:2px;white-space:nowrap}sup a{text-decoration:none}sup a:hover{text-decoration:underline}
+.hero{border-top:1.5px solid var(--ink);border-bottom:1px solid var(--hair);padding:13px 0 12px}
+.hero-grid,.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(22px,3.5vw,54px)}
+.hero-grid{align-items:center}
+.payload{padding:0 4px 0 0}.payload h2{font-size:20px;line-height:1.45;margin:0 0 9px}
+.payload p{font-size:15px;line-height:1.7;margin-top:9px}
+table{width:100%;border-collapse:collapse;border-top:1.25px solid var(--ink);border-bottom:1.25px solid var(--ink);margin:10px 0;text-align:left;line-height:1.55;font-size:15px}
+th{border-bottom:1px solid #92948f;font-weight:700}th,td{padding:6px 9px 6px 0;vertical-align:top;overflow-wrap:anywhere}
+th:last-child,td:last-child{padding-right:0}.payload td:first-child{white-space:nowrap;font-weight:650}
+.animation{display:block;width:100%;height:auto;object-fit:contain}
+figure{margin:13px 0 10px}.hero{margin:0}
+figcaption{font-size:14px;line-height:1.65;color:var(--muted);text-align:center;margin-top:5px}
+figcaption b{color:#33352f;font-weight:600}
+.transport{display:flex;justify-content:flex-end;gap:12px;margin-top:1px;padding-right:7px}
+.transport button{background:white;color:#414946;border:0;border-radius:4px;padding:4px 5px;min-height:29px;font:12px/1.4 var(--sans)}
+.transport button:hover{background:#f4f3ee;color:var(--ink)}
+.transport i{display:inline-block;vertical-align:baseline;margin-right:5px;width:6px;height:8px;border-left:2px solid;border-right:2px solid}
+.transport .paused i{width:0;height:0;border:4px solid transparent;border-left:6px solid currentColor;border-right:0}
+.chapters{row-gap:25px;margin-top:23px;align-items:start}.chapter h2{font-size:clamp(21px,1.8vw,27px);line-height:1.4;letter-spacing:-.028em}
+.chapter h2 span{font:700 .92em Georgia,serif;margin-right:10px}
+.chapter p{font-size:17px;line-height:1.85;overflow-wrap:anywhere;margin:7px 0 10px}
+code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}
+.algorithm{padding:0;list-style:none;counter-reset:num;border-block:1.25px solid var(--ink);margin:12px 0 14px}
+.algorithm li{counter-increment:num;padding:8px 10px 8px 37px;position:relative;font-size:15px;line-height:1.5}
+.algorithm li:before{content:counter(num);position:absolute;left:11px;top:9px;font:13px/1.5 var(--mono);color:#777a73}
+.algorithm code{display:block;font-size:14px}.algorithm span{font-size:14px;color:var(--muted)}
+.algorithm li:nth-child(3){background:#fff1c2;box-shadow:inset 3px 0 #d08d1d}
+.sources{border-top:1px solid var(--ink);margin-top:24px;padding:12px 0}
+.sources summary{font-size:17px;font-weight:700}.sources summary small{font:12px var(--sans);color:var(--muted);margin-left:8px}
+.source-list{margin:15px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 46px;padding-left:27px;font-size:14px;line-height:1.65}
+.source-list a{color:inherit}.source-list code{color:var(--muted);margin-left:6px;font-size:12px}
+.foot{font:12px/1.7 var(--mono);color:var(--muted);display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--hair);padding:10px 0}
+@media(max-width:850px){.paper{width:92%}.hero-grid,.chapters{column-gap:22px}.chapter p{font-size:16px}
+table{font-size:14px}.source-list{grid-template-columns:1fr}}
+@media(max-width:720px){.paper{margin:15px auto 24px;width:min(92%,620px)}.mast{gap:8px;font-size:11px}
+.identity{gap:7px}.mark{width:25px;height:25px}h1{margin:23px 0 10px;font-size:clamp(28px,6vw,36px)}
+.meta{margin:10px 0 16px;font-size:11px}.meta span+span{margin-left:8px;padding-left:8px}
+.hero-grid,.chapters{grid-template-columns:1fr}.hero-grid{gap:12px}
+.chapters{row-gap:20px}.chapter+.chapter{border-top:1px solid var(--hair);padding-top:15px}
+.payload h2{font-size:18px}.chapter p{font-size:16px}.transport button{min-height:42px;min-width:49px}
+.foot{flex-wrap:wrap}.hero figcaption{margin:8px 0 0}.source-list{gap:8px}}
+@media print{.paper{width:100%;margin:0}.transport,.sources,.foot{display:none!important}
+.hero-grid,.chapters{display:block}.chapter,figure,table{break-inside:avoid}.chapter{margin-top:15px}
+a{color:inherit}.mast{font-size:10px}.animation{width:75%;margin:auto}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+:root{scroll-padding-top:1rem}.jump{display:flex;flex-wrap:wrap;gap:4px 15px;margin:5px 0 12px;font:13px/1.6 var(--sans)}.jump a{text-decoration:none}.jump a:hover{text-decoration:underline}
+.film{min-width:0}.chart-toggle{width:100%;background:white;border:0;padding:0;text-align:initial;display:block}.chart-toggle:disabled{cursor:default}.animation{font-family:var(--sans)}.arrows,.return-arrow{fill:none;stroke:#777d79;stroke-width:2}.return-arrow{stroke:#ae554a;stroke-dasharray:4 3}.flow-node[data-phase="define"],.creation-steps tr[data-step="define"]{--step:#2059ad;--wash:#edf4ff}.flow-node[data-phase="dispatch"],.creation-steps tr[data-step="dispatch"]{--step:#15694f;--wash:#e8f4ed}.flow-node[data-phase="gather"],.creation-steps tr[data-step="gather"]{--step:#b74638;--wash:#fff1ed}.flow-node[data-phase="validate"],.creation-steps tr[data-step="validate"]{--step:#8d510c;--wash:#fff3db}.flow-node[data-phase="close"],.creation-steps tr[data-step="close"]{--step:#65419a;--wash:#f1eafa}.flow-node rect{fill:#fff;stroke:#a6aea9}.flow-node.lit rect{fill:var(--wash);stroke:var(--step);stroke-width:2.8}.flow-index{font:13px var(--mono);fill:var(--step)}.flow-name{font-size:20px;font-weight:700;fill:var(--ink)}.flow-note{font-size:12px;fill:var(--muted)}.transport{padding:0;gap:8px}.transport .expand{margin-right:auto;color:var(--blue);font-weight:650}.creation-steps td:first-of-type{color:var(--step)}.creation-steps tbody th{border-bottom:0;color:var(--step);padding-left:6px}.creation-steps tbody tr+tr{border-top:1px solid var(--hair)}.creation-steps tbody tr[aria-current=step]{background:var(--wash);box-shadow:inset 3px 0 var(--step)}.creation-steps b{font-family:var(--mono)}
+.chapter ul{padding-left:1.25em;font-size:17px;line-height:1.78}.chapter li+li{margin-top:.55em}.chapter .card{padding:6px 10px;border-left:3px solid #af802c;background:#fffae8}.chapter caption{text-align:left;color:var(--muted);font-size:14px}.chapter table th,.chapter table td{white-space:normal}.chapter:last-child{grid-column:1/-1}.chapter .algorithm li{margin:0}.chapter:target{outline:1px solid var(--hair);outline-offset:6px}
+dialog{width:min(980px,94vw);max-height:90vh;border:1px solid var(--hair);border-radius:9px;padding:clamp(12px,3vw,24px);color:var(--ink)}dialog::backdrop{background:#181d25a6}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.dialog-head button{background:white;border:1px solid var(--hair);padding:5px 10px}dialog .animation{max-width:820px;margin:auto}.dialog-hint{font:14px/1.5 var(--sans);color:var(--muted)}
+@media(max-width:540px){.creation-steps td:first-of-type{white-space:normal}.creation-steps td,.creation-steps th{padding-right:5px}.chapter ul{font-size:16px}}
+@media print{dialog{display:none!important}.jump{display:none}}
+.subchapter+.subchapter{border-top:1px solid var(--hair);margin-top:1em;padding-top:.65em}.subchapter h3{font-size:1.03rem;margin:.35em 0}.subchapter p{margin:.4em 0}.inline-figure{margin:1rem 0;padding:.6rem 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}.inline-figure img,.timing-chart{display:block;width:100%;height:auto;max-height:430px;object-fit:contain}.inline-figure figcaption{font:14px/1.65 var(--sans);color:var(--muted);padding-top:.5rem}.timing-chart{font:14px var(--sans);fill:var(--ink)}.receipt-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:14px/1.5 var(--sans)}.receipt-flow span{background:#edf4ff;border:1px solid #bed3e9;padding:5px 8px;border-radius:4px}</style></head><body><article class="paper"><header><div class="mast"><a href="index.html" class="rev">X 上的 AI 趋势 · 归档</a><a href="../index.html" class="rev">Shows 首页</a></div><h1>12 月 21 日｜X 上的 AI 趋势选读</h1><p class="sub">AI 生产率、人工复核与小模型成本</p><div class="meta"><span>2026-12-21 · 09:00 UTC+8</span><span>过去 24 小时：0 篇入选；近 7 天补足：3 篇</span></div><p class="summary"><b>摘要</b> <mark>行业增长、个人能否复核、每次推理成本，是三份不同的账。</mark>先读 Anthropic 的行业数据，再用 OpenAI 的理解题看组织复核成本，最后用 TinkerBench 拆开微调的前期投入和长期账单。</p><p class="keywords"><b>关键词</b>生产率 · 人工监督 · 小模型微调 · 成本口径</p><nav class="jump" aria-label="章节"><a href="#economy">行业生产率</a><a href="#oversight">人工复核</a><a href="#cost">小模型成本</a><a href="#method">筛选口径</a></nav></header><main><div class="chapters"><section class="chapter" id="economy"><h2><span>01</span> 行业生产率加快，多少能归给 AI？</h2><p>Anthropic Economic Index 研究团队 · 12 月 15 日 23:43 UTC · <a href="https://x.com/AnthropicAI/status/2132984863087059173">X 原帖</a> · <a href="https://www.anthropic.com/research/economic-index-december-2026-report">作者原文</a></p><p><strong>核心主张：</strong>AI 暴露较高的美国行业，劳动生产率近年增长得更快。</p><p><strong>最强证据：</strong>图 2 对照 63 个行业：2025 年至 2026 年第二季度的年化增长率，减去 2020–2024 年各行业自身增长率。AI 暴露排名最高的四分之一行业，增速比其他行业多加快 6 个百分点。劳动生产率口径是真实增加值除以工时。</p><p><strong>反例与边界：</strong>不同组早有不同趋势；2025 断点部分根据数据选择，换更早断点差异变小。利率、贸易等控制不能排除所有共同变化。6 个百分点不是 AI 的因果贡献，也不是全国 GDP 或就业预测。</p><p><strong>为什么值得读：</strong>它提供了行业层面的信号。下一份证据要看同类企业采用前后的工时、产出和岗位，而不是把任务覆盖率当成劳动者被替代的比例。</p></section><section class="chapter" id="oversight"><h2><span>02</span> 签字的人知道 Agent 改了什么吗？</h2><p>Kai Chen · OpenAI 研究作者 · 12 月 18 日 20:20 UTC · <a href="https://x.com/kaicathyc/status/2134021108181471468">X 原帖</a> · <a href="https://openai.com/index/human-oversight-of-ai-research/">作者原文</a></p><p><strong>核心主张：</strong>Agent 不仅执行任务，还会做能改变实验结论的选择；人类能看到结果，不代表知道选择是什么。</p><p><strong>最强证据：</strong>94 位研究人员得到 540 道关于自己近期 Codex 会话的理解题；实际尝试回答的 266 道中，45% 答对。51% 只指评为最高重要性且实际作答的子集，三选一随机基线为 33%。</p><p><strong>反例与边界：</strong>单机构、事后回忆、许多任务风险低；未作答不进入 45% 的分母。这不等于一半线上验收失败，也没证明某种复核模板有效。</p><p><strong>为什么值得读：</strong>与其要求更长的总结，不如测试复核者能否独立复述：改了什么、证据在哪、改回去会不会翻转结论。</p></section><section class="chapter" id="cost"><h2><span>03</span> 小模型推理便宜，什么时候值得微调？</h2><p>Thinking Machines Lab · 基准发布方 · 12 月 18 日 22:32 UTC · <a href="https://x.com/thinkymachines/status/2134054258844795086">X 原帖</a> · <a href="https://thinkingmachines.ai/news/tinkerbench/">作者原文</a></p><p><strong>核心主张：</strong>当任务稳定、可判分且反复运行，Agent 可从训练数据准备到模型选择和评估，帮忙做专用小模型。</p><p><strong>最强证据：</strong>TinkerBench 用 20 个指定任务、隐藏评测集和固定 Tinker 额度，公开其中 10 个任务。展开表的 GPT-6.3 Astra/Codex 行报告归一化性价比分数 31.4、表现增量 +28.2、推理成本降低 29×；平均列另报训练平台 $242、训练 Agent 推理 $32、运行 6.5 小时。</p><p><strong>反例与边界：</strong>发布方设计的任务与成本口径并非生产账单。摘要中的「约为前沿模型推理成本的 1%」与这一行的 29× 不是同一个统计，均不覆盖人工复核、重新训练和服务开销。</p><p><strong>为什么值得读：</strong>用相同留出集比较直接调用、现成小模型和微调小模型；先让正确率过线，再用每次净节省去摊训练、验证和维护成本。</p></section><section class="chapter" id="method"><h2><span>04</span> 筛选口径</h2><p>统一以 12 月 21 日 01:00 UTC 为截止，发布日期按 X 原帖时间；正文依据作者发布的研究。未把无法核实的社交媒体转述当作原文。本期没有符合筛选条件的医疗条目，不用新闻稿或转述补位。</p></section></div><footer class="foot"><span>X 上的 AI 趋势选读</span><a href="index.html">返回归档</a></footer></main></article></body></html>
