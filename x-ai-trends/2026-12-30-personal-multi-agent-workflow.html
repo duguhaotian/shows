@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="description" content="面向个人开发者的 Codex App 与 Linux VM 多 Agent 工作流。"><title>个人多 Agent 开发流：Mac 管理，Linux 7×24 执行 · Shows 设计稿</title><style>:root{--ink:#1d1e20;--muted:#535550;--hair:#d9d9d3;--blue:#174c91;--mark:#ffe28c;--serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;--sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:var(--serif)}.paper{width:min(1150px,92%);margin:24px auto 36px}h1,h2,p{margin:0}a{color:var(--blue);text-underline-offset:3px;overflow-wrap:anywhere}a:focus-visible,summary:focus-visible{outline:3px solid #437ab1;outline-offset:3px}.mast,.meta,.foot{color:var(--muted);font:13px/1.6 var(--sans)}.mast,.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{text-align:center;font-size:clamp(29px,4vw,50px);line-height:1.28;margin:24px 0 7px}.sub{text-align:center;font-size:clamp(17px,1.6vw,21px);color:var(--muted)}.meta{text-align:center;margin:10px 0 22px}.summary{font-size:18px;line-height:1.8}mark{background:var(--mark);padding:.05em .1em}.jump{display:flex;gap:8px 18px;flex-wrap:wrap;padding:12px 0;border-bottom:1.5px solid var(--ink);font:14px/1.6 var(--sans)}.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 45px;margin-top:24px;align-items:start}.chapter{min-width:0}.chapter h2{font-size:clamp(21px,2vw,28px);line-height:1.4}.chapter p{font-size:17px;line-height:1.8;margin:8px 0 12px}.chapter .label{font:13px/1.5 var(--sans);color:var(--muted)}.chapter:last-child{grid-column:1/-1}table{border-collapse:collapse;width:100%;border-block:1.25px solid var(--ink);margin:12px 0;text-align:left;font-size:15px;line-height:1.5}caption{text-align:left;color:var(--muted);font-size:14px;padding-bottom:6px}td,th{padding:7px 8px 7px 0;border-bottom:1px solid var(--hair)}.sources{margin-top:24px;border-top:1px solid var(--ink);padding:12px 0;line-height:1.7}.sources summary{cursor:pointer;font-weight:700}.foot{border-top:1px solid var(--hair);padding:12px 0}@media(max-width:720px){.chapters{grid-template-columns:1fr;gap:18px}.chapter+.chapter{border-top:1px solid var(--hair);padding-top:16px}.chapter p{font-size:16px}.summary{font-size:16px}}
+.hero{border-bottom:1px solid var(--hair);padding:15px 0}.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}.chart{width:100%;height:auto;font-family:var(--sans)}figure{margin:0}figcaption{font:13px/1.6 var(--sans);color:var(--muted);margin-top:6px;text-align:center}.hero p{font-size:16px;line-height:1.75;margin:7px 0}.window{display:inline-block;color:#15694f;background:#e8f4ed;padding:2px 6px;border-radius:4px}.backfill{color:#8d510c;background:#fff3db}.chapter:last-child{grid-column:auto}.chapter.wide{grid-column:1/-1}.note{border-left:3px solid #ad862e;background:#fff9e6;padding:9px 12px}.sources li+li{margin-top:8px}@media(max-width:720px){.hero-grid{grid-template-columns:1fr;gap:12px}.hero p{font-size:15px}}@media print{.hero-grid,.chapters{display:block}.chapter,figure,table{break-inside:avoid}.jump{display:none}}
+.chapter h3{font-size:19px;margin:19px 0 6px}.chapter.wide{grid-column:1/-1}.chart text{font-family:var(--sans)}.chapter ul{font-size:16px;line-height:1.8}.hero h2{font-size:22px}.sources{overflow-wrap:anywhere}
+:root{scroll-padding-top:1rem;--green:#15694f;--soft:#e8f4ed;--amber:#805313;--red:#a23932;--mono:ui-monospace,Menlo,Consolas,monospace}
+button,input,select{font:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #437ab1;outline-offset:3px}
+.chapter h3{line-height:1.45}.chapter p,.summary,.sources{overflow-wrap:anywhere}.chapter ul,.chapter ol{padding-inline-start:1.35em;line-height:1.75}.chapter li+li{margin-top:.35em}
+.tablewrap{overflow-x:auto;max-width:100%;margin:10px 0}.tablewrap table{margin:0}.tablewrap th,.tablewrap td{overflow-wrap:anywhere}.tablewrap:focus-visible{outline:2px solid var(--blue)}
+.tag{display:inline-block;border:1px solid #b3cfc0;border-radius:4px;padding:1px 6px;background:#edf7f1;color:var(--green);font:12px/1.5 var(--sans)}.tag.estimate{border-color:#e0c88f;background:#fff8df;color:var(--amber)}
+.timeline{list-style:none;padding:0!important}.timeline li{display:grid;grid-template-columns:100px 1fr;gap:10px;border-bottom:1px solid var(--hair);padding:9px 0}.timeline time{color:var(--muted);font:13px/1.7 var(--mono)}.timeline strong{display:block}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.box{border:1px solid var(--hair);border-radius:7px;padding:11px 13px;min-width:0}.box h3{margin:0 0 6px;font-size:16px}.box p{margin:0;font-size:15px}
+.chart{display:block}.chart text{fill:var(--ink);font-family:var(--sans)}.chart .small{font-size:12px}.chart .tiny{font-size:10px}.chart .name{font-size:14px;font-weight:750}.chart .muted{fill:var(--muted)}.chart .node{fill:#fff;stroke:#a7aaa5;stroke-width:1.2}.chart .out{fill:#f2f4f6;stroke:#80909b}.chart .work{fill:#edf4ff;stroke:#2059ad}.chart .proof{fill:#e8f4ed;stroke:#15694f}.chart .warn{fill:#fff3db;stroke:#8d510c}.chart .line{fill:none;stroke:#5b6764;stroke-width:1.7}.chart .fail{fill:none;stroke:#a23932;stroke-width:1.7;stroke-dasharray:5 3}
+.pyramid{display:grid;gap:5px;margin:12px 0;justify-items:center;font:13px/1.5 var(--sans)}.tier{border:1px solid #9fbeb2;background:#edf7f1;padding:8px 5px;text-align:center;border-radius:3px;width:var(--w)}.tier:nth-child(n+3){background:#f4f5f1;border-color:#b9bfaf}.tier:last-child{background:#fff3db;border-color:#d5b674}.tier b{display:block}
+.codebox{position:relative;border:1px solid var(--hair);background:#f7f8f5;border-radius:6px;padding:14px 16px;margin:12px 0}.codebox pre{margin:0;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.75 var(--mono);tab-size:2}.copier{margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font:13px/1.5 var(--sans);color:var(--muted)}.copier button,.gate button{border:1px solid #abc8ba;background:#fff;color:#174c91;border-radius:5px;padding:7px 11px;cursor:pointer;min-height:38px}
+.gate{border:1px solid var(--hair);padding:14px;border-radius:8px;font:15px/1.7 var(--sans);background:#f8faf9}.gate fieldset{border:0;padding:0;margin:0 0 10px;min-width:0}.gate legend{font-weight:750;padding:0}.gate label{display:block;margin:4px 0;cursor:pointer}.gate input{margin-right:.45em;accent-color:var(--green)}.gate select{width:100%;padding:7px;border:1px solid var(--hair);background:#fff;max-width:100%}.gate output{display:block;border-left:4px solid var(--amber);padding:12px;background:#fff4db;font-weight:700;overflow-wrap:anywhere}.gate output.pass{border-color:var(--green);background:#e8f4ed}.gate output.fail{border-color:var(--red);background:#fff1ed}.gate .hint{font:13px/1.6 var(--sans);color:var(--muted)}
+@media(max-width:720px){.grid3{grid-template-columns:1fr}.timeline li{grid-template-columns:82px 1fr}.tier{width:100%}.tablewrap table{min-width:440px}.chart .tiny{font-size:11px}.copier button,.gate button{min-height:44px}}
+@media print{.copier button,.gate button{display:none}.codebox{break-inside:avoid}.tablewrap{overflow:visible}.tablewrap table{min-width:0}}
+
+.chapters{gap:28px 38px}.chapter .label{margin:6px 0 10px}.chapter h2{border-bottom:2px solid var(--ink);padding-bottom:8px}.chapter .note{margin:12px 0}.hero-grid{grid-template-columns:1.1fr .9fr;gap:32px}.hero .chart{width:100%;max-width:680px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.metric{border-top:2px solid #184b8f;background:#f6f8fa;padding:12px;min-width:0;font:14px/1.6 var(--sans)}.metric strong{display:block;font:700 25px/1.4 var(--sans);color:var(--blue)}.metric span{display:block;color:var(--muted);font-size:12px}.decision{background:#f4f8f5;border-left:4px solid var(--green);padding:12px 14px;margin:12px 0}.decision p{margin:4px 0}.mode-buttons{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.mode-buttons button{border:1px solid #9faba3;border-radius:5px;background:#fff;padding:8px 13px;cursor:pointer;color:var(--ink);font-family:var(--sans);min-height:42px}.mode-buttons button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}.mode-panel{min-height:120px;border:1px solid var(--hair);border-radius:7px;padding:12px;background:#f7f8f5}.mode-panel p{margin:5px 0;font-size:15px}.pill{display:inline-block;padding:2px 7px;border-radius:4px;border:1px solid var(--hair);font:12px/1.5 var(--sans)}.pill.active{background:#e8f4ed;color:#15694f;border-color:#9db9ac}.role-card{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.role-card .box p{line-height:1.65}.rule{font-size:15px;font-family:var(--sans);border-top:1px solid var(--hair);padding-top:8px}.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:12px 0;font:13px/1.55 var(--sans)}.flow span{padding:8px 12px;background:#edf4ff;border:1px solid #a8c1dd;border-radius:6px;font-weight:650}.flow .ready{background:#e8f4ed;border-color:#9db9ac}.flow .warn{background:#fff3db;border-color:#d5b674}.flow b{color:#66716a}.steps{counter-reset:stage;list-style:none;padding:0!important;margin:12px 0}.steps li{counter-increment:stage;padding:12px 0 12px 40px;border-bottom:1px solid var(--hair);position:relative}.steps li::before{content:counter(stage);position:absolute;left:0;top:14px;background:#edf4ff;color:var(--blue);border:1px solid #a8c1dd;border-radius:50%;width:27px;height:27px;text-align:center;font:700 14px/26px var(--sans)}.steps strong{display:block}.gate .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 14px}.gate label{min-width:0}.gate select{margin-top:4px}.mini{font:13px/1.6 var(--sans);color:var(--muted)}.badge{border:1px solid #d5b674;background:#fff8df;padding:2px 7px;border-radius:4px;color:#805313;font:12px/1.5 var(--sans)}.question{padding:10px 14px;border-left:3px solid #174c91;background:#f0f5fb}.sources a{overflow-wrap:anywhere}.sources li{margin:7px 0}.role-card h3{margin:0 0 5px}.stagegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stagegrid .box{border-top:3px solid #174c91}.stagegrid .box:first-child{border-top-color:#15694f}.stagegrid ul{font-size:15px;margin:8px 0}.stagegrid .box p{font-size:14px}.stagegrid strong{color:#174c91}
+@media(max-width:720px){.hero-grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.role-card,.stagegrid{grid-template-columns:1fr}.gate .checks{grid-template-columns:1fr}.flow{justify-content:flex-start}.chapter h2{font-size:22px}.paper{width:94%;margin-top:14px}.hero svg{max-width:100%}}
+@media print{.metrics{display:grid}.mode-buttons,.gate button{display:none}.mode-panel{min-height:0}.chapter h2{border-bottom:1px solid #222}}
+</style></head>
+<body><article class="paper">
+<header><div class="mast"><a href="index.html">X 上的 AI 趋势 · 专题归档</a><a href="2026-12-30-poteto-multi-agent-development.html">原专题 · 土豆姐多 Agent 开发流</a><a href="https://duguhaotian.github.io/shows/">Shows 首页</a></div>
+<h1>个人多 Agent 开发流<br>Mac 管理，Linux 7×24 执行</h1>
+<p class="sub">Codex App · Codex CLI · Cursor CLI · 3 个决策 Skill</p>
+<p class="meta">2026-12-30 · UTC+8｜个人架构设计稿 · V1.0（待讨论，未部署）｜专题增补（非每日三篇之一）</p>
+<p class="summary"><b>核心方案：</b><mark>一个长期协调角色、两类按需 Worker、三个决策 Skill、一套机械化验证与执行底座。</mark> 白天在 Mac 的 Codex App 管理任务，Linux VM 是唯一的持久控制面和执行面；夜间按预算处理已经授权的任务。验证闭环稳定后再增加并行和自治，而不是一开始复制大型团队的 Agent 数量或 60 个 Skill。</p>
+<div class="metrics"><div class="metric"><strong>1</strong>逻辑 Coordinator<span>统一任务所有权</span></div><div class="metric"><strong>2</strong>Worker 类型<span>开发 / 独立验证</span></div><div class="metric"><strong>3</strong>决策 Skill<span>只保留必要判断</span></div><div class="metric"><strong>7×24</strong>VM 调度服务<span>有任务才执行</span></div></div>
+<nav class="jump" aria-label="文章导航"><a href="#architecture">01 · 总体架构</a><a href="#roles">02 · Agent 分工</a><a href="#skills">03 · 三个 Skill</a><a href="#orchestration">04 · 编排状态</a><a href="#handoff">05 · 任务契约</a><a href="#verification">06 · 验证门禁</a><a href="#overnight">07 · 7×24</a><a href="#roadmap">08 · 落地路径</a><a href="#sources">来源</a></nav></header>
+<main>
+<figure class="hero" id="architecture"><div class="hero-grid">
+<svg class="chart" viewBox="0 0 560 463" role="img" aria-labelledby="archTitle archDesc"><title id="archTitle">Mac 管理与 Linux 单一控制面</title><desc id="archDesc">Mac Codex App 通过 SSH 接入 Linux VM，与同一个协调角色交互。在 Linux VM 中，确定性调度器与账本管理两个按需 Worker 和验证门禁。独立 Worker 交付到待人工审查，不直接合并。</desc><defs><marker id="arrow" markerWidth="7" markerHeight="7" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5b6764"/></marker><marker id="feedback" markerWidth="7" markerHeight="7" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a23932"/></marker></defs>
+<rect class="node out" x="10" y="10" width="540" height="63" rx="8"/><text x="25" y="28" class="small muted">Mac · Human in the Loop</text><text x="280" y="44" text-anchor="middle" class="name">Codex App · 管理、决策、审查</text><text x="280" y="61" text-anchor="middle" class="small">白天交互，断开不影响已授权任务</text><path class="line" d="M280 73V100" marker-end="url(#arrow)"/><text x="294" y="94" class="tiny muted">SSH / 远程项目</text>
+<rect x="10" y="101" width="540" height="350" rx="9" fill="#f8faf9" stroke="#9db9ac"/><text x="25" y="120" class="small muted">Linux VM · 持久控制面 / 执行面</text>
+<rect class="node work" x="147" y="132" width="266" height="48" rx="6"/><text x="280" y="151" text-anchor="middle" class="name">Coordinator · Codex</text><text x="280" y="169" text-anchor="middle" class="small">研究 / 拆分 / 决策 / 汇报</text>
+<path class="line" d="M280 180V196" marker-end="url(#arrow)"/><rect class="node out" x="95" y="197" width="370" height="55" rx="6"/><text x="280" y="217" text-anchor="middle" class="name">Scheduler + Task Ledger</text><text x="280" y="235" text-anchor="middle" class="small">systemd · SQLite · 代次 / 预算 / 依赖</text>
+<path class="line" d="M280 252V262H142V273" marker-end="url(#arrow)"/><path class="line" d="M280 262H418V273" marker-end="url(#arrow)"/>
+<rect class="node work" x="27" y="274" width="230" height="56" rx="6"/><text x="142" y="293" text-anchor="middle" class="name">Builder · Codex CLI</text><text x="142" y="311" text-anchor="middle" class="small">独立 Worktree · 候选提交</text>
+<rect class="node work" x="303" y="274" width="230" height="56" rx="6"/><text x="418" y="293" text-anchor="middle" class="name">Verifier · Cursor CLI</text><text x="418" y="311" text-anchor="middle" class="small">独立上下文 · 反例和证据</text>
+<path class="line" d="M142 330V342H280V354M418 330V342H280" marker-end="url(#arrow)"/><rect class="node proof" x="107" y="354" width="346" height="43" rx="6"/><text x="280" y="372" text-anchor="middle" class="name">Deterministic Gate · 机械门禁</text><text x="280" y="388" text-anchor="middle" class="small">候选 SHA / 实际产物 / 检查结果</text>
+<path class="line" d="M280 397V407" marker-end="url(#arrow)"/><rect class="node warn" x="164" y="408" width="232" height="31" rx="6"/><text x="280" y="428" text-anchor="middle" class="name">REVIEW_READY · 人工合入</text>
+<path class="fail" d="M107 375H20V155H147" marker-end="url(#feedback)"/><text x="30" y="367" class="tiny" style="fill:#a23932">失败反馈</text>
+</svg>
+<div><h2>控制面与执行面同在 VM</h2><p>Mac 不承载夜间调度。白天与夜间通过同一个任务账本交换状态、证据和控制指令，而不是假设 Codex App 与任意独立 CLI 自动共享聊天历史。</p><p class="note"><b>边界：</b>Coordinator 是长期存在的逻辑身份，不要求一个 LLM 进程永久运行。真正长驻的是确定性服务。Codex App 可接入远程项目；后台任务用账本、状态视图和结果交接展示。headless CLI 会话不保证自动出现在 App 的原生会话列表。</p>
+<div class="mode-buttons" role="group" aria-label="日夜模式"><button type="button" data-mode="day" aria-pressed="true">白天 · 人在环</button><button type="button" data-mode="night" aria-pressed="false">夜间 · 无人值守</button></div>
+<div class="mode-panel" aria-live="polite" id="mode-panel"><b>白天 / Codex App</b><p>讨论目标、调整优先级、批准任务、查询进展；暂停或接管旧任务均由同一调度器处理。</p><span class="pill active">Mac 在线</span> <span class="pill active">VM 在线</span></div>
+</div></div><figcaption>图 1　建议的个人架构（设计推导，非 Grok Build 原内部架构，也未实际部署）。切换白天与夜间查看管理方式。</figcaption></figure>
+
+<div class="chapters">
+<section id="roles" class="chapter wide"><h2>02 · Agent 职责、模型与部署位置</h2><p class="label">V1 · 三种角色，不等于三个固定常驻进程</p>
+<div class="tablewrap" tabindex="0"><table><thead><tr><th>角色</th><th>部署与默认工具</th><th>负责</th><th>不负责</th><th>生命周期</th></tr></thead><tbody>
+<tr><td><b>Coordinator</b></td><td>Linux VM / Codex<br>Mac App 为交互入口</td><td>意图、研究、任务 DAG、验收定义、汇报</td><td>直接改业务代码；绕过门禁</td><td>持久逻辑身份，按需唤醒</td></tr>
+<tr><td><b>Builder</b></td><td>Linux VM / Codex CLI</td><td>设计具体实现、复现、改代码、初步自证</td><td>为自己的改动最终放行</td><td>每个任务/代次新实例</td></tr>
+<tr><td><b>Verifier</b></td><td>Linux VM / Cursor CLI</td><td>独立 diff 审查、运行/补充验证、找反例</td><td>修改 Builder 的候选；修改任务门禁</td><td>按候选 SHA 创建独立实例</td></tr>
+<tr><td>Perf Demon <span class="badge">V3 可选</span></td><td>Linux VM / Codex 或 Cursor</td><td>基线、profile、单指标实验、前后对照</td><td>凭一次测量声称全局提升</td><td>批准的性能专项</td></tr>
+<tr><td>Gardening <span class="badge">V3 可选</span></td><td>按需 Worker</td><td>找反复出现的错误族、提出新的机械检查</td><td>随意增加 Skill 或分散维护责任</td><td>定期或失败后触发</td></tr>
+</tbody></table></div>
+<div class="role-card"><div class="box"><h3>基本：串行验证</h3><p>一个 Builder 生成候选，独立 Verifier 评估，门禁基于测试证据。验证失败返回 Builder，不由 Verifier 偷改结果。</p></div><div class="box"><h3>Arena：同题独立方案</h3><p>只有设计存在真实分歧，用两个独立 Builder / Researcher 同题比较，不共享中途答案，按事先指定的 rubric 选择方案。</p></div><div class="box"><h3>Swarm：任务切片</h3><p>独立子任务具有不同文件边界或工作树，并行完成后集成验证。V1 可先用并发 2 作为上限，而非吞吐目标。</p></div></div>
+<p class="rule"><b>调度器和门禁不是 Agent。</b> 它们负责确定性状态迁移、资源约束和证据验证，不由另一模型猜测什么时候该标记完成。</p></section>
+
+<section id="skills" class="chapter"><h2>03 · 只保留三个决策 Skill</h2><p class="label">从「告诉 Agent 每一步怎么做」到「给 Agent 决策原则」</p>
+<div class="box"><h3><code>design-principles</code> · 如何判断</h3><p>最小设计、修根因、幂等、状态一致性、接口兼容、失败恢复；优先改结构而不是叠加 workaround。</p></div>
+<div class="box" style="margin-top:8px"><h3><code>project-goals</code> · 怎样算成功</h3><p>项目目标及非目标、子系统目标、性能与正确性约束、验收指标、资源和发布权限。具体内容每个项目不同。</p></div>
+<div class="box" style="margin-top:8px"><h3><code>empirical-research</code> · 用什么证据</h3><p>查现有实现和相关历史；写假设与基线；比较候选，运行可复现实验；区分事实、推断和未验证事项。</p></div>
+<p>两套 CLI 指向同一份版本化 Skill 定义，先验证各自实际加载了哪些文件。具体发现与调用方式根据安装版本检查，不假设 slash 命令完全兼容。</p>
+</section>
+
+<section class="chapter"><h2>从 Skill 迁移到机械约束</h2><p class="label">Shift Left · 只有判断部分值得占用上下文</p>
+<div class="pyramid" role="img" aria-label="优先把经验编码到架构、类型和检查，少量不可机械化决策保留在 Skill"><div class="tier" style="--w:100%"><b>架构 / 类型系统</b>让非法状态难以表达</div><div class="tier" style="--w:90%"><b>Lint / 静态检查 / CI</b>自动拒绝违反约束的改动</div><div class="tier" style="--w:76%"><b>行为测试 / 真运行 / Benchmark</b>实际执行并留存证据</div><div class="tier" style="--w:61%"><b>3 个 Skill</b>原则、目标、实证判断</div></div>
+<p>反复在评审中发现同一类错误，先找能可靠阻止它的最前置机制；如果必须依赖判断，才改 Skill。用此前真实任务进行盲测：同模型、同代码、同门禁，只变更读取的说明文件，并预先确定保留标准。三个样本用于筛选，不能代表统计显著性。</p><p class="note">不照搬公开 pstack 的 60 个 Skill，也不宣称土豆姐已将公开插件削至 3 个。她的三个是新项目中使用的决策型 Skill。</p></section>
+
+<section id="orchestration" class="chapter wide"><h2>04 · 任务编排：一个队列、按依赖执行</h2><p class="label">中心化 DAG · 唯一调度器拥有状态</p><div class="flow" aria-label="正常任务状态"><span>PROPOSED</span><b>→</b><span>READY</span><b>→</b><span>RUNNING</span><b>→</b><span>VERIFYING</span><b>→</b><span class="ready">REVIEW_READY</span><b>→</b><span class="warn">人工合入</span></div>
+<div class="tablewrap" tabindex="0"><table><thead><tr><th>事件</th><th>状态/处理</th><th>不允许</th></tr></thead><tbody>
+<tr><td>需求通过审批，依赖满足、有预算</td><td>READY → RUNNING；领取唯一 lease，创建独立执行代次/worktree</td><td>多个入口同时拥有一份任务</td></tr>
+<tr><td>Builder 产出候选</td><td>RUNNING → VERIFYING；冻结 SHA 和 harness 版本</td><td>同一工作树边写边验证</td></tr>
+<tr><td>门禁明确失败</td><td>RETRY（有限次数）或 BLOCKED；返回失败证据及需修复事项</td><td>把失败改成跳过，或无限重试</td></tr>
+<tr><td>lease 过期、VM 或 CLI 掉线</td><td>RECOVERING；确认旧进程与副作用，启动新代次/新工作树</td><td>在旧进程状态未知时并发重试</td></tr>
+<tr><td>额度耗尽、认证错误或权限不足</td><td>PAUSED/BLOCKED；有明确刷新时间才设 not-before，然后重新检查</td><td>热循环、不透明换模型或自动购买额度</td></tr>
+<tr><td>全部必需证明有效</td><td>REVIEW_READY；本地 patch、日志及证据等待人工确认</td><td>将 Agent 自述 “完成” 当成成功</td></tr>
+</tbody></table></div>
+<p>只由确定性控制器推进状态。Mac 和夜间 Coordinator 都与它交互；对每个结果校验 <code>task_id + generation + owner + expected_state</code>，拒绝旧代次迟到的完成信号。审批与真正合并是两个独立事件。</p></section>
+
+<section id="handoff" class="chapter"><h2>05 · Agent 如何交接</h2><p class="label">任务、执行代次、验证凭证分别持久化</p>
+<div class="codebox"><pre aria-label="示例任务契约">task:
+  id: gpu-claim-retry
+  base_sha: &lt;approved-base&gt;
+  goal: 修复同一 GPU 重复分配
+  depends_on: []
+  allowed_paths: [controller/, tests/]
+  require:
+    - concurrency_regression
+    - go_race
+    - kind_integration
+    - gpu_canary # 如目标要求
+  max_attempts: 3   # 示例上限
+  publish: manual</pre></div>
+<div class="codebox"><pre>attempt:
+  task_id: gpu-claim-retry
+  generation: 2
+  owner: builder
+  worktree: &lt;isolated-checkout&gt;
+  candidate_sha: &lt;commit&gt;
+  logs: &lt;artifact-path&gt;
+
+receipt:
+  generation: 2
+  tested_sha: &lt;commit&gt;
+  actual_artifact: &lt;build/image-id&gt;
+  harness_version: &lt;revision&gt;
+  checks: [exit_code, output, logs]
+  blocked: []</pre></div>
+<p class="mini">示例是拟议契约，不是已有服务配置。Agent 交换结构化任务和证据，不交换冗长的共享聊天。测试脚本/验收策略应在 Worker 可写范围之外，并受变更控制。</p></section>
+
+<section id="verification" class="chapter"><h2>06 · 验证门禁：真的证明了什么？</h2><p class="label">交互演示 · 仅模拟，不执行任何真实命令</p>
+<div class="gate" id="gate"><fieldset><legend>候选提交与证据</legend>
+<label>候选状态<select id="head"><option value="same">验证后 HEAD 未变化</option><option value="changed">验证后 HEAD 已变化（rebase / 新提交）</option></select></label>
+<div class="checks"><label><input type="checkbox" id="generation" checked>当前代次与 owner 匹配</label><label><input type="checkbox" id="artifact" checked>实际运行产物来自当前候选</label><label><input type="checkbox" id="tests" checked>必要测试确实运行且通过</label><label><input type="checkbox" id="review" checked>独立审查无未解决阻塞</label><label><input type="checkbox" id="hwneed" checked>任务要求真实 GPU 验收</label><label><input type="checkbox" id="hwpass">真实 GPU 验证通过</label></div></fieldset>
+<output id="gate-result" aria-live="polite">BLOCKED：缺少必需真实 GPU 证据</output>
+<p class="hint">尝试勾选 GPU 验收、变更候选提交，或取消实际产物身份验证。全部通过也只是 REVIEW_READY，而非自动 merge。</p><button id="reset" type="button">恢复初始案例</button></div>
+<p><b>Git SHA 正确还不够。</b> 测试进程可能加载预装的旧版本、缓存的旧镜像或错误二进制。凭证需要证明实际测试产物的身份；对照实验要能发现“测试绿了但跑错版本”。</p><p>真实 GPU 验收针对设备可用、实际分配/独占、重启后的行为等。mock/kind 只是在逻辑和集成层证明；不等于生产 GPU 集群正确性。</p></section>
+
+<section id="overnight" class="chapter wide"><h2>07 · 7×24：可靠执行，而非 24 小时消耗额度</h2>
+<div class="grid3"><div class="box"><h3>持久底座</h3><p><b>systemd + SQLite</b>（VM 本地持久存储）、Git worktree、CLI adapter、证据目录。单一写入控制器，短事务租约。</p></div><div class="box"><h3>隔离和恢复</h3><p>Builder 独立工作树；Verifier 以冻结候选运行；工作树不是安全边界，明确凭证与文件权限。超时确认进程回收再重试。</p></div><div class="box"><h3>额度与授权</h3><p>若 Mac 与 VM 使用同一 Codex 帐号/工作区，后台可能占用白天额度。保留白天预算，夜间按任务/时长限制，耗尽就暂停。</p></div></div>
+<div class="decision"><p><b>白天和夜间的唯一真实来源：</b>批准的任务、Git commit、验证凭证、状态账本。夜间可以自动处理已授权低风险任务，但不自动发布外部 PR、merge、deploy、消耗 banked reset 或新增付费额度。上游项目另有贡献规则时，应在提交边界单独校验。</p></div>
+<p class="mini">建议的管理命令形态（非现有官方命令）：<code>agentctl submit / status / logs / pause / resume</code>。Mac App 通过远程项目使用这些接口；后台服务负责真正的领取与状态更新。实际 Codex/Cursor CLI 版本、认证和可用参数需部署前测试。</p></section>
+
+<section id="roadmap" class="chapter wide"><h2>08 · 落地路径：从小闭环开始</h2><p class="label">建议顺序 · 每阶段独立验收，不因工具齐全自动升级</p>
+<div class="stagegrid"><div class="box"><h3>V1 · 最小验证闭环</h3><ul><li>一个试点仓库、三决策 Skill。</li><li>Codex Builder + Cursor Verifier。</li><li>一条队列、状态视图和结果凭证。</li><li>不自动外部提交或发布。</li></ul><p><strong>验收：</strong>断开 Mac 后仍能产出有效候选及独立证据；错版本、测试失败或缺 GPU 必需证据均不会通过。</p></div>
+<div class="box"><h3>V2 · 可恢复的无人值守</h3><ul><li>并发上限、依赖和有限重试。</li><li>VM 重启、lease 过期、迟到结果拒绝。</li><li>账户/模型预算及日间预留。</li><li>早晨统一阅读变更/阻塞。</li></ul><p><strong>验收：</strong>故障注入不会重复领取同一任务、共享写入或伪造成功；额度不足能安全暂停。</p></div>
+<div class="box"><h3>V3 · 自治与工程改进</h3><ul><li>按需 Perf Demon、Gardening。</li><li>有分歧开 Arena；独立切片用 Swarm。</li><li>重复错误变成可执行检查。</li><li>盲测 Skill、度量额外 Worker 价值。</li></ul><p><strong>验收：</strong>最终接受任务的成功率、证据质量、全部尝试成本及人工耗时获得实测收益，而不是只增加提交数。</p></div></div>
+<h3>建议先验证什么？</h3><ol class="steps"><li><strong>证明控制器独占</strong>用两个同时领取者和模拟 CLI 进程检查单一租约；暂停/恢复后拒绝旧代次迟到输出。</li><li><strong>证明实际构建和验证一致</strong>故意让测试加载旧构建，即使返回 green 也必须被拒绝；修改候选后失效。</li><li><strong>证明日夜交接</strong>Mac 断开时在 VM 处理批准的任务；次日从 App 查询完整状态，不依赖某一聊天上下文。</li></ol>
+<p class="question"><b>待设计确认：</b>试点选择（个人 repo 或离线 fixture）、必需验证层级、日夜预算、可自动执行的低风险任务范围。设计先确认，不在此稿中启动 VM 安装或发布动作。</p></section>
+</div></main>
+<details class="sources" id="sources" open><summary>方法来源与工程边界</summary><ol>
+<li><a href="https://duguhaotian.github.io/shows/x-ai-trends/2026-12-30-poteto-multi-agent-development.html">Shows 原专题：土豆姐的多 Agent 开发流</a>。本稿是适用于 Mac/VM 个人工具环境的推导，而非她的完整内部实现。</li>
+<li><a href="https://x.com/poteto/status/2137630422595231887">Lauren Tan 三个决策 Skill 原帖（12 月 28 日）</a>；<a href="https://x.com/poteto/status/2137749795133354178">三 Project 新实验（12 月 29 日）</a>；<a href="https://x.com/poteto/status/2128595523787431957">Skill 文本消融评估建议（12 月 3 日）</a>。前者是新项目经验/预测，不是已经废弃全部其他 Skill 的证据。</li>
+<li><a href="https://github.com/cursor/plugins/tree/af458a9b16b38f5777f6961c27cd628910380dfa/pstack">pstack 固定版本</a>：Arena、Swarm、验证、Autopilot 模式；本稿仅复用原则与分工。</li>
+<li><a href="https://learn.chatgpt.com/docs/remote-connections">Codex remote connections</a>；<a href="https://learn.chatgpt.com/docs/non-interactive-mode">Codex CLI non-interactive</a>；<a href="https://learn.chatgpt.com/docs/automations?surface=app">Codex App Scheduled tasks</a>：远程项目与独立执行器是不同能力，不能让 Mac 睡眠中的本地定时任务替代常驻 VM。</li>
+<li><a href="https://www.sqlite.org/wal.html">SQLite WAL</a>、<a href="https://www.sqlite.org/lang_transaction.html">Transaction</a>、<a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html">systemd KillMode</a>、<a href="https://git-scm.com/docs/git-worktree">Git worktree</a>：同主机数据库、短事务/独占领取、进程组回收及独立工作区不等于安全隔离。</li>
+<li><a href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan">Codex 使用额度</a>、<a href="https://help.openai.com/en/articles/20001498-how-resets-work-in-codex">Usage resets</a>；<a href="https://github.com/vllm-project/vllm/blob/99fde6e349349f6ee023f3c9d2ee8ce22fa9ffed/AGENTS.md">vLLM 贡献规则示例</a>：外部 PR 的质量/人工责任需遵循上游真实规则，不能直接套用私有仓库模式。</li>
+</ol></details><footer class="foot"><span>Shows · 个人架构设计稿 · 2026-12-30</span><span><a href="#architecture">回到架构图</a> · <a href="https://duguhaotian.github.io/shows/">Shows 首页</a></span></footer>
+</article>
+<script>
+const MODE={day:{title:"白天 / Codex App",text:"讨论目标、调整优先级、批准任务、查询进展；暂停或接管旧任务均由同一调度器处理。",mac:"Mac 在线",css:"active"},night:{title:"夜间 / Linux VM",text:"仅执行已批准任务。systemd 监督调度控制器，按预算调用 CLI，归档结果与阻塞；Mac 可以关机。",mac:"Mac 可离线",css:""}};
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{let m=MODE[b.dataset.mode];document.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));document.getElementById("mode-panel").innerHTML="<b>"+m.title+"</b><p>"+m.text+"</p><span class='pill "+m.css+"'>"+m.mac+"</span> <span class='pill active'>VM 在线</span>";}));
+function gateDecision(s){if(!s.generation)return{kind:"fail",message:"BLOCKED：执行代次/所有权不匹配，拒绝迟到结果"};if(s.head!=="same")return{kind:"fail",message:"BLOCKED：候选 HEAD 已改变，必须重新验证"};if(!s.artifact)return{kind:"fail",message:"BLOCKED：实际运行产物身份未核验，绿灯不可信"};if(!s.tests)return{kind:"fail",message:"RETRY / BLOCKED：必需测试未通过或未实际执行"};if(!s.review)return{kind:"fail",message:"BLOCKED：独立审查存在未解决阻塞"};if(s.hwneed&&!s.hwpass)return{kind:"",message:"BLOCKED：缺少必需真实 GPU 证据"};return{kind:"pass",message:"REVIEW_READY：证据匹配当前候选，等待人工审查与合入"};}
+function refreshGate(){const ids=["generation","artifact","tests","review","hwneed","hwpass"];const s=Object.fromEntries(ids.map(id=>[id,document.getElementById(id).checked]));s.head=document.getElementById("head").value;const out=document.getElementById("gate-result"),d=gateDecision(s);out.className=d.kind;out.textContent=d.message;}
+document.getElementById("gate").addEventListener("change",refreshGate);
+document.getElementById("reset").addEventListener("click",()=>{for(const id of ["generation","artifact","tests","review","hwneed"])document.getElementById(id).checked=true;document.getElementById("hwpass").checked=false;document.getElementById("head").value="same";refreshGate()});refreshGate();
+</script></body></html>
